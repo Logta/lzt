@@ -3,7 +3,7 @@
 
 [tools]
 # Node.js version
-node = "24.3.0"
+node = "24.24.0"
 
 # pnpm package manager
 pnpm = "10.12.3"
