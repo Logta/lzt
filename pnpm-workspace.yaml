@@ -4,9 +4,27 @@ packages:
 catalog:
   react: 19.3.1
   react-dom: 19.3.1
-  typescript: 6.0.3
+  typescript: 7.0.2
   vite: 8.4.2
-  vitest: 4.0.16
+  vitest: 5.1.2
 
 overrides:
   vite@>=7.0.0 <7.3.7: 7.3.7
+
+# pnpm 12 は既定で公開から 1 日未満の版を拒否する。master の lockfile に既に入っている
+# 公開直後の版だけを除外する（公開から 1 日経てば不要）。
+minimumReleaseAgeExclude:
+  - '@rollup/pluginutils@5.6.1'
+  - '@storybook/addon-docs@11.0.4'
+  - '@storybook/addon-links@11.0.4'
+  - '@storybook/addon-themes@11.0.4'
+  - '@storybook/builder-vite@11.0.4'
+  - '@storybook/web-components-vite@11.0.4'
+  - '@storybook/web-components@11.0.4'
+  - chromatic@18.19.0
+  - storybook@11.0.4
+
+# pnpm 12 は未承認のビルドスクリプトがあると install を失敗させる。
+# pnpm 10 と同じく esbuild のインストールスクリプトは実行しない（vite はプラットフォーム別のバイナリを使う）。
+allowBuilds:
+  esbuild: false

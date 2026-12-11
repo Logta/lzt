@@ -66,6 +66,7 @@
     "@storybook/web-components-vite": "^11.0.4",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "@typescript/typescript6": "^6.0.2",
     "react": "catalog:",
     "react-dom": "catalog:",
     "storybook": "^11.0.4",
