@@ -20,12 +20,12 @@ Zag.jsのステートマシンを活用し、WAI-ARIA準拠のアクセシブル
 **オプション1: mise を使用（推奨）**
 - [mise](https://mise.jdx.dev/) がインストールされていること
 - mise.tomlで以下が自動的にインストールされます：
-  - Node.js 26.15.0
+  - Node.js 26.15.1
   - pnpm 12.28.0
   - Go (latest)
 
 **オプション2: ローカル環境**
-- Node.js 26.15.0
+- Node.js 26.15.1
 - pnpm 12.28.0
 - Go (latest) - demo-goを実行する場合のみ
 
