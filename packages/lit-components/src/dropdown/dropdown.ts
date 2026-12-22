@@ -1,5 +1,5 @@
 import { html, css, unsafeCSS } from 'lit'
-import { customElement, property, state } from 'lit/decorators.js'
+import { customElement, property } from 'lit/decorators.js'
 import * as menu from '@zag-js/menu'
 import { BaseElement } from '../utils/base-element.js'
 import { useMachine } from '../utils/use-machine.js'
@@ -38,8 +38,8 @@ export class LztDropdown extends BaseElement {
   @property({ type: Array })
   options: MenuOption[] = []
 
-  @state()
-  private selectedLabel = ''
+  // Items may be parsed after the first render (e.g. when the script is in <head>)
+  private itemsObserver = new MutationObserver(() => this.requestUpdate())
 
   private service = useMachine(menu.machine, {
     context: {
@@ -50,24 +50,22 @@ export class LztDropdown extends BaseElement {
   connectedCallback() {
     super.connectedCallback()
     document.addEventListener('click', this.handleOutsideClick)
-    this.extractOptionsFromSlot()
+    this.itemsObserver.observe(this, { childList: true, characterData: true, subtree: true })
   }
 
   disconnectedCallback() {
     super.disconnectedCallback()
     document.removeEventListener('click', this.handleOutsideClick)
+    this.itemsObserver.disconnect()
   }
 
-  private extractOptionsFromSlot() {
-    // Extract options from slotted lzt-dropdown-item elements
-    const slot = this.shadowRoot?.querySelector('slot')
-    if (slot) {
-      const items = slot.assignedElements() as LztDropdownItem[]
-      this.options = items.map(item => ({
-        label: item.textContent?.trim() || '',
-        value: item.value
-      }))
-    }
+  // The options property takes precedence over child lzt-dropdown-item elements
+  private getOptions(): MenuOption[] {
+    if (this.options.length > 0) return this.options
+    return (Array.from(this.children) as LztDropdownItem[]).map(item => ({
+      label: item.textContent?.trim() || '',
+      value: item.value
+    }))
   }
 
   private handleOutsideClick = (e: MouseEvent) => {
@@ -107,7 +105,6 @@ export class LztDropdown extends BaseElement {
   private handleItemClick(option: MenuOption) {
     const previousValue = this.value
     this.value = option.value
-    this.selectedLabel = option.label
     this.service.context.set('open', false)
 
     this.dispatchEvent(
@@ -115,7 +112,7 @@ export class LztDropdown extends BaseElement {
         detail: {
           value: this.value,
           previousValue,
-          label: this.selectedLabel
+          label: option.label
         },
         bubbles: true,
         composed: true
@@ -125,15 +122,12 @@ export class LztDropdown extends BaseElement {
     this.requestUpdate()
   }
 
-  firstUpdated() {
-    this.extractOptionsFromSlot()
-  }
-
   render() {
     const api = this.connectApi()
     const triggerProps = api.getTriggerProps()
     const contentProps = api.getContentProps()
-    const displayLabel = this.selectedLabel || this.label
+    const options = this.getOptions()
+    const displayLabel = options.find(option => option.value === this.value)?.label || this.label
     const isOpen = this.service.context.get('open') || false
 
     return html`
@@ -155,7 +149,7 @@ export class LztDropdown extends BaseElement {
             class="dropdown-content"
             role="${contentProps.role}"
           >
-            ${this.options.length > 0 ? this.options.map(option => {
+            ${options.map(option => {
               const itemProps = api.getItemProps(option)
               const isSelected = this.value === option.value
               return html`
@@ -168,9 +162,7 @@ export class LztDropdown extends BaseElement {
                   ${option.label}
                 </div>
               `
-            }) : html`
-              <slot @slotchange="${this.extractOptionsFromSlot}"></slot>
-            `}
+            })}
           </div>
         ` : ''}
       </div>
