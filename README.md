@@ -1,8 +1,8 @@
 # LZT UI
 
-Lit + Zag.jsで構築されたUIコンポーネントライブラリ
+Litで構築されたUIコンポーネントライブラリ
 
-Zag.jsのステートマシンを活用し、WAI-ARIA準拠のアクセシブルなWeb Componentsを提供します。
+WAI-ARIAのパターンに沿ったWeb Componentsを提供します。
 
 ## プロジェクト構成
 
@@ -379,7 +379,7 @@ function App() {
 
 ### Dropdown
 
-Zag.jsのメニューステートマシンを使用した、WAI-ARIA準拠のドロップダウンメニューコンポーネント
+選択肢から1つを選ぶドロップダウンコンポーネント。WAI-ARIAのlistboxパターン（`listbox` / `option`）に沿っています
 
 **使用例:**
 
@@ -403,6 +403,14 @@ Zag.jsのメニューステートマシンを使用した、WAI-ARIA準拠のド
   - `detail.previousValue`: 前の値
   - `detail.label`: 選択されたアイテムのラベル
 
+**キーボード操作:**
+
+- `Enter` / `Space`: 開く。開いているときは、フォーカス中の選択肢を選ぶ
+- `↓` / `↑`: 開く。開いているときは、選択肢を移動する
+- `Home` / `End`: 最初 / 最後の選択肢へ移動する
+- `Escape`: 選ばずに閉じ、フォーカスをボタンへ戻す
+- `Tab`: 選ばずに閉じ、次の要素へ移動する
+
 ## アーキテクチャ
 
 ### BaseElement
@@ -416,18 +424,6 @@ import { BaseElement } from './base-element.js'
 export class MyComponent extends BaseElement {
   // ベーススタイルとCSS変数が利用可能
 }
-```
-
-### Zag.js統合
-
-Dropdownコンポーネントは`useMachine`ユーティリティを通じてZag.jsのステートマシンを利用しています。これにより、複雑なUI状態を堅牢に管理できます。
-
-```typescript
-private service = useMachine(menu.machine, {
-  context: {
-    open: false,
-  },
-})
 ```
 
 ## Reactでの使用
@@ -455,7 +451,6 @@ function App() {
 ## 技術スタック
 
 - **Lit**: Web Componentsフレームワーク
-- **Zag.js**: ステートマシンベースのUI状態管理
 - **TypeScript**: 型安全性
 - **CSS Custom Properties**: テーマとスタイリング
 - **Vite**: ビルドツール
@@ -465,8 +460,7 @@ function App() {
 
 ## 主な特徴
 
-- **ステートマシン駆動**: Zag.jsによる堅牢な状態管理
-- **アクセシビリティ**: WAI-ARIA準拠の実装
+- **アクセシビリティ**: WAI-ARIAのパターンに沿ったロールとキーボード操作
 - **フレームワーク非依存**: Web Components標準に基づく
 - **型安全**: TypeScriptによる完全な型サポート
 - **柔軟なスタイリング**: CSS Custom Propertiesによるカスタマイズ可能なテーマシステム

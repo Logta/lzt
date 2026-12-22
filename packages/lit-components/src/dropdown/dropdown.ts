@@ -1,19 +1,11 @@
 import { html, css, unsafeCSS } from 'lit'
-import { customElement, property } from 'lit/decorators.js'
-import * as menu from '@zag-js/menu'
+import { customElement, property, query, state } from 'lit/decorators.js'
 import { BaseElement } from '../utils/base-element.js'
-import { useMachine } from '../utils/use-machine.js'
 import dropdownStyles from './dropdown.css?inline'
 
 interface MenuOption {
   label: string
   value: string
-}
-
-interface MenuApi {
-  getTriggerProps: () => Record<string, any>
-  getContentProps: () => Record<string, any>
-  getItemProps: (option: MenuOption) => Record<string, any>
 }
 
 @customElement('lzt-dropdown')
@@ -41,11 +33,11 @@ export class LztDropdown extends BaseElement {
   // Items may be parsed after the first render (e.g. when the script is in <head>)
   private itemsObserver = new MutationObserver(() => this.requestUpdate())
 
-  private service = useMachine(menu.machine, {
-    context: {
-      open: false,
-    },
-  })
+  @state()
+  private open = false
+
+  @query('.dropdown-trigger')
+  private trigger!: HTMLButtonElement
 
   connectedCallback() {
     super.connectedCallback()
@@ -70,42 +62,85 @@ export class LztDropdown extends BaseElement {
 
   private handleOutsideClick = (e: MouseEvent) => {
     if (!this.contains(e.target as Node)) {
-      this.service.context.set('open', false)
-      this.requestUpdate()
+      this.open = false
     }
   }
 
-  private connectApi(): MenuApi {
-    const isOpen = this.service.context.get('open') || false
+  private getOptionElements(): HTMLElement[] {
+    return Array.from(this.renderRoot.querySelectorAll<HTMLElement>('[role="option"]'))
+  }
 
-    return {
-      getTriggerProps: () => ({
-        'aria-haspopup': 'menu',
-        'aria-expanded': isOpen,
-        role: 'button',
-        tabindex: 0,
-      }),
-      getContentProps: () => ({
-        role: 'menu',
-        hidden: !isOpen,
-      }),
-      getItemProps: (option: MenuOption) => ({
-        role: 'menuitem',
-        'data-value': option.value,
-      }),
-    }
+  private async openDropdown(initialFocus: 'first' | 'last' = 'first') {
+    this.open = true
+    await this.updateComplete
+    const elements = this.getOptionElements()
+    const selected = elements.find(element => element.getAttribute('aria-selected') === 'true')
+    const target = selected ?? elements[initialFocus === 'first' ? 0 : elements.length - 1]
+    target?.focus()
+  }
+
+  private closeDropdown() {
+    this.open = false
+    this.trigger.focus()
   }
 
   private toggleDropdown() {
-    const currentOpen = this.service.context.get('open') || false
-    this.service.context.set('open', !currentOpen)
-    this.requestUpdate()
+    if (this.open) {
+      this.closeDropdown()
+    } else {
+      this.openDropdown()
+    }
+  }
+
+  private handleKeydown(e: KeyboardEvent) {
+    if (!this.open) {
+      // Enter and Space open the list through the native button click
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+      e.preventDefault()
+      this.openDropdown(e.key === 'ArrowDown' ? 'first' : 'last')
+      return
+    }
+
+    if (e.key === 'Tab') {
+      // Continue from the trigger, because the focused option is about to be removed
+      this.closeDropdown()
+      return
+    }
+
+    const elements = this.getOptionElements()
+    const index = elements.indexOf(e.target as HTMLElement)
+    switch (e.key) {
+      case 'Escape':
+        this.closeDropdown()
+        break
+      case 'ArrowDown':
+        elements[Math.min(index + 1, elements.length - 1)]?.focus()
+        break
+      case 'ArrowUp':
+        elements[Math.max(index - 1, 0)]?.focus()
+        break
+      case 'Home':
+        elements[0]?.focus()
+        break
+      case 'End':
+        elements[elements.length - 1]?.focus()
+        break
+      case 'Enter':
+      case ' ':
+        // On the trigger, leave it to the native button click
+        if (index === -1) return
+        elements[index].click()
+        break
+      default:
+        return
+    }
+    e.preventDefault()
   }
 
   private handleItemClick(option: MenuOption) {
     const previousValue = this.value
     this.value = option.value
-    this.service.context.set('open', false)
+    this.closeDropdown()
 
     this.dispatchEvent(
       new CustomEvent('change', {
@@ -118,45 +153,39 @@ export class LztDropdown extends BaseElement {
         composed: true
       })
     )
-
-    this.requestUpdate()
   }
 
   render() {
-    const api = this.connectApi()
-    const triggerProps = api.getTriggerProps()
-    const contentProps = api.getContentProps()
     const options = this.getOptions()
     const displayLabel = options.find(option => option.value === this.value)?.label || this.label
-    const isOpen = this.service.context.get('open') || false
 
     return html`
-      <div class="dropdown-container">
+      <div class="dropdown-container" @keydown="${this.handleKeydown}">
         <button
-          class="dropdown-trigger ${isOpen ? 'open' : ''}"
+          class="dropdown-trigger ${this.open ? 'open' : ''}"
           @click="${this.toggleDropdown}"
-          aria-haspopup="${triggerProps['aria-haspopup']}"
-          aria-expanded="${triggerProps['aria-expanded']}"
-          role="${triggerProps.role}"
-          tabindex="${triggerProps.tabindex}"
+          aria-haspopup="listbox"
+          aria-expanded="${this.open}"
         >
           <span class="dropdown-trigger-label">${displayLabel}</span>
-          <div class="dropdown-arrow ${isOpen ? 'open' : ''}"></div>
+          <div class="dropdown-arrow ${this.open ? 'open' : ''}"></div>
         </button>
 
-        ${!contentProps.hidden ? html`
+        ${this.open ? html`
           <div
             class="dropdown-content"
-            role="${contentProps.role}"
+            role="listbox"
+            aria-label="${this.label}"
           >
             ${options.map(option => {
-              const itemProps = api.getItemProps(option)
               const isSelected = this.value === option.value
               return html`
                 <div
                   class="dropdown-item ${isSelected ? 'selected' : ''}"
-                  role="${itemProps.role}"
-                  data-value="${itemProps['data-value']}"
+                  role="option"
+                  aria-selected="${isSelected}"
+                  tabindex="-1"
+                  data-value="${option.value}"
                   @click="${() => this.handleItemClick(option)}"
                 >
                   ${option.label}

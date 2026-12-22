@@ -25,7 +25,7 @@ export default defineConfig({
       formats: ['es']
     },
     rollupOptions: {
-      external: ['lit', '@zag-js/menu', '@zag-js/core', 'react', '@lit/react'],
+      external: ['lit', 'react', '@lit/react'],
       output: {
         preserveModules: false,
         entryFileNames: '[name].js'

@@ -19,7 +19,7 @@ export default defineConfig({
       formats: ['es']
     },
     rollupOptions: {
-      external: ['lit', '@zag-js/menu', '@zag-js/core'],
+      external: ['lit'],
       output: {
         preserveModules: false
       }
