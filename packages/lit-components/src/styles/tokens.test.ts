@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
-import tokensDoc from '../../../../docs/design/tokens.md?raw'
 import { tokens } from '../tokens'
 import publicTokens from './tokens.css?inline'
+import { colorRows, contrast, fixedRows, fromHex, pairRows, tokensDoc } from '../test/tokens-doc'
 import { axeViolations, mount, pointerAway, settle } from '../test/utils'
 import '../button/button'
 import '../dropdown/dropdown'
@@ -13,16 +13,6 @@ const combinations = variants.flatMap(variant => tones.map(tone => ({ variant, t
 
 const rgb = (hex: string) =>
   `rgb(${[1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(', ')})`
-
-/** WCAG contrast ratio of two colors, given as channels from 0 to 1. */
-function contrast(a: number[], b: number[]) {
-  const luminance = (channels: number[]) => {
-    const [r, g, blue] = channels.map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
-    return 0.2126 * r + 0.7152 * g + 0.0722 * blue
-  }
-  const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x)
-  return (high + 0.05) / (low + 0.05)
-}
 
 // color-mix() computes to color(srgb 0 0.5 1), the other colors here to rgb(0, 128, 255)
 const fromComputed = (color: string) =>
@@ -267,22 +257,15 @@ describe('tokens: tokens.css', () => {
 })
 
 describe('tokens: docs/design/tokens.md', () => {
-  const colorRows = [...tokensDoc.matchAll(/^\| `--lzt-color-([a-z-]+)` \|[^|]*\| `(#[0-9a-f]{6})` \| `(#[0-9a-f]{6})` \|/gm)]
-    .map(([, name, light, dark]) => ({ name, light, dark }))
-  const pairRows = [...tokensDoc.matchAll(/^\| `([a-z-]+)` \| `([a-z-]+)` \| ([\d.]+) \|/gm)]
-    .map(([, front, back, minimum]) => ({ front, back, minimum: Number(minimum) }))
-
   // A minified build writes #ffffff as #fff
   const longHex = (value: string) => value.replace(/^#(.)(.)(.)$/, '#$1$1$2$2$3$3')
   const themesOf = (value: string) => value.match(/#[0-9a-f]{3,6}/g)!.map(longHex)
-  const fromHex = (hex: string) => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
 
   it('documents the value of every generated token', () => {
-    expect(colorRows).toEqual(Object.entries(tokens.color).map(([name, { light, dark }]) => ({ name, light, dark })))
+    expect(colorRows.map(({ name, light, dark }) => ({ name, light, dark }))).toEqual(Object.entries(tokens.color).map(([name, { light, dark }]) => ({ name, light, dark })))
 
     const { color: _, font, ...fixed } = tokens
-    const documented = Object.fromEntries([...tokensDoc.matchAll(/^\| `(--lzt-(?!color-|font-)[a-z\d-]+)` \| ([^|]+) \|/gm)]
-      .map(([, name, value]) => [name, value.replace(/`/g, '').replace(/ \(\d+px\)$/, '')]))
+    const documented = Object.fromEntries(fixedRows.map(({ name, value }) => [name, value]))
     const generated = Object.fromEntries(Object.values(fixed)
       .flatMap(group => Object.values<{ name: string, value: string }>(group).map(({ name, value }) => [name, value])))
     expect(documented).toEqual(generated)
@@ -312,5 +295,12 @@ describe('tokens: docs/design/tokens.md', () => {
     expect(pairRows.length).toBeGreaterThan(20)
     const failing = pairRows.filter(({ front, back, minimum }) => !(contrast(fromHex(colors[front]), fromHex(colors[back])) >= minimum))
     expect(failing).toEqual([])
+  })
+
+  it.each(['light', 'dark'] as const)('documents the ratio that the colors have: %s', theme => {
+    const colors = Object.fromEntries(colorRows.map(row => [row.name, row[theme]]))
+    const ratio = ({ front, back }: typeof pairRows[number]) => contrast(fromHex(colors[front]), fromHex(colors[back])).toFixed(2)
+    expect(pairRows.map(row => `${row.front} on ${row.back}: ${row[theme]}`))
+      .toEqual(pairRows.map(row => `${row.front} on ${row.back}: ${ratio(row)}`))
   })
 })

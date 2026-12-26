@@ -25,6 +25,10 @@ lzt の色・書体・寸法に付ける名前と、その既定値を定める�
 
 生成し忘れは CI の `tokens:check` で失敗する。`tokens.json` の色は16進の文字列で書き、dark の値とホバーの混ぜ方は `$extensions.lzt` に置く。
 
+## 値を画面で確かめる
+
+Storybook の Design/Tokens に、色・余白・文字・角丸などの一覧がある。文字色と背景色のペアは、light と dark の両方の比を確かめられる。一覧は `src/tokens.ts` とこの文書の表から作っている。
+
 ## アプリの画面で使う
 
 ```css
