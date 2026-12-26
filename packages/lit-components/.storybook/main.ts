@@ -11,6 +11,10 @@ const config: StorybookConfig = {
     name: '@storybook/web-components-vite',
     options: {}
   },
+  // Docker では --host 0.0.0.0 で起動する。許可するホストが無いと、検証を無効にするかを尋ねて止まる
+  core: {
+    allowedHosts: ['localhost', '127.0.0.1']
+  },
   docs: {}
 }
 

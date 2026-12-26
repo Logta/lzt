@@ -45,7 +45,8 @@ services:
       dockerfile: Dockerfile
     container_name: lzt-storybook
     ports:
-      - "6006:6006"
+      # Storybookはソースを読み書きできるので、このマシンからだけ開けるようにする
+      - "127.0.0.1:6006:6006"
     volumes:
       - .:/app
       - /app/node_modules
