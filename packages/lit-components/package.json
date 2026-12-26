@@ -44,7 +44,7 @@
     "!src/test"
   ],
   "scripts": {
-    "dev": "vite",
+    "dev": "storybook dev -p 6006",
     "build": "pnpm build:wc && pnpm build:react && pnpm build:bundle",
     "build:wc": "tsc && vite build --config vite.config.wc.ts",
     "build:react": "tsc && vite build --config vite.config.react.ts",
