@@ -19,7 +19,7 @@ const themes = ['light', 'dark'] as const
 const purposes = new Map([
   ...colorRows.map(({ name, purpose }) => ({ name: `--lzt-color-${name}`, purpose })),
   ...fixedRows
-].map(({ name, purpose }) => [name, purpose.replaceAll('`', '')]))
+].map(({ name, purpose }) => [name, purpose.replace(/`/g, '')]))
 
 const table = (headings: string[], rows: unknown[][]) => html`
   <table style="border-collapse: collapse; text-align: start; font: 0.875rem/1.5 sans-serif; color: inherit;">
