@@ -145,6 +145,17 @@ describe('lzt-button in a form', () => {
     }
   })
 
+  // Wrappers pass optional props through, so undefined has to mean "not disabled"
+  it('stays enabled when disabled is set to undefined', async () => {
+    const { input, button, onSubmit } = await formWith('<lzt-button type="submit">x</lzt-button>')
+    input.value = 'a'
+    Object.assign(button, { disabled: undefined })
+    await settle()
+    expect(button.hasAttribute('disabled')).toBe(false)
+    await click(button)
+    expect(onSubmit).toHaveBeenCalledOnce()
+  })
+
   it('works again after disabled is turned off from JavaScript', async () => {
     const { input, button, onSubmit } = await formWith('<lzt-button type="submit" disabled>x</lzt-button>')
     input.value = 'a'

@@ -52,7 +52,7 @@ export class LztButton extends BaseElement {
   // A leftover disabled attribute keeps a form-associated element disabled, so keep it in step.
   // Not reflect: true, which writes during rendering and loses the formDisabledCallback update.
   protected willUpdate(changed: PropertyValues<this>) {
-    if (changed.has('disabled')) this.toggleAttribute('disabled', this.disabled)
+    if (changed.has('disabled')) this.toggleAttribute('disabled', !!this.disabled)
   }
 
   private get isDisabled() {
