@@ -185,6 +185,19 @@ docker-compose down
 docker-compose down -v
 ```
 
+## テスト
+
+テストは実ブラウザ(Playwright の Chromium)で走ります。Shadow DOM・フォーカス・フォーム連携を確かめるためです。
+
+```bash
+# 初回のみ: テスト用のブラウザを取得
+pnpm --filter lit-components exec playwright install --only-shell chromium
+
+pnpm test
+```
+
+アクセシビリティは、各部品のテストで [axe-core](https://github.com/dequelabs/axe-core) を使って検査します。
+
 ## ビルド
 
 このプロジェクトは3つの異なるビルドターゲットをサポートしています：

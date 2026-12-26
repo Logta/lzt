@@ -7,6 +7,7 @@
     "dev:react": "pnpm --filter react-demo dev",
     "build": "pnpm --filter lit-components build",
     "storybook": "pnpm --filter lit-components storybook",
-    "build-storybook": "pnpm --filter lit-components build-storybook"
+    "build-storybook": "pnpm --filter lit-components build-storybook",
+    "test": "pnpm --filter lit-components test"
   }
 }
