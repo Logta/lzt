@@ -20,7 +20,8 @@ export default defineConfig({
       entry: {
         index: resolve(__dirname, 'src/index.ts'),
         button: resolve(__dirname, 'src/button/button.ts'),
-        dropdown: resolve(__dirname, 'src/dropdown/dropdown.ts')
+        dropdown: resolve(__dirname, 'src/dropdown/dropdown.ts'),
+        tokens: resolve(__dirname, 'src/tokens.ts')
       },
       formats: ['es']
     },

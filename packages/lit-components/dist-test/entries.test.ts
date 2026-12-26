@@ -31,6 +31,12 @@ describe('built package', () => {
     root.unmount()
   })
 
+  it('provides the tokens as CSS and as TypeScript', async () => {
+    const { tokens } = await import('@lzt/lit-components/tokens')
+    const { default: css } = await import('@lzt/lit-components/tokens.css?inline')
+    expect(css).toContain(`${tokens.color.accent.name}: ${tokens.color.accent.light};`)
+  })
+
   it('declares every package that the react entries import', () => {
     const declared = [manifest.name, ...Object.keys(manifest.dependencies), ...Object.keys(manifest.peerDependencies ?? {})]
     const specifiers = Object.values(reactOutputs)

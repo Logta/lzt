@@ -42,6 +42,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter lit-components exec playwright install --with-deps --only-shell chromium
 
+      - run: pnpm --filter lit-components tokens:check
       # The library build runs tsc, so it is also the type check (stories are excluded by tsconfig)
       - run: pnpm build
       - run: pnpm test

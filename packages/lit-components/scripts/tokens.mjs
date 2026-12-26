@@ -1,0 +1,142 @@
+// tokens/tokens.json から、CSS と TypeScript を生成する。
+//   node scripts/tokens.mjs           生成する
+//   node scripts/tokens.mjs --check   生成物が最新でなければ失敗する(CI 用)
+import { existsSync, globSync, readFileSync, writeFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+
+const root = resolve(import.meta.dirname, '..')
+const source = JSON.parse(readFileSync(resolve(root, 'tokens/tokens.json'), 'utf8'))
+
+const outputs = {
+  publicCss: 'src/styles/tokens.css',
+  internalCss: 'src/styles/internal-tokens.css',
+  typescript: 'src/tokens.ts'
+}
+
+const toCss = {
+  color: value => value,
+  dimension: ({ value, unit }) => `${value}${unit}`,
+  duration: ({ value, unit }) => `${value}${unit}`,
+  fontFamily: value => [value].flat().map(name => /^[\w-]+$/.test(name) ? name : `'${name}'`).join(', '),
+  cubicBezier: value => `cubic-bezier(${value.join(', ')})`,
+  shadow: value => [value].flat()
+    .map(({ offsetX, offsetY, blur, spread, color }) =>
+      [...[offsetX, offsetY, blur, spread].map(length => length.value === 0 ? '0' : toCss.dimension(length)), color].join(' '))
+    .join(', ')
+}
+
+const tokens = Object.entries(source).flatMap(([group, { $type, $description, ...members }]) =>
+  Object.entries(members).map(([name, { $value, $extensions }]) => {
+    if (!toCss[$type]) throw new Error(`${group}.${name}: 未対応の $type です: ${$type}`)
+    const { dark, mix, internal = false } = $extensions?.lzt ?? {}
+    if (group === 'color' && !dark) throw new Error(`color.${name}: dark の値がありません`)
+    return { group, name, value: toCss[$type]($value), dark, mix, internal }
+  }))
+const publicTokens = tokens.filter(token => !token.internal)
+
+/** 部品の CSS が使う --_ の名前と、その宣言。 */
+const internalDeclarations = new Map(tokens.flatMap(({ group, name, value, mix }) => {
+  if (mix) {
+    const mixed = `color-mix(in srgb, var(--lzt-color-${mix.base}), var(--_color-${mix.with}) ${mix.percent}%)`
+    return [[`--_mix-${name}`, mixed], [`--_color-${name}-hover`, `var(--_mix-${name}, ${value})`]]
+  }
+  // 色と書体だけは、アプリの指定を読む
+  const overridable = group === 'color' || group === 'font'
+  return [[`--_${group}-${name}`, overridable ? `var(--lzt-${group}-${name}, ${value})` : value]]
+}))
+
+/** 部品が実際に使う名前だけを、参照先もたどって集める。 */
+function usedInternalNames() {
+  const references = text => [...text.matchAll(/var\(\s*(--_[\w-]+)/g)].map(match => match[1])
+  const generated = Object.values(outputs)
+  const files = globSync('src/**/*.{css,ts}', { cwd: root })
+    .filter(file => !generated.includes(file.replaceAll('\\', '/')) && !/\.(test|stories)\.ts$/.test(file))
+  const used = new Set()
+  const add = (name, from) => {
+    if (used.has(name)) return
+    if (!internalDeclarations.has(name)) throw new Error(`${from}: ${name} に当たるトークンがありません`)
+    used.add(name)
+    references(internalDeclarations.get(name)).forEach(reference => add(reference, name))
+  }
+  for (const file of files) references(readFileSync(resolve(root, file), 'utf8')).forEach(name => add(name, file))
+  return used
+}
+
+const notice = '生成物。tokens/tokens.json を変えて `pnpm --filter lit-components tokens` を実行する。'
+
+function publicCss() {
+  // inherit は「指定しない」という意味なので、宣言しない
+  const lines = publicTokens.filter(({ value }) => value !== 'inherit')
+    .map(({ group, name, value }) => `  --lzt-${group}-${name}: ${value};`)
+  return `/* ${notice} */
+
+/* 詳細度を 0 にして、アプリの :root の指定が読み込み順によらず優先されるようにする */
+:where(:root) {
+${lines.join('\n')}
+}
+`
+}
+
+function internalCss() {
+  const used = usedInternalNames()
+  const lines = [...internalDeclarations].filter(([name]) => used.has(name)).map(([name, value]) => `  ${name}: ${value};`)
+  return `/* ${notice} */
+
+/*
+ * 部品の CSS は、ここにある --_ で始まる名前だけを参照する。部品が使う名前だけを出力している。
+ * :host ではなく中の要素に宣言するので、アプリは内部の名前を上書きできない。
+ *
+ * --_mix-* は、アプリが元の色を指定したときのホバーの色。
+ * 指定が無いと無効な値になり、--_color-*-hover の後ろの既定値が使われる。
+ */
+*,
+*::before,
+*::after {
+${lines.join('\n')}
+}
+`
+}
+
+function typescript() {
+  const quote = text => `'${text.replaceAll('\\', '\\\\').replaceAll("'", "\\'")}'`
+  const key = name => /^[a-z][a-z\d]*$/.test(name) ? name : quote(name)
+  const groups = Object.entries(Object.groupBy(publicTokens, token => token.group)).map(([group, members]) => {
+    const lines = members.map(({ name, value, dark }) => {
+      const values = dark ? `light: ${quote(value)}, dark: ${quote(dark)}` : `value: ${quote(value)}`
+      return `    ${key(name)}: { name: ${quote(`--lzt-${group}-${name}`)}, ${values} }`
+    })
+    return `  ${key(group)}: {\n${lines.join(',\n')}\n  }`
+  })
+  return `// ${notice}
+
+/** 公開しているトークンの、CSS 変数の名前と既定値。用途は docs/design/tokens.md にある。 */
+export const tokens = {
+${groups.join(',\n')}
+} as const
+
+export type TokenGroup = keyof typeof tokens
+
+/** 公開しているトークンの CSS 変数の名前。例: \`--lzt-color-accent\` */
+export type TokenName = {
+  [Group in TokenGroup]: \`--lzt-\${Group}-\${Extract<keyof typeof tokens[Group], string>}\`
+}[TokenGroup]
+`
+}
+
+const contents = {
+  [outputs.publicCss]: publicCss(),
+  [outputs.internalCss]: internalCss(),
+  [outputs.typescript]: typescript()
+}
+
+if (process.argv.includes('--check')) {
+  const stale = Object.entries(contents)
+    .filter(([file, content]) => !existsSync(resolve(root, file)) || readFileSync(resolve(root, file), 'utf8') !== content)
+    .map(([file]) => file)
+  if (stale.length > 0) {
+    console.error(`トークンの生成物が最新ではありません: ${stale.join(', ')}\n\`pnpm --filter lit-components tokens\` を実行してください。`)
+    process.exit(1)
+  }
+} else {
+  for (const [file, content] of Object.entries(contents)) writeFileSync(resolve(root, file), content)
+}

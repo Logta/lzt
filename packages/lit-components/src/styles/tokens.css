@@ -1,0 +1,51 @@
+/* 生成物。tokens/tokens.json を変えて `pnpm --filter lit-components tokens` を実行する。 */
+
+/* 詳細度を 0 にして、アプリの :root の指定が読み込み順によらず優先されるようにする */
+:where(:root) {
+  --lzt-color-bg: #ffffff;
+  --lzt-color-surface: #f9fafb;
+  --lzt-color-surface-strong: #e5e7eb;
+  --lzt-color-fg: #111827;
+  --lzt-color-fg-subtle: #4b5563;
+  --lzt-color-fg-muted: #6b7280;
+  --lzt-color-border: #d1d5db;
+  --lzt-color-border-strong: #6b7280;
+  --lzt-color-accent: #2563eb;
+  --lzt-color-accent-soft: #eff6ff;
+  --lzt-color-on-accent: #ffffff;
+  --lzt-color-danger: #dc2626;
+  --lzt-color-on-danger: #ffffff;
+  --lzt-color-success: #15803d;
+  --lzt-color-on-success: #ffffff;
+  --lzt-color-warning: #b45309;
+  --lzt-color-focus: #3b82f6;
+  --lzt-font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --lzt-space-xxs: 0.25rem;
+  --lzt-space-xs: 0.375rem;
+  --lzt-space-sm: 0.5rem;
+  --lzt-space-md: 0.75rem;
+  --lzt-space-lg: 1rem;
+  --lzt-space-xl: 1.25rem;
+  --lzt-space-2xl: 1.5rem;
+  --lzt-space-3xl: 2rem;
+  --lzt-space-4xl: 2.5rem;
+  --lzt-space-5xl: 3rem;
+  --lzt-space-6xl: 4rem;
+  --lzt-radius-ui: 0.375rem;
+  --lzt-radius-panel: 0.5rem;
+  --lzt-radius-full: 9999px;
+  --lzt-control-sm: 2rem;
+  --lzt-control-md: 2.5rem;
+  --lzt-control-lg: 3rem;
+  --lzt-text-xs: 0.75rem;
+  --lzt-text-sm: 0.875rem;
+  --lzt-text-md: 1rem;
+  --lzt-text-lg: 1.125rem;
+  --lzt-text-xl: 1.25rem;
+  --lzt-text-2xl: 1.5rem;
+  --lzt-text-3xl: 1.875rem;
+  --lzt-text-4xl: 2.25rem;
+  --lzt-text-5xl: 3rem;
+  --lzt-shadow-panel: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+  --lzt-duration-fast: 150ms;
+}

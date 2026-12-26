@@ -5,9 +5,41 @@ lzt の色・書体・寸法に付ける名前と、その既定値を定める�
 ## 今の実装範囲
 
 - 部品は、色と書体の `--lzt-*` を読む。指定が無ければ、この文書の light の既定値になる
-- 参照だけのトークン(寸法・形・動き)は、名前と値を定めただけで、CSS 変数としてはまだ提供していない。提供するのはトークンの生成の仕組み([#59](https://github.com/Logta/lzt/issues/59))から
+- すべてのトークンを、CSS 変数(`@lzt/lit-components/tokens.css`)と TypeScript(`@lzt/lit-components/tokens`)で提供する。部品だけを使うなら、どちらも読み込まなくてよい
 - 部品の高さや余白は、まだこの寸法に揃えていない
 - dark の値は定めただけで、切り替えの仕組みは [#60](https://github.com/Logta/lzt/issues/60) で作る
+
+## 値を変えるとき
+
+値の正は `packages/lit-components/tokens/tokens.json`(DTCG 形式)。次の生成物は手で編集しない。
+
+| 生成物 | 内容 |
+| --- | --- |
+| `src/styles/tokens.css` | アプリが読み込む `--lzt-*` の light の値 |
+| `src/styles/internal-tokens.css` | 部品の中だけで使う `--_*`。部品の CSS が参照する名前だけを出力する |
+| `src/tokens.ts` | 名前と値(色は light / dark)と、名前の型 |
+
+1. `tokens.json` を変える。部品の CSS で新しい `--_*` を使い始めたときも、次の手順が要る
+2. `pnpm --filter lit-components tokens` で生成する
+3. この文書の表を合わせる(`tokens.json` との一致をテストで確かめている)
+
+生成し忘れは CI の `tokens:check` で失敗する。`tokens.json` の色は16進の文字列で書き、dark の値とホバーの混ぜ方は `$extensions.lzt` に置く。
+
+## アプリの画面で使う
+
+```css
+@import '@lzt/lit-components/tokens.css';
+
+.panel {
+  padding: var(--lzt-space-lg);
+  border-radius: var(--lzt-radius-panel);
+  background: var(--lzt-color-surface);
+}
+```
+
+`tokens.css` の宣言は詳細度が 0 なので、アプリの `:root` の指定が、読み込む順番によらず優先される。`--lzt-font-body` は既定値が無いので宣言しない。
+
+`tokens.css` を読み込むと、色を指定したのと同じ扱いになる。通常の色は変わらないが、[ホバー時の色](#ホバー時の色)は既定値ではなく混ぜて作った色になり、わずかに変わる。
 
 ## 階層
 
@@ -30,6 +62,7 @@ lzt の色・書体・寸法に付ける名前と、その既定値を定める�
 ```
 
 色を変えたアプリは、[文字色と背景色のペア](#文字色と背景色のペア)のコントラストを自分で確かめる。
+
 ### ホバー時の色
 
 アプリはホバーの色を直接は指定できない。指定した色から、次のように作る。
