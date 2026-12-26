@@ -70,17 +70,17 @@ light と dark で同じ値を使う。アプリが値を変えても、部品�
 
 | トークン | 値 | 用途 |
 | --- | --- | --- |
-| `--lzt-space-xxs` | 0.125rem (2px) | アイコンと文字の間の微調整 |
-| `--lzt-space-xs` | 0.25rem (4px) | 関係の強いもの同士の隙間 |
+| `--lzt-space-xxs` | 0.25rem (4px) | アイコンと文字の間の微調整 |
+| `--lzt-space-xs` | 0.375rem (6px) | 関係の強いもの同士の隙間 |
 | `--lzt-space-sm` | 0.5rem (8px) | 部品の中の隙間 |
 | `--lzt-space-md` | 0.75rem (12px) | 部品の内側の余白 |
 | `--lzt-space-lg` | 1rem (16px) | 項目の間、部品の左右の余白 |
-| `--lzt-space-xl` | 1.5rem (24px) | まとまりの中の余白 |
-| `--lzt-space-2xl` | 2rem (32px) | まとまりの間 |
-| `--lzt-space-3xl` | 3rem (48px) | 大きなまとまりの間 |
-| `--lzt-space-4xl` | 4rem (64px) | 画面の区切り |
-| `--lzt-space-5xl` | 6rem (96px) | 画面の大きな区切り |
-| `--lzt-space-6xl` | 8rem (128px) | 最も大きな区切り |
+| `--lzt-space-xl` | 1.25rem (20px) | まとまりの中の余白 |
+| `--lzt-space-2xl` | 1.5rem (24px) | まとまりの間 |
+| `--lzt-space-3xl` | 2rem (32px) | 大きなまとまりの間 |
+| `--lzt-space-4xl` | 2.5rem (40px) | 画面の区切り |
+| `--lzt-space-5xl` | 3rem (48px) | 画面の大きな区切り |
+| `--lzt-space-6xl` | 4rem (64px) | 最も大きな区切り |
 
 ### 角丸・高さ
 
