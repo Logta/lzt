@@ -51,9 +51,10 @@ export class LztDropdown extends BaseElement {
     this.itemsObserver.disconnect()
   }
 
-  // The options property takes precedence over child lzt-dropdown-item elements
+  // The options property takes precedence over child lzt-dropdown-item elements.
+  // Anything but a non-empty array is ignored: an attribute that is not JSON becomes null.
   private getOptions(): MenuOption[] {
-    if (this.options.length > 0) return this.options
+    if (Array.isArray(this.options) && this.options.length > 0) return this.options
     return (Array.from(this.children) as LztDropdownItem[]).map(item => ({
       label: item.textContent?.trim() || '',
       value: item.value
