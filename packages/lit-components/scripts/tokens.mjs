@@ -34,16 +34,34 @@ const tokens = Object.entries(source).flatMap(([group, { $type, $description, ..
   }))
 const publicTokens = tokens.filter(token => !token.internal)
 
+/**
+ * 色の値は color-scheme で切り替える。
+ * この条件の中に置くと、light-dark() を使えないブラウザでは light のままになる。
+ * 古いブラウザ向けに変換するツール(Vite の既定など)も、条件の中は書き換えない。
+ * 書き換えられると、ページの一部だけのテーマが効かなくなる。
+ */
+const themed = 'color: light-dark(#fff, #000)'
+const mixWith = (base, { with: other, percent }) => `color-mix(in srgb, ${base}, var(--_color-${other}) ${percent}%)`
+const lightDark = ({ value, dark, mix }) => {
+  // ホバーの色の既定値は light だけにある。dark では、アプリの色と同じように混ぜて作る
+  const other = mix ? mixWith(`var(--_color-${mix.base})`, mix) : dark
+  return other ? `light-dark(${value}, ${other})` : value
+}
+
 /** 部品の CSS が使う --_ の名前と、その宣言。 */
-const internalDeclarations = new Map(tokens.flatMap(({ group, name, value, mix }) => {
+const declareInternal = valueOf => new Map(tokens.flatMap(token => {
+  const { group, name, mix } = token
+  const value = valueOf(token)
   if (mix) {
-    const mixed = `color-mix(in srgb, var(--lzt-color-${mix.base}), var(--_color-${mix.with}) ${mix.percent}%)`
+    const mixed = mixWith(`var(--lzt-color-${mix.base})`, mix)
     return [[`--_mix-${name}`, mixed], [`--_color-${name}-hover`, `var(--_mix-${name}, ${value})`]]
   }
   // 色と書体だけは、アプリの指定を読む
   const overridable = group === 'color' || group === 'font'
   return [[`--_${group}-${name}`, overridable ? `var(--lzt-${group}-${name}, ${value})` : value]]
 }))
+const internalDeclarations = declareInternal(token => token.value)
+const themedInternalDeclarations = declareInternal(lightDark)
 
 /** 部品が実際に使う名前だけを、参照先もたどって集める。 */
 function usedInternalNames() {
@@ -54,9 +72,9 @@ function usedInternalNames() {
   const used = new Set()
   const add = (name, from) => {
     if (used.has(name)) return
-    if (!internalDeclarations.has(name)) throw new Error(`${from}: ${name} に当たるトークンがありません`)
+    if (!themedInternalDeclarations.has(name)) throw new Error(`${from}: ${name} に当たるトークンがありません`)
     used.add(name)
-    references(internalDeclarations.get(name)).forEach(reference => add(reference, name))
+    references(themedInternalDeclarations.get(name)).forEach(reference => add(reference, name))
   }
   for (const file of files) references(readFileSync(resolve(root, file), 'utf8')).forEach(name => add(name, file))
   return used
@@ -66,20 +84,34 @@ const notice = '生成物。tokens/tokens.json を変えて `pnpm --filter lit-c
 
 function publicCss() {
   // inherit は「指定しない」という意味なので、宣言しない
-  const lines = publicTokens.filter(({ value }) => value !== 'inherit')
-    .map(({ group, name, value }) => `  --lzt-${group}-${name}: ${value};`)
+  const declared = publicTokens.filter(({ value }) => value !== 'inherit')
+  const lines = declared.map(({ group, name, value }) => `  --lzt-${group}-${name}: ${value};`)
+  const themedLines = declared.filter(({ dark }) => dark)
+    .map(token => `    --lzt-${token.group}-${token.name}: ${lightDark(token)};`)
   return `/* ${notice} */
 
 /* 詳細度を 0 にして、アプリの :root の指定が読み込み順によらず優先されるようにする */
 :where(:root) {
+  color-scheme: light dark;
 ${lines.join('\n')}
 }
-`
+
+/* light / dark の色。使う要素の color-scheme で決まるので、:root に1度だけ宣言する */
+@supports (${themed}) {
+  :where(:root) {
+${themedLines.join('\n')}
+  }
+}
+
+${readFileSync(resolve(root, 'src/styles/themes.css'), 'utf8')}`
 }
 
 function internalCss() {
   const used = usedInternalNames()
   const lines = [...internalDeclarations].filter(([name]) => used.has(name)).map(([name, value]) => `  ${name}: ${value};`)
+  const themedLines = [...themedInternalDeclarations]
+    .filter(([name, value]) => used.has(name) && value !== internalDeclarations.get(name))
+    .map(([name, value]) => `    ${name}: ${value};`)
   return `/* ${notice} */
 
 /*
@@ -93,6 +125,15 @@ function internalCss() {
 *::before,
 *::after {
 ${lines.join('\n')}
+}
+
+/* light / dark の色。:host の color-scheme(base.css)で決まる */
+@supports (${themed}) {
+  *,
+  *::before,
+  *::after {
+${themedLines.join('\n')}
+  }
 }
 `
 }

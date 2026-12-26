@@ -37,6 +37,16 @@ describe('built package', () => {
     expect(css).toContain(`${tokens.color.accent.name}: ${tokens.color.accent.light};`)
   })
 
+  it('switches the theme for a part of the page', async () => {
+    await import('@lzt/lit-components/wc')
+    document.body.innerHTML = ['light', 'dark'].map(theme =>
+      `<div data-lzt-theme="${theme}"><lzt-button variant="solid" tone="accent">x</lzt-button></div>`).join('')
+    const buttons = [...document.querySelectorAll('lzt-button')]
+    await Promise.all(buttons.map(button => button.updateComplete))
+    const colors = buttons.map(button => getComputedStyle(button.shadowRoot!.querySelector('button')!).backgroundColor)
+    expect(colors).toEqual(['rgb(37, 99, 235)', 'rgb(96, 165, 250)'])
+  })
+
   it('declares every package that the react entries import', () => {
     const declared = [manifest.name, ...Object.keys(manifest.dependencies), ...Object.keys(manifest.peerDependencies ?? {})]
     const specifiers = Object.values(reactOutputs)

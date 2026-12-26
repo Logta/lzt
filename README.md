@@ -495,6 +495,14 @@ function App() {
 }
 ```
 
+部品の色は OS の light / dark の設定に従います。`data-lzt-theme` で、ページ全体や一部だけを固定できます。
+
+```html
+<html data-lzt-theme="light">
+```
+
+**light の画面しか無いアプリでは、この指定を付けてください。** 付けないと、OS が dark のとき、明るい画面に暗い部品が出ます。テーマごとに色を変える方法は [light / dark](docs/design/tokens.md#light--dark) と [上書きの仕方](docs/design/tokens.md#上書きの仕方) にあります。
+
 色を変えた場合、コントラストはアプリ側で確認してください。ホバー時の色は指定した色に文字色(`fg`)を混ぜて作るので、ホバー時の比も確認してください。トークンの一覧と、組み合わせる文字色・背景色は [デザイントークン](docs/design/tokens.md) にあります。
 
 アプリの画面でも同じ値を使うには、`@lzt/lit-components/tokens.css` を読み込みます。余白や角丸も `var(--lzt-space-lg)` のように参照できます。TypeScript からは `@lzt/lit-components/tokens` で名前と値を読めます。
