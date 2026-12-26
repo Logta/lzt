@@ -13,8 +13,8 @@
   --_color-bg: var(--lzt-color-bg, #ffffff);
   --_color-surface-strong: var(--lzt-color-surface-strong, #e5e7eb);
   --_color-fg: var(--lzt-color-fg, #111827);
-  --_color-fg-subtle: var(--lzt-color-fg-subtle, #4b5563);
   --_color-border: var(--lzt-color-border, #d1d5db);
+  --_color-border-strong: var(--lzt-color-border-strong, #6b7280);
   --_color-accent: var(--lzt-color-accent, #2563eb);
   --_color-accent-soft: var(--lzt-color-accent-soft, #eff6ff);
   --_color-on-accent: var(--lzt-color-on-accent, #ffffff);
@@ -25,8 +25,6 @@
   --_color-focus: var(--lzt-color-focus, #3b82f6);
   --_mix-surface-strong: color-mix(in srgb, var(--lzt-color-surface-strong), var(--_color-fg) 10%);
   --_color-surface-strong-hover: var(--_mix-surface-strong, #d1d5db);
-  --_mix-fg-subtle: color-mix(in srgb, var(--lzt-color-fg-subtle), var(--_color-fg) 20%);
-  --_color-fg-subtle-hover: var(--_mix-fg-subtle, #374151);
   --_mix-border: color-mix(in srgb, var(--lzt-color-border), var(--_color-fg) 25%);
   --_color-border-hover: var(--_mix-border, #9ca3af);
   --_mix-accent: color-mix(in srgb, var(--lzt-color-accent), var(--_color-fg) 20%);
@@ -37,7 +35,19 @@
   --_color-success-hover: var(--_mix-success, #166534);
   --_mix-item: color-mix(in srgb, var(--lzt-color-surface-strong), var(--_color-bg) 50%);
   --_color-item-hover: var(--_mix-item, #f3f4f6);
+  --_space-xxs: 0.25rem;
+  --_space-xs: 0.375rem;
+  --_space-sm: 0.5rem;
+  --_space-md: 0.75rem;
+  --_space-lg: 1rem;
+  --_space-2xl: 1.5rem;
   --_radius-ui: 0.375rem;
+  --_control-sm: 2rem;
+  --_control-md: 2.5rem;
+  --_control-lg: 3rem;
+  --_text-sm: 0.875rem;
+  --_text-md: 1rem;
+  --_text-lg: 1.125rem;
   --_shadow-panel: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
   --_duration-fast: 150ms;
   --_easing-standard: cubic-bezier(0.4, 0, 0.2, 1);
@@ -51,8 +61,8 @@
     --_color-bg: var(--lzt-color-bg, light-dark(#ffffff, #111827));
     --_color-surface-strong: var(--lzt-color-surface-strong, light-dark(#e5e7eb, #374151));
     --_color-fg: var(--lzt-color-fg, light-dark(#111827, #f9fafb));
-    --_color-fg-subtle: var(--lzt-color-fg-subtle, light-dark(#4b5563, #d1d5db));
     --_color-border: var(--lzt-color-border, light-dark(#d1d5db, #374151));
+    --_color-border-strong: var(--lzt-color-border-strong, light-dark(#6b7280, #6b7280));
     --_color-accent: var(--lzt-color-accent, light-dark(#2563eb, #60a5fa));
     --_color-accent-soft: var(--lzt-color-accent-soft, light-dark(#eff6ff, #172554));
     --_color-on-accent: var(--lzt-color-on-accent, light-dark(#ffffff, #111827));
@@ -62,7 +72,6 @@
     --_color-on-success: var(--lzt-color-on-success, light-dark(#ffffff, #111827));
     --_color-focus: var(--lzt-color-focus, light-dark(#3b82f6, #60a5fa));
     --_color-surface-strong-hover: var(--_mix-surface-strong, light-dark(#d1d5db, color-mix(in srgb, var(--_color-surface-strong), var(--_color-fg) 10%)));
-    --_color-fg-subtle-hover: var(--_mix-fg-subtle, light-dark(#374151, color-mix(in srgb, var(--_color-fg-subtle), var(--_color-fg) 20%)));
     --_color-border-hover: var(--_mix-border, light-dark(#9ca3af, color-mix(in srgb, var(--_color-border), var(--_color-fg) 25%)));
     --_color-accent-hover: var(--_mix-accent, light-dark(#1d4ed8, color-mix(in srgb, var(--_color-accent), var(--_color-fg) 20%)));
     --_color-danger-hover: var(--_mix-danger, light-dark(#b91c1c, color-mix(in srgb, var(--_color-danger), var(--_color-fg) 20%)));

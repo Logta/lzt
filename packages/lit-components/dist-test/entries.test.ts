@@ -23,7 +23,7 @@ describe('built package', () => {
 
     const root = createRoot(document.body.appendChild(document.createElement('div')))
     flushSync(() => root.render(createElement('div', null,
-      createElement(reactButton.LztButtonReact, { variant: 'primary' }, 'x'),
+      createElement(reactButton.LztButtonReact, { variant: 'solid', tone: 'accent' }, 'x'),
       createElement(reactDropdown.LztDropdownReact, { label: 'pick' })
     )))
     expect(document.querySelector('lzt-button')).toBeInstanceOf(wc.LztButton)
@@ -40,7 +40,7 @@ describe('built package', () => {
   it('switches the theme for a part of the page', async () => {
     await import('@lzt/lit-components/wc')
     document.body.innerHTML = ['light', 'dark'].map(theme =>
-      `<div data-lzt-theme="${theme}"><lzt-button variant="primary">x</lzt-button></div>`).join('')
+      `<div data-lzt-theme="${theme}"><lzt-button variant="solid" tone="accent">x</lzt-button></div>`).join('')
     const buttons = [...document.querySelectorAll('lzt-button')]
     await Promise.all(buttons.map(button => button.updateComplete))
     const colors = buttons.map(button => getComputedStyle(button.shadowRoot!.querySelector('button')!).backgroundColor)

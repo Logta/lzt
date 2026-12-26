@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { cdp, userEvent } from 'vitest/browser'
 import { tokens } from '../tokens'
 import publicTokens from './tokens.css?inline'
-import { axeViolations, mount, settle } from '../test/utils'
+import { axeViolations, mount, pointerAway, settle } from '../test/utils'
 import '../button/button'
 import '../dropdown/dropdown'
 
@@ -20,7 +20,7 @@ function addStyle(css: string) {
   style.textContent = css
 }
 
-const button = '<lzt-button variant="primary">x</lzt-button>'
+const button = '<lzt-button variant="solid" tone="accent">x</lzt-button>'
 const background = (host: Element) => {
   const inner = host.shadowRoot!.querySelector('button')!
   inner.style.transition = 'none'
@@ -30,8 +30,7 @@ const background = (host: Element) => {
 beforeEach(async () => {
   document.head.querySelectorAll('style[data-test]').forEach(style => style.remove())
   delete document.documentElement.dataset.lztTheme
-  const away = await mount('<div style="position: fixed; right: 0; bottom: 0; width: 8px; height: 8px"></div>')
-  await userEvent.hover(away)
+  await pointerAway()
   await system('light')
 })
 afterEach(() => {
@@ -73,7 +72,7 @@ describe.each([
   })
 
   it('can be fixed on the element itself', async () => {
-    expect(background(await mount('<lzt-button variant="primary" data-lzt-theme="dark">x</lzt-button>'))).toBe(accent.dark)
+    expect(background(await mount('<lzt-button variant="solid" tone="accent" data-lzt-theme="dark">x</lzt-button>'))).toBe(accent.dark)
   })
 
   it('reach native controls in the part', async () => {
@@ -87,7 +86,7 @@ describe.each([
       <div data-lzt-theme="dark">
         ${button}
         <div style="--lzt-color-accent: rgb(4, 5, 6)">${button}</div>
-        <lzt-button variant="primary" style="--lzt-color-accent: rgb(7, 8, 9)">x</lzt-button>
+        <lzt-button variant="solid" tone="accent" style="--lzt-color-accent: rgb(7, 8, 9)">x</lzt-button>
       </div>`)
     expect([...root.querySelectorAll('lzt-button')].map(background)).toEqual(['rgb(1, 2, 3)', 'rgb(4, 5, 6)', 'rgb(7, 8, 9)'])
   })
@@ -108,11 +107,12 @@ describe.each([
   })
 
   it.each(['light', 'dark'] as const)('have no accessibility violations at rest and hovered: %s', async theme => {
-    const variants = ['default', 'primary', 'secondary', 'success', 'danger']
+    const variants = ['solid', 'outline', 'ghost'].flatMap(variant =>
+      ['neutral', 'accent', 'danger', 'success'].map(tone => `variant="${variant}" tone="${tone}"`))
     const page = theme === 'dark' ? tokens.color.bg.dark : tokens.color.bg.light
     const root = await mount(`
       <main data-lzt-theme="${theme}" style="background: ${page}">
-        ${variants.map(v => `<lzt-button variant="${v}">${v}</lzt-button>`).join('')}
+        ${variants.map(attributes => `<lzt-button ${attributes}>Label</lzt-button>`).join('')}
         <lzt-dropdown value="a"><lzt-dropdown-item value="a">Apple</lzt-dropdown-item><lzt-dropdown-item value="b">Banana</lzt-dropdown-item></lzt-dropdown>
       </main>`)
     for (const host of root.querySelectorAll('lzt-button')) {

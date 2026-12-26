@@ -6,8 +6,8 @@ lzt の色・書体・寸法に付ける名前と、その既定値を定める�
 
 - 部品は、色と書体の `--lzt-*` を読む。指定が無ければ、この文書の既定値になる
 - すべてのトークンを、CSS 変数(`@lzt/lit-components/tokens.css`)と TypeScript(`@lzt/lit-components/tokens`)で提供する。部品だけを使うなら、どちらも読み込まなくてよい
-- 部品の高さや余白は、まだこの寸法に揃えていない
 - 色は、OS の設定に合わせて light / dark が切り替わる。固定もできる([light / dark](#light--dark))
+- Button の高さ・余白・文字サイズは、この寸法に揃えている。Dropdown はまだ揃えていない
 
 ## 値を変えるとき
 
@@ -118,10 +118,10 @@ lzt の色・書体・寸法に付ける名前と、その既定値を定める�
 
 | 指定した色 | ホバー時の色 |
 | --- | --- |
-| `accent`、`danger`、`success`、`fg-subtle` | `fg` を20%混ぜる |
-| `surface-strong`(default ボタン) | `fg` を10%混ぜる |
+| `accent`、`danger`、`success` | `fg` を20%混ぜる |
+| `surface-strong`(`solid` + `neutral` のボタン) | `fg` を10%混ぜる |
 | `border` | `fg` を25%混ぜる |
-| `surface-strong`(Dropdown の項目) | `bg` と半分ずつ混ぜる |
+| `surface-strong`(`outline` と `ghost` のボタン、Dropdown の項目) | `bg` と半分ずつ混ぜる |
 
 色を指定しないときも、dark のホバーの色は同じ混ぜ方で作る。
 
@@ -131,21 +131,21 @@ lzt の色・書体・寸法に付ける名前と、その既定値を定める�
 
 | トークン | 用途 | light | dark | 今の部品での使い道 |
 | --- | --- | --- | --- | --- |
-| `--lzt-color-bg` | 画面と入力欄の背景 | `#ffffff` | `#111827` | Dropdown の背景、secondary ボタンの文字 |
+| `--lzt-color-bg` | 画面と入力欄の背景 | `#ffffff` | `#111827` | Dropdown と `outline` のボタンの背景 |
 | `--lzt-color-surface` | カードなど、一段上の面 | `#f9fafb` | `#1f2937` | まだ無い |
-| `--lzt-color-surface-strong` | 塗った面、ホバーした面 | `#e5e7eb` | `#374151` | default ボタン、Dropdown の項目のホバー(`bg` との中間の色) |
-| `--lzt-color-fg` | 本文の文字 | `#111827` | `#f9fafb` | default ボタンと Dropdown の文字 |
-| `--lzt-color-fg-subtle` | 中くらいの強調の文字 | `#4b5563` | `#d1d5db` | secondary ボタンの背景 |
+| `--lzt-color-surface-strong` | 塗った面、ホバーした面 | `#e5e7eb` | `#374151` | `solid` + `neutral` のボタン、`outline` / `ghost` のボタンと Dropdown の項目のホバー(`bg` との中間の色) |
+| `--lzt-color-fg` | 本文の文字 | `#111827` | `#f9fafb` | `neutral` のボタンと Dropdown の文字 |
+| `--lzt-color-fg-subtle` | 中くらいの強調の文字 | `#4b5563` | `#d1d5db` | まだ無い |
 | `--lzt-color-fg-muted` | 補足の文字 | `#6b7280` | `#9ca3af` | まだ無い |
 | `--lzt-color-border` | 区切りの線 | `#d1d5db` | `#374151` | Dropdown の枠 |
-| `--lzt-color-border-strong` | 3:1 が必要な枠線 | `#6b7280` | `#6b7280` | まだ無い |
-| `--lzt-color-accent` | 主な操作、選択中の文字 | `#2563eb` | `#60a5fa` | primary ボタン、選択中の項目 |
+| `--lzt-color-border-strong` | 3:1 が必要な枠線 | `#6b7280` | `#6b7280` | `outline` + `neutral` のボタンの枠 |
+| `--lzt-color-accent` | 主な操作、選択中の文字 | `#2563eb` | `#60a5fa` | `accent` のボタン、選択中の項目 |
 | `--lzt-color-accent-soft` | 選択中の背景 | `#eff6ff` | `#172554` | 選択中の項目 |
-| `--lzt-color-on-accent` | `accent` の上の文字 | `#ffffff` | `#111827` | primary ボタン |
-| `--lzt-color-danger` | 削除などの操作、エラー | `#dc2626` | `#f87171` | danger ボタン |
-| `--lzt-color-on-danger` | `danger` の上の文字 | `#ffffff` | `#111827` | danger ボタン |
-| `--lzt-color-success` | 成功 | `#15803d` | `#4ade80` | success ボタン |
-| `--lzt-color-on-success` | `success` の上の文字 | `#ffffff` | `#111827` | success ボタン |
+| `--lzt-color-on-accent` | `accent` の上の文字 | `#ffffff` | `#111827` | `solid` + `accent` のボタン |
+| `--lzt-color-danger` | 削除などの操作、エラー | `#dc2626` | `#f87171` | `danger` のボタン |
+| `--lzt-color-on-danger` | `danger` の上の文字 | `#ffffff` | `#111827` | `solid` + `danger` のボタン |
+| `--lzt-color-success` | 成功 | `#15803d` | `#4ade80` | `success` のボタン |
+| `--lzt-color-on-success` | `success` の上の文字 | `#ffffff` | `#111827` | `solid` + `success` のボタン |
 | `--lzt-color-warning` | 注意 | `#b45309` | `#fbbf24` | まだ無い |
 | `--lzt-color-focus` | フォーカスの表示 | `#3b82f6` | `#60a5fa` | ボタンと Dropdown のフォーカス |
 
@@ -237,7 +237,6 @@ light と dark で同じ値を使う。アプリが値を変えても、部品�
 | `on-success` | `success` | 4.5 | 5.02 | 10.18 |
 | `warning` | `bg` | 4.5 | 5.02 | 10.63 |
 | `warning` | `surface` | 4.5 | 4.81 | 8.79 |
-| `bg` | `fg-subtle` | 4.5 | 7.56 | 12.04 |
 | `focus` | `bg` | 3 | 3.68 | 6.98 |
 | `focus` | `surface` | 3 | 3.52 | 5.77 |
 | `focus` | `accent-soft` | 3 | 3.38 | 5.78 |
