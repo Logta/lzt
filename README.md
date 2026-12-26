@@ -21,12 +21,12 @@ WAI-ARIAのパターンに沿ったWeb Componentsを提供します。
 - [mise](https://mise.jdx.dev/) がインストールされていること
 - mise.tomlで以下が自動的にインストールされます：
   - Node.js 26.15.1
-  - pnpm 12.28.0
+  - pnpm 12.31.0
   - Go (latest)
 
 **オプション2: ローカル環境**
 - Node.js 26.15.1
-- pnpm 12.28.0
+- pnpm 12.31.0
 - Go (latest) - demo-goを実行する場合のみ
 
 **オプション3: Docker**
@@ -41,11 +41,11 @@ mise install
 # プロジェクトの依存関係をインストール
 mise run install
 
-# 開発サーバーを起動
+# 開発サーバー(Storybook)を起動
 mise run dev
 
-# Storybookを起動
-mise run storybook
+# ビルド(React demo はビルド成果物を読み込みます)
+mise run build
 
 # React demoを起動
 mise run dev:react
@@ -89,21 +89,10 @@ docker-compose run --rm builder
 
 #### Litコンポーネントの開発
 
-```bash
-# Litコンポーネントの開発サーバーを起動
-pnpm dev
-
-# または
-cd packages/lit-components
-pnpm dev
-```
-
-http://localhost:5173 でLitコンポーネントのデモページが表示されます。
-
-#### Storybookでコンポーネントを確認
+開発にはStorybookを使います。
 
 ```bash
-# Storybookを起動
+# Storybookを起動(pnpm dev でも同じ)
 pnpm storybook
 
 # または
@@ -121,7 +110,12 @@ Storybookでは以下が確認できます：
 
 #### React環境でのテスト
 
+React demoはライブラリのビルド成果物を読み込むため、先にビルドします。
+
 ```bash
+# コンポーネントをビルド
+pnpm build
+
 # React demoアプリケーションを起動
 pnpm dev:react
 
@@ -395,6 +389,7 @@ function App() {
 
 - `label`: `string` - 未選択時に表示されるラベル (デフォルト: `'Select...'`)
 - `value`: `string` - 選択された値
+- `options`: `{ label: string; value: string }[]` - 選択肢を配列で指定する。1件以上あるときは、子の `lzt-dropdown-item` より優先される (デフォルト: `[]`)
 
 **イベント:**
 
