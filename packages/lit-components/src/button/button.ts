@@ -1,5 +1,5 @@
-import { html, css, unsafeCSS } from 'lit'
-import { customElement, property } from 'lit/decorators.js'
+import { html, css, unsafeCSS, type PropertyValues } from 'lit'
+import { customElement, property, state } from 'lit/decorators.js'
 import { BaseElement } from '../utils/base-element.js'
 import buttonStyles from './button.css?inline'
 
@@ -14,6 +14,11 @@ export class LztButton extends BaseElement {
       }
     `
   ]
+
+  // The inner button lives in the shadow root, so the host has to take part in the form itself
+  static formAssociated = true
+
+  private internals = this.attachInternals()
 
   @property({ type: String })
   label = 'Button'
@@ -30,12 +35,38 @@ export class LztButton extends BaseElement {
   @property({ type: String })
   type: 'button' | 'submit' | 'reset' = 'button'
 
-  private handleClick(e: MouseEvent) {
-    if (this.disabled) {
+  // Set by the browser for <fieldset disabled>
+  @state()
+  private formDisabled = false
+
+  constructor() {
+    super()
+    // On the host, so that click() on the element works like it does on a native button
+    this.addEventListener('click', this.handleClick)
+  }
+
+  formDisabledCallback(disabled: boolean) {
+    this.formDisabled = disabled
+  }
+
+  // A leftover disabled attribute keeps a form-associated element disabled, so keep it in step.
+  // Not reflect: true, which writes during rendering and loses the formDisabledCallback update.
+  protected willUpdate(changed: PropertyValues<this>) {
+    if (changed.has('disabled')) this.toggleAttribute('disabled', !!this.disabled)
+  }
+
+  private get isDisabled() {
+    return this.disabled || this.formDisabled
+  }
+
+  private handleClick = (e: MouseEvent) => {
+    if (this.isDisabled) {
       e.preventDefault()
-      e.stopPropagation()
+      e.stopImmediatePropagation()
       return
     }
+
+    if (this.isOutsideInnerButton(e)) return
 
     this.dispatchEvent(
       new CustomEvent('button-click', {
@@ -44,6 +75,27 @@ export class LztButton extends BaseElement {
         composed: true
       })
     )
+    this.submitOrReset(e)
+  }
+
+  // A pointer click on the host's own area, e.g. its padding, is not on the visible button.
+  // click() (detail 0) and labels (pointer elsewhere) also target the host, but do activate it.
+  private isOutsideInnerButton(e: MouseEvent) {
+    if (e.composedPath()[0] !== this || e.detail === 0) return false
+    const { left, right, top, bottom } = this.getBoundingClientRect()
+    return e.clientX >= left && e.clientX <= right && e.clientY >= top && e.clientY <= bottom
+  }
+
+  private submitOrReset(e: MouseEvent) {
+    const form = this.internals.form
+    if (!form || this.type === 'button') return
+
+    // A native button acts only after the whole dispatch, so that any listener can cancel it
+    setTimeout(() => {
+      if (e.defaultPrevented || this.isDisabled) return
+      if (this.type === 'submit') form.requestSubmit()
+      else if (this.type === 'reset') form.reset()
+    })
   }
 
   private getButtonClasses(): string {
@@ -54,9 +106,8 @@ export class LztButton extends BaseElement {
     return html`
       <button
         class="${this.getButtonClasses()}"
-        ?disabled="${this.disabled}"
+        ?disabled="${this.isDisabled}"
         type="${this.type}"
-        @click="${this.handleClick}"
       >
         <slot>${this.label}</slot>
       </button>

@@ -21,12 +21,12 @@ WAI-ARIAのパターンに沿ったWeb Componentsを提供します。
 - [mise](https://mise.jdx.dev/) がインストールされていること
 - mise.tomlで以下が自動的にインストールされます：
   - Node.js 26.15.1
-  - pnpm 12.28.0
+  - pnpm 12.31.0
   - Go (latest)
 
 **オプション2: ローカル環境**
 - Node.js 26.15.1
-- pnpm 12.28.0
+- pnpm 12.31.0
 - Go (latest) - demo-goを実行する場合のみ
 
 **オプション3: Docker**
@@ -41,11 +41,11 @@ mise install
 # プロジェクトの依存関係をインストール
 mise run install
 
-# 開発サーバーを起動
+# 開発サーバー(Storybook)を起動
 mise run dev
 
-# Storybookを起動
-mise run storybook
+# ビルド(React demo はビルド成果物を読み込みます)
+mise run build
 
 # React demoを起動
 mise run dev:react
@@ -66,11 +66,12 @@ pnpm install
 
 ### Docker環境
 
-Docker Composeは以下の3つのサービスを提供します：
+Docker Composeは以下の4つのサービスを提供します：
 
 1. **builder**: Litコンポーネントをビルド
 2. **react-demo**: React demoアプリケーション
-3. **demo-go**: Go demoアプリケーション
+3. **storybook**: Storybook(ポート6006)
+4. **demo-go**: Go demoアプリケーション
 
 ```bash
 # React demoを起動
@@ -89,21 +90,10 @@ docker-compose run --rm builder
 
 #### Litコンポーネントの開発
 
-```bash
-# Litコンポーネントの開発サーバーを起動
-pnpm dev
-
-# または
-cd packages/lit-components
-pnpm dev
-```
-
-http://localhost:5173 でLitコンポーネントのデモページが表示されます。
-
-#### Storybookでコンポーネントを確認
+開発にはStorybookを使います。
 
 ```bash
-# Storybookを起動
+# Storybookを起動(pnpm dev でも同じ)
 pnpm storybook
 
 # または
@@ -121,7 +111,12 @@ Storybookでは以下が確認できます：
 
 #### React環境でのテスト
 
+React demoはライブラリのビルド成果物を読み込むため、先にビルドします。
+
 ```bash
+# コンポーネントをビルド
+pnpm build
+
 # React demoアプリケーションを起動
 pnpm dev:react
 
@@ -134,7 +129,7 @@ http://localhost:5173 でReactアプリケーションが表示されます。
 
 ### Docker環境での開発
 
-Docker環境では以下の3つのサービスを利用できます：
+Docker環境では以下の4つのサービスを利用できます：
 
 #### React demoの起動
 
@@ -147,6 +142,14 @@ docker-compose up -d react-demo
 ```
 
 http://localhost:5173 でReactアプリケーションにアクセスできます。
+
+#### Storybookの起動
+
+```bash
+docker-compose up storybook
+```
+
+http://localhost:6006 でStorybookにアクセスできます。
 
 #### Litコンポーネントのビルド
 
@@ -184,6 +187,19 @@ docker-compose down
 # ボリュームも含めて削除
 docker-compose down -v
 ```
+
+## テスト
+
+テストは実ブラウザ(Playwright の Chromium)で走ります。Shadow DOM・フォーカス・フォーム連携を確かめるためです。
+
+```bash
+# 初回のみ: テスト用のブラウザを取得
+pnpm --filter lit-components exec playwright install --only-shell chromium
+
+pnpm test
+```
+
+アクセシビリティは、各部品のテストで [axe-core](https://github.com/dequelabs/axe-core) を使って検査します。
 
 ## ビルド
 
@@ -381,6 +397,18 @@ function App() {
 
 - `button-click`: ボタンがクリックされたときに発火
 
+**フォームで使う:**
+
+`type="submit"` は入力の検証をしてから外側のフォームを送信し、`type="reset"` はフォームを初期状態に戻します。`<fieldset disabled>` の中では無効になり、クリックのリスナーで `preventDefault()` を呼ぶと取り消せます。
+
+`button-click` のリスナーで取り消すときは、元のクリックに対して `e.detail.originalEvent.preventDefault()` を呼びます。React のラッパーの `onButtonClick` でも同じです。
+
+ネイティブの `<button>` と次の点が違います。
+
+- 入力欄で Enter を押したときの暗黙の送信では、`lzt-button` は送信ボタンとして扱われません。
+- ボタン自身の `name` / `value` はフォームの値に含まれず、`formaction` などの属性は使えません。`submit` イベントの `submitter` は `null` です。
+- slot に入れた子要素のリスナーが `stopPropagation()` を呼ぶと、送信もリセットもされず、`button-click` も発火しません。
+
 ### Dropdown
 
 選択肢から1つを選ぶドロップダウンコンポーネント。WAI-ARIAのlistboxパターン（`listbox` / `option`）に沿っています
@@ -399,6 +427,7 @@ function App() {
 
 - `label`: `string` - 未選択時に表示されるラベル (デフォルト: `'Select...'`)
 - `value`: `string` - 選択された値
+- `options`: `{ label: string; value: string }[]` - 選択肢を配列で指定する。1件以上あるときは、子の `lzt-dropdown-item` より優先される (デフォルト: `[]`)
 
 **イベント:**
 

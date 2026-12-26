@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A newer run replaces the older one of the same PR. Pushes to main are grouped by commit,
+# because even a pending run is replaced when another one joins its group
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The repository only allows GitHub-owned actions, so mise itself is not used here
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: mise.toml
+
+      - name: Install the pnpm version from mise.toml
+        run: |
+          version="$(sed -n 's/^pnpm = "\(.*\)"$/\1/p' mise.toml)"
+          test -n "$version"
+          npm install --global "pnpm@$version"
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: demo-go/go.mod
+          cache: false
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter lit-components exec playwright install --with-deps --only-shell chromium
+
+      # The library build runs tsc, so it is also the type check (stories are excluded by tsconfig)
+      - run: pnpm build
+      - run: pnpm test
+      - run: pnpm --filter @lzt/react-demo build
+      - run: pnpm build-storybook
+      - run: go build ./...
+        working-directory: demo-go

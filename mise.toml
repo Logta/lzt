@@ -23,6 +23,10 @@ run = "pnpm dev"
 description = "Start development server for react-demo"
 run = "pnpm dev:react"
 
+[tasks.test]
+description = "Run browser tests"
+run = "pnpm test"
+
 [tasks.build]
 description = "Build lit-components"
 run = "pnpm build"
