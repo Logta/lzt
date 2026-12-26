@@ -64,7 +64,6 @@ demo-go/
 - **Backend**: Go (net/http + html/template)
 - **Frontend**: LZT UI Web Components
   - Lit (Web Components)
-  - Zag.js (State Machine)
   - CSS Custom Properties (Styling)
 - **Bundle Format**: IIFE (Immediately Invoked Function Expression)
 
@@ -83,7 +82,7 @@ demo-go/
 
 ### 2. Dropdown Component
 
-Zag.jsのメニューステートマシンを使用したアクセシブルなドロップダウン：
+キーボードでも操作できるドロップダウン：
 
 ```html
 <lzt-dropdown label="Select an option">
@@ -185,6 +184,5 @@ http.Handle("/static/", staticHandler(http.StripPrefix("/static/", fs)))
 ## 参考情報
 
 - [Lit Documentation](https://lit.dev/)
-- [Zag.js Documentation](https://zagjs.com/)
 - [Web Components MDN](https://developer.mozilla.org/en-US/docs/Web/Web_Components)
 - [Go html/template](https://pkg.go.dev/html/template)
