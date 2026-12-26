@@ -75,13 +75,13 @@ button.secondary:hover:not(:disabled) {
 }
 
 button.success {
-  background-color: var(--color-green-600);
+  background-color: var(--color-green-700);
   color: var(--color-white);
   --focus-ring-color: var(--color-green-500);
 }
 
 button.success:hover:not(:disabled) {
-  background-color: var(--color-green-700);
+  background-color: var(--color-green-800);
 }
 
 button.danger {
