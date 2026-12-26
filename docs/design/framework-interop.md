@@ -70,7 +70,7 @@
 | 要素の定義が描画より後 | 同じ | 同じ | 初回はすべて属性になる。値が変わるとプロパティで渡り、古い属性は残る |
 
 - 値の更新は、3つの版で反映されました。`false` にした真偽値は、属性で渡していた場合は属性が消えます。
-- `lzt-dropdown` の `options` は、Solid 1.9 と React 19 では `options={...}` で渡せます。Solid 2 では `prop:options={...}` が必要で、`options={...}` は例外になります([#79](https://github.com/Logta/lzt/issues/79))。
+- `lzt-dropdown` の `options` は、Solid 1.9 と React 19 では `options={...}` で渡せます。Solid 2 では `prop:options={...}` が必要で、`options={...}` は例外になります([#79](https://github.com/Logta/lzt/issues/79))。[#82](https://github.com/Logta/lzt/pull/82) の修正後は例外になりませんが、反映もされず、子の項目が表示されます。Solid 2 では引き続き `prop:options` が必要です。
 
 ## 子要素
 
@@ -168,8 +168,8 @@ declare module 'react' {
 
 ## ライブラリ側で見つかった不具合
 
-- `@lzt/lit-components/wc` と `@lzt/lit-components/react/*` を両方 import すると、要素の二重登録で例外になります([#78](https://github.com/Logta/lzt/issues/78))。この検証の React アプリは、`react` の入口だけを使っています。
-- `options` 属性が JSON の配列でないと、`lzt-dropdown` が描画されません([#79](https://github.com/Logta/lzt/issues/79))。
+- `@lzt/lit-components/wc` と `@lzt/lit-components/react/*` を両方 import すると、要素の二重登録で例外になります([#78](https://github.com/Logta/lzt/issues/78))。この検証の React アプリは、`react` の入口だけを使っています。[#83](https://github.com/Logta/lzt/pull/83) で修正済みです。
+- `options` 属性が JSON の配列でないと、`lzt-dropdown` が描画されません([#79](https://github.com/Logta/lzt/issues/79))。[#82](https://github.com/Logta/lzt/pull/82) で修正済みです。
 
 ## 確かめ方
 

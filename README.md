@@ -301,6 +301,8 @@ Goデモアプリケーションは http://localhost:8080 でアクセスでき�
 
 ### 2. React (Reactラッパーを使用)
 
+`react`(18 または 19)と `@lit/react` を、アプリ側でインストールしてください。CI で確かめているのは React 19 だけです。React 17 以前のアプリでは、`wc` の入口だけを使う場合も、npm では `--legacy-peer-deps` を付けないとインストールできません。
+
 ```tsx
 import { LztButtonReact, LztDropdownReact, LztDropdownItemReact } from '@lzt/lit-components/react';
 
