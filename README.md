@@ -365,6 +365,10 @@ function App() {
 </html>
 ```
 
+## デザイン原則
+
+画面と部品の良し悪しを決める基準は [デザイン原則と設計方針](docs/design/principles.md) にあります。
+
 ## コンポーネント
 
 ### Button
