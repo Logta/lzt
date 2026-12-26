@@ -1,0 +1,43 @@
+// Loads the built package by its public names, as an app would. Run `pnpm build` first.
+import { createElement } from 'react'
+import { flushSync } from 'react-dom'
+import { createRoot } from 'react-dom/client'
+import { describe, expect, it } from 'vitest'
+import manifest from '../package.json'
+
+const reactOutputs = import.meta.glob<string>('../dist/react/*.js', { query: '?raw', import: 'default', eager: true })
+
+describe('built package', () => {
+  it('loads the react and wc entries together, with one definition per element', async () => {
+    const reactButton = await import('@lzt/lit-components/react/button')
+    const wc = await import('@lzt/lit-components/wc')
+    const react = await import('@lzt/lit-components/react')
+    const reactDropdown = await import('@lzt/lit-components/react/dropdown')
+    const wcButton = await import('@lzt/lit-components/wc/button')
+
+    expect(customElements.get('lzt-button')).toBe(wc.LztButton)
+    expect(customElements.get('lzt-dropdown')).toBe(wc.LztDropdown)
+    expect(react.LztButton).toBe(wc.LztButton)
+    expect(react.LztDropdownItem).toBe(wc.LztDropdownItem)
+    expect(wcButton.LztButton).toBe(wc.LztButton)
+
+    const root = createRoot(document.body.appendChild(document.createElement('div')))
+    flushSync(() => root.render(createElement('div', null,
+      createElement(reactButton.LztButtonReact, { variant: 'primary' }, 'x'),
+      createElement(reactDropdown.LztDropdownReact, { label: 'pick' })
+    )))
+    expect(document.querySelector('lzt-button')).toBeInstanceOf(wc.LztButton)
+    expect(document.querySelector('lzt-dropdown')).toBeInstanceOf(wc.LztDropdown)
+    root.unmount()
+  })
+
+  it('declares every package that the react entries import', () => {
+    const declared = [manifest.name, ...Object.keys(manifest.dependencies), ...Object.keys(manifest.peerDependencies ?? {})]
+    const specifiers = Object.values(reactOutputs)
+      .flatMap(code => [...code.matchAll(/(?:from|import)\s*["']([^"'.][^"']*)["']/g)].map(match => match[1]))
+    const packages = specifiers.map(name => name.split('/').slice(0, name.startsWith('@') ? 2 : 1).join('/'))
+
+    expect(packages).toContain('@lit/react')
+    expect([...new Set(packages)].filter(name => !declared.includes(name))).toEqual([])
+  })
+})

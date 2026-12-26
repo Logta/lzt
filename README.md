@@ -199,6 +199,13 @@ pnpm --filter lit-components exec playwright install --only-shell chromium
 pnpm test
 ```
 
+配布物を読み込むテストは、ビルドしてから実行します。
+
+```bash
+pnpm build
+pnpm --filter lit-components test:dist
+```
+
 アクセシビリティは、各部品のテストで [axe-core](https://github.com/dequelabs/axe-core) を使って検査します。
 
 ## ビルド
@@ -226,6 +233,8 @@ pnpm build:react
 ```
 
 出力: `packages/lit-components/dist/react/`
+
+要素の定義は `dist/wc/` にあるので、このコマンドは `build:wc` も実行します。`react` と `@lit/react` は任意の `peerDependencies` なので、React向けの入口を使うアプリでインストールします。`wc` と `react` の入口は、同じアプリで併用できます。`bundle` の入口は要素の定義を自分で持つので、`wc` や `react` の入口と同じページでは読み込まないでください。
 
 #### 3. Golang (SSR)向けバンドルビルド
 
@@ -291,6 +300,8 @@ Goデモアプリケーションは http://localhost:8080 でアクセスでき�
 ```
 
 ### 2. React (Reactラッパーを使用)
+
+`react`(18 または 19)と `@lit/react` を、アプリ側でインストールしてください。CI で確かめているのは React 19 だけです。React 17 以前のアプリでは、`wc` の入口だけを使う場合も、npm では `--legacy-peer-deps` を付けないとインストールできません。
 
 ```tsx
 import { LztButtonReact, LztDropdownReact, LztDropdownItemReact } from '@lzt/lit-components/react';

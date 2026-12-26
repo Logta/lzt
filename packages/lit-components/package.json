@@ -45,18 +45,31 @@
   ],
   "scripts": {
     "dev": "storybook dev -p 6006",
-    "build": "pnpm build:wc && pnpm build:react && pnpm build:bundle",
+    "build": "pnpm build:react && pnpm build:bundle",
     "build:wc": "tsc && vite build --config vite.config.wc.ts",
-    "build:react": "tsc && vite build --config vite.config.react.ts",
+    "build:react": "pnpm build:wc && vite build --config vite.config.react.ts",
     "build:bundle": "vite build --config vite.config.bundle.ts",
     "preview": "vite preview",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:dist": "vitest run --config vitest.dist.config.ts"
   },
   "dependencies": {
     "lit": "^3.3.3"
+  },
+  "peerDependencies": {
+    "@lit/react": "^1.0.8",
+    "react": "^18.0.0 || ^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@lit/react": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@chromatic-com/storybook": "^5.6.2",
