@@ -2,7 +2,7 @@
 
 部品が WCAG 2.2 AA を満たし、ネイティブの要素と同じように動くための作り方を定める。考え方は [デザイン原則と設計方針](principles.md)、色の組み合わせは [デザイントークン](tokens.md) にある。
 
-今の Button と Dropdown には、まだ満たしていない項目がある([今の部品で足りないこと](#今の部品で足りないこと))。
+今の Dropdown には、まだ満たしていない項目がある([今の部品で足りないこと](#今の部品で足りないこと))。
 
 ## 基本
 
@@ -204,10 +204,7 @@ axe で分かるのは一部だけなので、キーボード・フォーカス�
 
 | 部品 | 足りないこと | 直す issue |
 | --- | --- | --- |
-| Button | フォーカスを `:focus` と `box-shadow` で描いている(色を強制する設定で消え、マウスで押しても出る) | [#63](https://github.com/Logta/lzt/issues/63) |
-| Button | `delegatesFocus` が無い。ホストの `aria-label` が中に届かない | [#63](https://github.com/Logta/lzt/issues/63) |
-| Button | 押している間に縮み、端を押すとクリックが起きないことがある | [#63](https://github.com/Logta/lzt/issues/63) |
 | Dropdown | ボタンのフォーカスを `:focus` と `box-shadow` で描いている | [#66](https://github.com/Logta/lzt/issues/66) |
 | Dropdown | フォーム連携、見出し・補足・エラー文、文字での移動が無い | [#66](https://github.com/Logta/lzt/issues/66) |
 | Dropdown | 一覧を `z-index` で重ねていて、親の `overflow: hidden` で切れる | [#66](https://github.com/Logta/lzt/issues/66) |
-| 両方 | 動きを減らす設定に対応していない | [#63](https://github.com/Logta/lzt/issues/63)、[#66](https://github.com/Logta/lzt/issues/66) |
+| Dropdown | 動きを減らす設定に対応していない | [#66](https://github.com/Logta/lzt/issues/66) |

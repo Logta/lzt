@@ -23,7 +23,7 @@ describe('built package', () => {
 
     const root = createRoot(document.body.appendChild(document.createElement('div')))
     flushSync(() => root.render(createElement('div', null,
-      createElement(reactButton.LztButtonReact, { variant: 'primary' }, 'x'),
+      createElement(reactButton.LztButtonReact, { variant: 'solid', tone: 'accent' }, 'x'),
       createElement(reactDropdown.LztDropdownReact, { label: 'pick' })
     )))
     expect(document.querySelector('lzt-button')).toBeInstanceOf(wc.LztButton)

@@ -3,8 +3,8 @@
 部品の属性・プロパティ・イベント・slot に付ける名前と、その振る舞いを定める。新しい部品と、作り直す部品([#63](https://github.com/Logta/lzt/issues/63)、[#66](https://github.com/Logta/lzt/issues/66))はこの規約に従う。
 
 - 根拠: [デザイン原則と設計方針](principles.md)、[Solid 1.9 / Solid 2 / React 19 での検証結果](framework-interop.md)
-- フォーカス・キーボード・フォーム連携の作り方は [#55](https://github.com/Logta/lzt/issues/55) で定める
-- 今の Button と Dropdown は、まだこの規約に沿っていない。違いは[今の部品との差分](#今の部品との差分)にある
+- フォーカス・キーボード・フォーム連携の作り方は [アクセシビリティ](accessibility.md) にある
+- 今の Dropdown は、まだこの規約に沿っていない。違いは[旧い名前との差分](#旧い名前との差分)にある
 
 ## 例
 
@@ -152,11 +152,13 @@ Button の既定は `variant="outline" tone="neutral"` にする。何も指定�
 - タグと CSS クラスは `lzt-`、トークンは `--lzt-` で始める
 - 属性・イベント・slot には接頭辞を付けない
 
-## 今の部品との差分
+## 旧い名前との差分
 
-### Button([#63](https://github.com/Logta/lzt/issues/63) で移行)
+### Button([#63](https://github.com/Logta/lzt/issues/63) で移行済み)
 
-| 今 | 規約 | 見た目 |
+旧い名前は非推奨として動く。
+
+| 旧 | 規約 | 見た目 |
 | --- | --- | --- |
 | `variant` の指定なし | 指定なし(`variant="outline" tone="neutral"` と同じ) | 変わる(灰色の塗り → 枠線) |
 | `variant="default"` と明示 | `variant="solid" tone="neutral"` | 同じ |
@@ -164,7 +166,7 @@ Button の既定は `variant="outline" tone="neutral"` にする。何も指定�
 | `variant="secondary"` | `variant="outline" tone="neutral"` | 変わる(濃い灰色の塗り → 枠線) |
 | `variant="success"` | `variant="solid" tone="success"` | 同じ |
 | `variant="danger"` | `variant="solid" tone="danger"` | 同じ |
-| `size="small"` / `medium` / `large` | `size="sm"` / `md` / `lg` | #63 で高さをトークンに揃える |
+| `size="small"` / `medium` / `large` | `size="sm"` / `md` / `lg` | 高さが 32 / 40 / 48px になる |
 | `label="保存"` | 中身に書く: `<lzt-button>保存</lzt-button>` | 同じ |
 | `button-click` | `click` | — |
 | (無い) | `loading`、`prefix` / `suffix` の slot | — |
