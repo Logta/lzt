@@ -52,8 +52,6 @@
     "build-storybook": "storybook build"
   },
   "dependencies": {
-    "@zag-js/core": "^1.49.5",
-    "@zag-js/menu": "^1.49.5",
     "lit": "^3.3.3"
   },
   "devDependencies": {
