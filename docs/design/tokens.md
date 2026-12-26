@@ -1,0 +1,178 @@
+# デザイントークン
+
+lzt の色・書体・寸法に付ける名前と、その既定値を定める。`--lzt-*` の名前は公開した契約で、版管理の対象にする。
+
+## 今の実装範囲
+
+- 部品は、色と書体の `--lzt-*` を読む。指定が無ければ、この文書の light の既定値になる
+- 参照だけのトークン(寸法・形・動き)は、名前と値を定めただけで、CSS 変数としてはまだ提供していない。提供するのはトークンの生成の仕組み([#59](https://github.com/Logta/lzt/issues/59))から
+- 部品の高さや余白は、まだこの寸法に揃えていない
+- dark の値は定めただけで、切り替えの仕組みは [#60](https://github.com/Logta/lzt/issues/60) で作る
+
+## 階層
+
+| 階層 | 例 | アプリから |
+| --- | --- | --- |
+| 意味を表すトークン | `--lzt-color-accent`、`--lzt-radius-ui` | 色と書体は上書きできる。ほかは参照だけ |
+| 部品の内部の名前 | `--_color-accent`、`--_radius-ui` | 使わない。予告なく変わる |
+
+色の値そのもの(青の600番など)に付ける名前は、公開しない。
+
+## 上書きの仕方
+
+`:root` か、任意の祖先要素で指定する。
+
+```css
+:root {
+  --lzt-color-accent: #7c3aed;
+  --lzt-font-body: 'Noto Sans JP', sans-serif;
+}
+```
+
+色を変えたアプリは、[文字色と背景色のペア](#文字色と背景色のペア)のコントラストを自分で確かめる。
+### ホバー時の色
+
+アプリはホバーの色を直接は指定できない。指定した色から、次のように作る。
+
+| 指定した色 | ホバー時の色 |
+| --- | --- |
+| `accent`、`danger`、`success`、`fg-subtle` | `fg` を20%混ぜる |
+| `surface-strong`(default ボタン) | `fg` を10%混ぜる |
+| `border` | `fg` を25%混ぜる |
+| `surface-strong`(Dropdown の項目) | `bg` と半分ずつ混ぜる |
+
+ホバーの背景が `fg` に近づくので、その上の文字の色(`on-accent` など)が `fg` に近いと、ホバーでコントラストが下がる。通常の状態で 4.5 を満たしていても、下回ることがある。たとえば light で `accent` を `#ec4899`、`on-accent` を `#111827` にすると、通常は 5.0、ホバーは 3.6 になる。色を変えたアプリは、ホバー時の比も確かめ、足りなければ元の色を選び直す。
+
+## 色(上書きできる)
+
+| トークン | 用途 | light | dark | 今の部品での使い道 |
+| --- | --- | --- | --- | --- |
+| `--lzt-color-bg` | 画面と入力欄の背景 | `#ffffff` | `#111827` | Dropdown の背景、secondary ボタンの文字 |
+| `--lzt-color-surface` | カードなど、一段上の面 | `#f9fafb` | `#1f2937` | まだ無い |
+| `--lzt-color-surface-strong` | 塗った面、ホバーした面 | `#e5e7eb` | `#374151` | default ボタン、Dropdown の項目のホバー(`bg` との中間の色) |
+| `--lzt-color-fg` | 本文の文字 | `#111827` | `#f9fafb` | default ボタンと Dropdown の文字 |
+| `--lzt-color-fg-subtle` | 中くらいの強調の文字 | `#4b5563` | `#d1d5db` | secondary ボタンの背景 |
+| `--lzt-color-fg-muted` | 補足の文字 | `#6b7280` | `#9ca3af` | まだ無い |
+| `--lzt-color-border` | 区切りの線 | `#d1d5db` | `#374151` | Dropdown の枠 |
+| `--lzt-color-border-strong` | 3:1 が必要な枠線 | `#6b7280` | `#6b7280` | まだ無い |
+| `--lzt-color-accent` | 主な操作、選択中の文字 | `#2563eb` | `#60a5fa` | primary ボタン、選択中の項目 |
+| `--lzt-color-accent-soft` | 選択中の背景 | `#eff6ff` | `#172554` | 選択中の項目 |
+| `--lzt-color-on-accent` | `accent` の上の文字 | `#ffffff` | `#111827` | primary ボタン |
+| `--lzt-color-danger` | 削除などの操作、エラー | `#dc2626` | `#f87171` | danger ボタン |
+| `--lzt-color-on-danger` | `danger` の上の文字 | `#ffffff` | `#111827` | danger ボタン |
+| `--lzt-color-success` | 成功 | `#15803d` | `#4ade80` | success ボタン |
+| `--lzt-color-on-success` | `success` の上の文字 | `#ffffff` | `#111827` | success ボタン |
+| `--lzt-color-warning` | 注意 | `#b45309` | `#fbbf24` | まだ無い |
+| `--lzt-color-focus` | フォーカスの表示 | `#3b82f6` | `#60a5fa` | ボタンと Dropdown のフォーカス |
+
+`border` は飾りの線で、コントラストの下限を満たさない。部品の輪郭を見分けるのに枠線が必要な場合は `border-strong` を使う。Dropdown の枠は、設計し直すとき([#66](https://github.com/Logta/lzt/issues/66))に見直す。
+
+## 書体(上書きできる)
+
+| トークン | 用途 | 既定 |
+| --- | --- | --- |
+| `--lzt-font-body` | 部品の文字 | 指定しない(周囲の書体を引き継ぐ) |
+| `--lzt-font-mono` | 等幅の文字 | `ui-monospace, SFMono-Regular, Menlo, monospace`(使う部品はまだ無い) |
+
+## 寸法・形・動き(参照だけ)
+
+light と dark で同じ値を使う。アプリが値を変えても、部品の形は変わらない。
+
+### 余白
+
+| トークン | 値 | 用途 |
+| --- | --- | --- |
+| `--lzt-space-xxs` | 0.25rem (4px) | アイコンと文字の間の微調整 |
+| `--lzt-space-xs` | 0.375rem (6px) | 関係の強いもの同士の隙間 |
+| `--lzt-space-sm` | 0.5rem (8px) | 部品の中の隙間 |
+| `--lzt-space-md` | 0.75rem (12px) | 部品の内側の余白 |
+| `--lzt-space-lg` | 1rem (16px) | 項目の間、部品の左右の余白 |
+| `--lzt-space-xl` | 1.25rem (20px) | まとまりの中の余白 |
+| `--lzt-space-2xl` | 1.5rem (24px) | まとまりの間 |
+| `--lzt-space-3xl` | 2rem (32px) | 大きなまとまりの間 |
+| `--lzt-space-4xl` | 2.5rem (40px) | 画面の区切り |
+| `--lzt-space-5xl` | 3rem (48px) | 画面の大きな区切り |
+| `--lzt-space-6xl` | 4rem (64px) | 最も大きな区切り |
+
+### 角丸・高さ
+
+| トークン | 値 | 用途 |
+| --- | --- | --- |
+| `--lzt-radius-ui` | 0.375rem (6px) | ボタン、入力欄、Dropdown の一覧 |
+| `--lzt-radius-panel` | 0.5rem (8px) | カード、モーダル、ペイン |
+| `--lzt-radius-full` | 9999px | 丸い形 |
+| `--lzt-control-sm` | 2rem (32px) | 小さい部品の高さの最小値 |
+| `--lzt-control-md` | 2.5rem (40px) | 標準の部品の高さの最小値 |
+| `--lzt-control-lg` | 3rem (48px) | 大きい部品の高さの最小値 |
+
+### 文字サイズ
+
+| トークン | 値 | 用途 |
+| --- | --- | --- |
+| `--lzt-text-xs` | 0.75rem (12px) | 注記、バッジ |
+| `--lzt-text-sm` | 0.875rem (14px) | 補足の文字、小さい部品 |
+| `--lzt-text-md` | 1rem (16px) | 本文、標準の部品 |
+| `--lzt-text-lg` | 1.125rem (18px) | 強調する本文、大きい部品 |
+| `--lzt-text-xl` | 1.25rem (20px) | 小見出し |
+| `--lzt-text-2xl` | 1.5rem (24px) | 見出し |
+| `--lzt-text-3xl` | 1.875rem (30px) | 画面の見出し |
+| `--lzt-text-4xl` | 2.25rem (36px) | 目立たせる数値や見出し |
+| `--lzt-text-5xl` | 3rem (48px) | 最も大きい数値や見出し |
+
+### 影・動き
+
+| トークン | 値 | 用途 |
+| --- | --- | --- |
+| `--lzt-shadow-panel` | `0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1)` | 重なって浮く面(Dropdown の一覧など) |
+| `--lzt-duration-fast` | 150ms | 色や枠の切り替え |
+
+## 文字色と背景色のペア
+
+この組み合わせで使う。比は WCAG 2.2 のコントラスト比で、既定の値は下限を満たす(テストで確認している)。名前は `--lzt-color-` を省いて書く。
+
+| 前景 | 背景 | 下限 | light | dark |
+| --- | --- | --- | --- | --- |
+| `fg` | `bg` | 4.5 | 17.74 | 16.98 |
+| `fg` | `surface` | 4.5 | 16.98 | 14.05 |
+| `fg` | `surface-strong` | 4.5 | 14.33 | 9.86 |
+| `fg` | `accent-soft` | 4.5 | 16.30 | 14.06 |
+| `fg-subtle` | `bg` | 4.5 | 7.56 | 12.04 |
+| `fg-subtle` | `surface` | 4.5 | 7.23 | 9.96 |
+| `fg-subtle` | `surface-strong` | 4.5 | 6.10 | 7.00 |
+| `fg-muted` | `bg` | 4.5 | 4.83 | 6.99 |
+| `fg-muted` | `surface` | 4.5 | 4.63 | 5.78 |
+| `accent` | `bg` | 4.5 | 5.17 | 6.98 |
+| `accent` | `surface` | 4.5 | 4.95 | 5.77 |
+| `accent` | `accent-soft` | 4.5 | 4.75 | 5.78 |
+| `on-accent` | `accent` | 4.5 | 5.17 | 6.98 |
+| `danger` | `bg` | 4.5 | 4.83 | 6.41 |
+| `danger` | `surface` | 4.5 | 4.62 | 5.31 |
+| `on-danger` | `danger` | 4.5 | 4.83 | 6.41 |
+| `success` | `bg` | 4.5 | 5.02 | 10.18 |
+| `success` | `surface` | 4.5 | 4.80 | 8.42 |
+| `on-success` | `success` | 4.5 | 5.02 | 10.18 |
+| `warning` | `bg` | 4.5 | 5.02 | 10.63 |
+| `warning` | `surface` | 4.5 | 4.81 | 8.79 |
+| `bg` | `fg-subtle` | 4.5 | 7.56 | 12.04 |
+| `focus` | `bg` | 3 | 3.68 | 6.98 |
+| `focus` | `surface` | 3 | 3.52 | 5.77 |
+| `focus` | `accent-soft` | 3 | 3.38 | 5.78 |
+| `border-strong` | `bg` | 3 | 4.83 | 3.67 |
+| `border-strong` | `surface` | 3 | 4.63 | 3.04 |
+
+`fg-muted` は `surface-strong` の上では使わない(light で 3.9)。`focus` も `surface-strong` の上では 3:1 に届かない(light で 2.97)。フォーカスの表示は、部品の外側に出して `bg` か `surface` に接するようにする。内側に出す場合は、背景との比が 3:1 以上になるようにする(Dropdown の項目は、ホバーの背景を `surface-strong` と `bg` の中間の色にしている)。
+
+## shadcn の命名との対応
+
+| shadcn | lzt |
+| --- | --- |
+| `background` / `foreground` | `color-bg` / `color-fg` |
+| `card` | `color-surface` |
+| `primary` / `primary-foreground` | `color-accent` / `color-on-accent` |
+| `muted-foreground` | `color-fg-muted` |
+| `accent`(ホバー時の面) | `color-surface-strong` |
+| `destructive` | `color-danger` |
+| `border` / `input` | `color-border` / `color-border-strong` |
+| `ring` | `color-focus` |
+
+shadcn の `accent` と lzt の `accent` は意味が違う。shadcn の `accent` はホバー時の面で、lzt の `accent` は主な操作の色。

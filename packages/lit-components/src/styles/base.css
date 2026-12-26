@@ -2,54 +2,61 @@
 
 :host {
   box-sizing: border-box;
+  /* 指定が無ければ、周囲の書体を引き継ぐ */
+  font-family: var(--lzt-font-body);
 }
 
+/*
+ * 部品の CSS は、--_ で始まる内部の名前だけを参照する。名前と役割は docs/design/tokens.md。
+ * :host ではなく中の要素に宣言するので、アプリは内部の名前を上書きできない。
+ */
 *,
 *::before,
 *::after {
   box-sizing: inherit;
-}
 
-/* CSS Custom Properties for theming */
-:host {
-  /* Colors */
-  --color-gray-100: #f3f4f6;
-  --color-gray-200: #e5e7eb;
-  --color-gray-300: #d1d5db;
-  --color-gray-400: #9ca3af;
-  --color-gray-500: #6b7280;
-  --color-gray-600: #4b5563;
-  --color-gray-700: #374151;
-  --color-gray-800: #1f2937;
-  --color-gray-900: #111827;
+  /* 色。アプリは --lzt-color-* で上書きできる。指定が無ければ後ろの値になる */
+  --_color-bg: var(--lzt-color-bg, #ffffff);
+  --_color-surface-strong: var(--lzt-color-surface-strong, #e5e7eb);
+  --_color-fg: var(--lzt-color-fg, #111827);
+  --_color-fg-subtle: var(--lzt-color-fg-subtle, #4b5563);
+  --_color-border: var(--lzt-color-border, #d1d5db);
+  --_color-accent: var(--lzt-color-accent, #2563eb);
+  --_color-accent-soft: var(--lzt-color-accent-soft, #eff6ff);
+  --_color-on-accent: var(--lzt-color-on-accent, #ffffff);
+  --_color-danger: var(--lzt-color-danger, #dc2626);
+  --_color-on-danger: var(--lzt-color-on-danger, #ffffff);
+  --_color-success: var(--lzt-color-success, #15803d);
+  --_color-on-success: var(--lzt-color-on-success, #ffffff);
+  --_color-focus: var(--lzt-color-focus, #3b82f6);
 
-  --color-blue-50: #eff6ff;
-  --color-blue-500: #3b82f6;
-  --color-blue-600: #2563eb;
-  --color-blue-700: #1d4ed8;
+  /*
+   * ホバー時の色。アプリが元の色を指定したら、文字色を混ぜて作る。
+   * 指定が無いと --_mix-* は無効な値になり、後ろの既定値が使われる。
+   */
+  --_mix-surface-strong: color-mix(in srgb, var(--lzt-color-surface-strong), var(--_color-fg) 10%);
+  --_mix-fg-subtle: color-mix(in srgb, var(--lzt-color-fg-subtle), var(--_color-fg) 20%);
+  --_mix-border: color-mix(in srgb, var(--lzt-color-border), var(--_color-fg) 25%);
+  --_mix-accent: color-mix(in srgb, var(--lzt-color-accent), var(--_color-fg) 20%);
+  --_mix-danger: color-mix(in srgb, var(--lzt-color-danger), var(--_color-fg) 20%);
+  --_mix-success: color-mix(in srgb, var(--lzt-color-success), var(--_color-fg) 20%);
+  --_color-surface-strong-hover: var(--_mix-surface-strong, #d1d5db);
+  --_color-fg-subtle-hover: var(--_mix-fg-subtle, #374151);
+  --_color-border-hover: var(--_mix-border, #9ca3af);
+  --_color-accent-hover: var(--_mix-accent, #1d4ed8);
+  --_color-danger-hover: var(--_mix-danger, #b91c1c);
+  --_color-success-hover: var(--_mix-success, #166534);
 
-  --color-green-500: #22c55e;
-  --color-green-600: #16a34a;
-  --color-green-700: #15803d;
-  --color-green-800: #166534;
+  /*
+   * 一覧の項目はフォーカスの枠を内側に出すので、ホバーの背景は枠と 3:1 を保てる明るさにする。
+   * surface-strong のままでは足りないため、bg との中間の色にする。
+   */
+  --_mix-item-hover: color-mix(in srgb, var(--lzt-color-surface-strong), var(--_color-bg));
+  --_color-item-hover: var(--_mix-item-hover, #f3f4f6);
 
-  --color-red-500: #ef4444;
-  --color-red-600: #dc2626;
-  --color-red-700: #b91c1c;
-
-  --color-white: #ffffff;
-
-  /* Spacing */
-  --spacing-1: 0.25rem;
-  --spacing-2: 0.5rem;
-  --spacing-3: 0.75rem;
-  --spacing-4: 1rem;
-  --spacing-6: 1.5rem;
-
-  /* Border radius */
-  --radius-md: 0.375rem;
-
-  /* Transitions */
-  --transition-duration: 150ms;
-  --transition-timing: cubic-bezier(0.4, 0, 0.2, 1);
+  /* 形と動き。アプリは変えられないので、--lzt-* を読まない */
+  --_radius-ui: 0.375rem;
+  --_shadow-panel: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+  --_duration-fast: 150ms;
+  --_easing: cubic-bezier(0.4, 0, 0.2, 1);
 }

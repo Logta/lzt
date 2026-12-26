@@ -455,6 +455,20 @@ function App() {
 - `Escape`: 選ばずに閉じ、フォーカスをボタンへ戻す
 - `Tab`: 選ばずに閉じ、次の要素へ移動する
 
+## テーマ(色と書体を変える)
+
+色と書体は `--lzt-color-*` と `--lzt-font-body` で変えられます。`:root` か、任意の祖先要素で指定してください。指定が無ければ、既定の見た目になります。高さ・余白・角丸は変えられません。
+
+```css
+:root {
+  --lzt-color-accent: #7c3aed;
+  --lzt-color-on-accent: #ffffff;
+  --lzt-font-body: 'Noto Sans JP', sans-serif;
+}
+```
+
+色を変えた場合、コントラストはアプリ側で確認してください。ホバー時の色は指定した色に文字色(`fg`)を混ぜて作るので、ホバー時の比も確認してください。トークンの一覧と、組み合わせる文字色・背景色は [デザイントークン](docs/design/tokens.md) にあります。
+
 ## アーキテクチャ
 
 ### BaseElement
