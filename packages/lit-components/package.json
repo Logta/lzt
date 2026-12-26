@@ -34,6 +34,11 @@
       "types": "./dist/react/dropdown.d.ts",
       "import": "./dist/react/dropdown.js"
     },
+    "./tokens": {
+      "types": "./dist/wc/tokens.d.ts",
+      "import": "./dist/wc/tokens.js"
+    },
+    "./tokens.css": "./src/styles/tokens.css",
     "./bundle": "./dist/bundle/lzt-components.iife.js",
     "./bundle/es": "./dist/bundle/lzt-components.js"
   },
@@ -49,6 +54,8 @@
     "build:wc": "tsc && vite build --config vite.config.wc.ts",
     "build:react": "pnpm build:wc && vite build --config vite.config.react.ts",
     "build:bundle": "vite build --config vite.config.bundle.ts",
+    "tokens": "node scripts/tokens.mjs",
+    "tokens:check": "node scripts/tokens.mjs --check",
     "preview": "vite preview",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",

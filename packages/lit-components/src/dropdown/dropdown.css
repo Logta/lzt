@@ -21,7 +21,7 @@
   font-size: 1rem;
   transition-property: border-color, box-shadow;
   transition-duration: var(--_duration-fast);
-  transition-timing-function: var(--_easing);
+  transition-timing-function: var(--_easing-standard);
 }
 
 .dropdown-trigger:hover {
@@ -48,7 +48,7 @@
   border-left: 4px solid transparent;
   border-right: 4px solid transparent;
   border-top: 5px solid currentColor;
-  transition: transform var(--_duration-fast) var(--_easing);
+  transition: transform var(--_duration-fast) var(--_easing-standard);
 }
 
 .dropdown-arrow.open {
@@ -73,7 +73,7 @@
 .dropdown-item {
   padding: 0.5rem 1rem;
   cursor: pointer;
-  transition: background-color var(--_duration-fast) var(--_easing);
+  transition: background-color var(--_duration-fast) var(--_easing-standard);
   color: var(--_color-fg);
 }
 

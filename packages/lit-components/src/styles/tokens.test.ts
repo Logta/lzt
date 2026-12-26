@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import tokensDoc from '../../../../docs/design/tokens.md?raw'
+import { tokens } from '../tokens'
+import publicTokens from './tokens.css?inline'
 import { axeViolations, mount, settle } from '../test/utils'
 import '../button/button'
 import '../dropdown/dropdown'
@@ -214,6 +216,35 @@ describe('tokens: a dropdown item that is hovered and keyboard focused', () => {
   })
 })
 
+describe('tokens: tokens.css', () => {
+  const addTokensCss = () => {
+    const style = document.head.appendChild(document.createElement('style'))
+    style.dataset.test = ''
+    style.textContent = publicTokens
+  }
+  const rootValue = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+
+  it('gives the app every token, except the typeface that has no default', () => {
+    addTokensCss()
+    const all = Object.values(tokens).flatMap(group => Object.values<{ name: string }>(group).map(token => token.name))
+    expect(all.length).toBeGreaterThan(40)
+    expect(all.filter(name => !rootValue(name))).toEqual(['--lzt-font-body'])
+  })
+
+  it('yields to a value the app sets on :root, even when it is loaded later', () => {
+    addRootStyle('--lzt-color-accent: rgb(1, 2, 3)')
+    addTokensCss()
+    expect(rootValue('--lzt-color-accent')).toBe('rgb(1, 2, 3)')
+  })
+
+  it('keeps the resting colors of the buttons', async () => {
+    const resting = async () => Object.values(await buttonColors()).map(({ bg, fg }) => [bg, fg])
+    const without = await resting()
+    addTokensCss()
+    expect(await resting()).toEqual(without)
+  })
+})
+
 describe('tokens: docs/design/tokens.md', () => {
   const colorRows = [...tokensDoc.matchAll(/^\| `--lzt-color-([a-z-]+)` \|[^|]*\| `(#[0-9a-f]{6})` \| `(#[0-9a-f]{6})` \|/gm)]
     .map(([, name, light, dark]) => ({ name, light, dark }))
@@ -224,10 +255,16 @@ describe('tokens: docs/design/tokens.md', () => {
   const longHex = (value: string) => value.replace(/^#(.)(.)(.)$/, '#$1$1$2$2$3$3')
   const fromHex = (hex: string) => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
 
-  it('lists every overridable color of the contract', () => {
-    expect(colorRows.map(row => row.name)).toEqual(['bg', 'surface', 'surface-strong', 'fg', 'fg-subtle', 'fg-muted',
-      'border', 'border-strong', 'accent', 'accent-soft', 'on-accent', 'danger', 'on-danger', 'success', 'on-success',
-      'warning', 'focus'])
+  it('documents the value of every generated token', () => {
+    expect(colorRows).toEqual(Object.entries(tokens.color).map(([name, { light, dark }]) => ({ name, light, dark })))
+
+    const { color: _, font, ...fixed } = tokens
+    const documented = Object.fromEntries([...tokensDoc.matchAll(/^\| `(--lzt-(?!color-|font-)[a-z\d-]+)` \| ([^|]+) \|/gm)]
+      .map(([, name, value]) => [name, value.replace(/`/g, '').replace(/ \(\d+px\)$/, '')]))
+    const generated = Object.fromEntries(Object.values(fixed)
+      .flatMap(group => Object.values<{ name: string, value: string }>(group).map(({ name, value }) => [name, value])))
+    expect(documented).toEqual(generated)
+    expect(tokensDoc).toContain(`| \`${font.mono.name}\` | 等幅の文字 | \`${font.mono.value}\``)
   })
 
   it('documents the same light defaults as the components use', async () => {

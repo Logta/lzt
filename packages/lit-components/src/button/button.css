@@ -8,7 +8,7 @@ button {
   cursor: pointer;
   transition-property: all;
   transition-duration: var(--_duration-fast);
-  transition-timing-function: var(--_easing);
+  transition-timing-function: var(--_easing-standard);
   font-family: inherit;
   line-height: 1.5;
 }

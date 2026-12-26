@@ -469,6 +469,8 @@ function App() {
 
 色を変えた場合、コントラストはアプリ側で確認してください。ホバー時の色は指定した色に文字色(`fg`)を混ぜて作るので、ホバー時の比も確認してください。トークンの一覧と、組み合わせる文字色・背景色は [デザイントークン](docs/design/tokens.md) にあります。
 
+アプリの画面でも同じ値を使うには、`@lzt/lit-components/tokens.css` を読み込みます。余白や角丸も `var(--lzt-space-lg)` のように参照できます。TypeScript からは `@lzt/lit-components/tokens` で名前と値を読めます。
+
 ## アーキテクチャ
 
 ### BaseElement
