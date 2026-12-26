@@ -1,6 +1,22 @@
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import dts from 'vite-plugin-dts'
 import { resolve } from 'path'
+
+const elements = ['button', 'dropdown']
+
+/**
+ * 要素の定義は wc のビルドだけが持つ。ここにも含めると、同じタグ名を2回登録して例外になるので、
+ * ラッパーは wc の入口から要素を読み込む。
+ */
+const useWcElements = (): Plugin => ({
+  name: 'lzt-use-wc-elements',
+  enforce: 'pre',
+  async resolveId(source, importer) {
+    const resolved = await this.resolve(source, importer, { skipSelf: true })
+    const name = elements.find(element => resolved?.id === resolve(__dirname, `src/${element}/${element}.ts`))
+    if (name) return { id: `@lzt/lit-components/wc/${name}`, external: true }
+  }
+})
 
 /**
  * React向けビルド設定
@@ -8,10 +24,16 @@ import { resolve } from 'path'
  */
 export default defineConfig({
   plugins: [
+    useWcElements(),
     dts({
       insertTypesEntry: true,
       rollupTypes: true,
-      exclude: ['src/**/*.stories.ts', 'src/**/*.test.ts', 'src/test/**']
+      exclude: ['src/**/*.stories.ts', 'src/**/*.test.ts', 'src/test/**'],
+      // 型も wc と同じクラスを指す。別々の宣言があると、両方を読み込む利用側で型が食い違う
+      beforeWriteFile(filePath, content) {
+        const name = elements.find(element => filePath.endsWith(`/react/${element}/${element}.d.ts`))
+        return { filePath, content: name ? `export * from '../../wc/${name}/${name}.js'\n` : content }
+      }
     })
   ],
   build: {
