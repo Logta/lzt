@@ -178,9 +178,12 @@ declare module 'react' {
 3. 確認用の要素に `dispatchEvent` して、どのハンドラーが呼ばれたかと、プロパティと属性のどちらに値が入ったかを記録する
 4. 型は、使い方を1行ずつ書いたファイルを `tsc --noEmit` にかける
 
-確認用の要素は、次のとおりプロパティを宣言しただけのものです。アプリと実行スクリプトは、リポジトリに入れていません。
+アプリと実行スクリプトは、リポジトリに入れていません。確認用の要素は次のものです。
+
+イベントと props には、プロパティを宣言しただけの要素を使いました。
 
 ```js
+const PROPS = ['label', 'active', 'items', 'config', 'maxLength', 'value']
 class XProbe extends HTMLElement {
   constructor() {
     super()
@@ -193,4 +196,34 @@ for (const k of PROPS) {
   Object.defineProperty(XProbe.prototype, k, { get() { return this._v[k] }, set(v) { this._v[k] = v } })
 }
 customElements.define('x-probe', XProbe)
+```
+
+フォーム内の値には、フォーム連携を持つ要素を、`name` プロパティの有無と反映の違いで3つ使いました。
+
+```js
+// name プロパティを持たない
+class XField extends HTMLElement {
+  static formAssociated = true
+  static observedAttributes = ['value']
+  constructor() {
+    super()
+    this.internals = this.attachInternals()
+  }
+  set value(v) { this._value = v; this.internals.setFormValue(v) }
+  get value() { return this._value }
+  attributeChangedCallback(_, __, v) { this.value = v }
+}
+customElements.define('x-field', XField)
+
+// 属性に反映する name プロパティを持つ
+customElements.define('x-field-reflect', class extends XField {
+  set name(v) { this.setAttribute('name', v) }
+  get name() { return this.getAttribute('name') ?? '' }
+})
+
+// 属性に反映しない name プロパティを持つ
+customElements.define('x-field-nameprop', class extends XField {
+  set name(v) { this._name = v }
+  get name() { return this._name }
+})
 ```
