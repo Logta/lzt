@@ -160,7 +160,7 @@ light と dark で同じ値を使う。アプリが値を変えても、部品�
 | `border-strong` | `bg` | 3 | 4.83 | 3.67 |
 | `border-strong` | `surface` | 3 | 4.63 | 3.04 |
 
-`fg-muted` は `surface-strong` の上では使わない(light で 3.9)。`focus` も `surface-strong` の上では 3:1 に届かない(light で 2.97)。フォーカスの表示は、`bg`、`surface`、`accent-soft` のように 3:1 を満たす面に接するようにする。Dropdown の項目は枠を内側に出すので、ホバーの背景を `surface-strong` と `bg` の中間の色にしている。
+`fg-muted` は `surface-strong` の上では使わない(light で 3.9)。`focus` も `surface-strong` の上では 3:1 に届かない(light で 2.97)。フォーカスの表示は、部品の外側に出して `bg` か `surface` に接するようにする。内側に出す場合は、背景との比が 3:1 以上になるようにする(Dropdown の項目は、ホバーの背景を `surface-strong` と `bg` の中間の色にしている)。
 
 ## shadcn の命名との対応
 
