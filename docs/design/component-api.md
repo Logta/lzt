@@ -44,6 +44,33 @@ select.addEventListener('change', event => { console.log(event.currentTarget.val
 - HTML に同じ意味の属性があれば、その名前と値を使う(`type`、`min`、`max`、`step`、`checked` など)
 - `placeholder` は見出しの代わりにしない。入力部品には `label` を付ける
 
+### Button の使い分け
+
+Button の既定は `variant="outline" tone="neutral"` にする。何も指定しなければ通常の操作になり、強く見せたいときだけ指定する。
+
+| 場面 | 書き方 | 決まり |
+| --- | --- | --- |
+| 主となる操作(保存、送信など) | `solid` + `accent` | 1つの場面に1つまで。目立たせるためだけには使わない |
+| 通常の操作(キャンセル、編集など) | `outline` + `neutral`(既定) | 数の制限は無い。多すぎるときは、画面の構成を見直すかメニューにまとめる |
+| 補助的な操作。または、枠線が並ぶとうるさい場所の通常の操作(部品の中、ボタンが多く並ぶ所) | `ghost` + `neutral` | 単独で置くときは `prefix` か `suffix` にアイコンを付ける |
+| 取り消しにくい操作の実行(削除の確認など) | `solid` + `danger` | 確認の画面で使い、そこでの主となる操作として数える |
+| 確認の画面を開く操作(一覧の「削除」など) | `outline` + `danger` | まだ実行しないので、塗りにしない |
+
+- `ghost` は背景も枠線も無く、文字だけではボタンと気づきにくい。色の違いだけに頼らないよう、アイコンで補う
+- `danger` の色だけに頼らず、「請求書を削除」のように文言でも何が起きるかを伝える
+- `solid` + `success` を使うときも、主となる操作として数える
+- `solid` + `neutral` は、今の見た目を残すための移行先とする。新しい画面では使わない
+- ほかの画面へ移動するだけなら、ボタンではなくリンク(`<a>`)を使う
+
+区分は [SmartHR Design System の Button](https://smarthr.design/products/components/button/) を参考にした。同じ点と違う点は次のとおり。
+
+| SmartHR | lzt |
+| --- | --- |
+| Primary | `solid` + `accent` |
+| Secondary(既定) | `outline` + `neutral`(既定) |
+| Tertiary と Text | どちらも `ghost` + `neutral`。見た目が近く、違いは使う場面なので、値は分けない |
+| Danger | `solid` + `danger`。確認の画面を開く `outline` + `danger` は lzt で足した |
+
 ### 型と受け渡し
 
 | 決まり | 理由 |
@@ -131,7 +158,8 @@ select.addEventListener('change', event => { console.log(event.currentTarget.val
 
 | 今 | 規約 | 見た目 |
 | --- | --- | --- |
-| `variant="default"`(既定) | `variant="solid" tone="neutral"`(既定) | 同じ |
+| `variant` の指定なし | 指定なし(`variant="outline" tone="neutral"` と同じ) | 変わる(灰色の塗り → 枠線) |
+| `variant="default"` と明示 | `variant="solid" tone="neutral"` | 同じ |
 | `variant="primary"` | `variant="solid" tone="accent"` | 同じ |
 | `variant="secondary"` | `variant="outline" tone="neutral"` | 変わる(濃い灰色の塗り → 枠線) |
 | `variant="success"` | `variant="solid" tone="success"` | 同じ |
@@ -140,6 +168,8 @@ select.addEventListener('change', event => { console.log(event.currentTarget.val
 | `label="保存"` | 中身に書く: `<lzt-button>保存</lzt-button>` | 同じ |
 | `button-click` | `click` | — |
 | (無い) | `loading`、`prefix` / `suffix` の slot | — |
+
+`variant` を指定していないボタンは、通常の操作に合わせて枠線に変わる。旧い値が使われたわけではないので、`console.warn` では知らせられない。変更履歴に、見た目が変わることと、今の見た目を残す書き方(`variant="solid"`)を書く。
 
 `secondary` の濃い塗りに当たる組み合わせは用意しない。主となる操作と同じ強さに見え、「主となる操作は1つだけ強く見せる」に反するため。
 
