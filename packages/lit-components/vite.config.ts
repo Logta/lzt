@@ -7,7 +7,7 @@ export default defineConfig({
     dts({
       insertTypesEntry: true,
       rollupTypes: true,
-      exclude: ['src/**/*.stories.ts', 'src/**/*.test.ts', 'src/test/**']
+      exclude: ['src/**/*.stories.ts', 'src/**/*.test.ts', 'src/test/**', 'src/patterns/**']
     })
   ],
   build: {

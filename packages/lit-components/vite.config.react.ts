@@ -28,7 +28,7 @@ export default defineConfig({
     dts({
       insertTypesEntry: true,
       rollupTypes: true,
-      exclude: ['src/**/*.stories.ts', 'src/**/*.test.ts', 'src/test/**'],
+      exclude: ['src/**/*.stories.ts', 'src/**/*.test.ts', 'src/test/**', 'src/patterns/**'],
       // 型も wc と同じクラスを指す。別々の宣言があると、両方を読み込む利用側で型が食い違う
       beforeWriteFile(filePath, content) {
         const name = elements.find(element => filePath.endsWith(`/react/${element}/${element}.d.ts`))

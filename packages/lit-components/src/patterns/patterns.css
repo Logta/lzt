@@ -1,0 +1,135 @@
+/* 例の画面の見た目。寸法と色はトークンから取る */
+.pattern {
+  padding: var(--lzt-space-lg);
+  background: var(--lzt-color-bg);
+  color: var(--lzt-color-fg);
+  font-family: var(--lzt-font-body, system-ui, sans-serif);
+  line-height: 1.5;
+}
+
+.pattern h2,
+.pattern h3,
+.pattern p,
+.pattern ul,
+.pattern dl,
+.pattern dd {
+  margin: 0;
+  padding: 0;
+}
+
+.pattern h2 {
+  font-size: var(--lzt-text-xl);
+}
+
+.pattern h3 {
+  font-size: var(--lzt-text-md);
+}
+
+.pattern :is(h2, h3, p):focus-visible {
+  outline: 2px solid var(--lzt-color-focus);
+  outline-offset: 2px;
+}
+
+.pattern .stack {
+  display: grid;
+  gap: var(--lzt-space-lg);
+}
+
+.pattern .narrow {
+  max-width: 32rem;
+}
+
+.pattern .bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lzt-space-sm) var(--lzt-space-lg);
+}
+
+/* 主となる操作を行末に置く。入りきらなければ折り返す */
+.pattern .actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--lzt-space-sm);
+}
+
+.pattern ul {
+  list-style: none;
+}
+
+.pattern li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lzt-space-xs) var(--lzt-space-lg);
+  padding: var(--lzt-space-sm) 0;
+  border-bottom: 1px solid var(--lzt-color-border);
+}
+
+.pattern .muted {
+  color: var(--lzt-color-fg-muted);
+}
+
+.pattern .panel {
+  padding: var(--lzt-space-lg);
+  border: 1px solid var(--lzt-color-border);
+  border-radius: var(--lzt-radius-panel);
+  background: var(--lzt-color-surface);
+}
+
+/* 空・待ち・失敗。次の操作までを1つのまとまりにする */
+.pattern .state {
+  display: grid;
+  justify-items: start;
+  gap: var(--lzt-space-sm);
+}
+
+.pattern .danger {
+  color: var(--lzt-color-danger);
+}
+
+.pattern .success {
+  color: var(--lzt-color-success);
+}
+
+.pattern dialog {
+  box-sizing: border-box;
+  width: min(28rem, calc(100% - 2 * var(--lzt-space-lg)));
+  padding: var(--lzt-space-lg);
+  border: 1px solid var(--lzt-color-border);
+  border-radius: var(--lzt-radius-panel);
+  background: var(--lzt-color-bg);
+  color: var(--lzt-color-fg);
+  box-shadow: var(--lzt-shadow-panel);
+}
+
+.pattern dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--lzt-space-xs) var(--lzt-space-lg);
+}
+
+/* 狭い画面では一覧か詳細のどちらかだけを出す */
+.pattern .split.has-detail .list {
+  display: none;
+}
+
+@media (min-width: 48rem) {
+  .pattern .split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    gap: var(--lzt-space-2xl);
+  }
+
+  .pattern .split.has-detail .list {
+    display: block;
+  }
+
+  .pattern .split .back {
+    display: none;
+  }
+}
