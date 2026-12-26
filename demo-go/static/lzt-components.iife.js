@@ -55,7 +55,7 @@ var LZTComponents=(function(k){Object.defineProperty(k,Symbol.toStringTag,{value
       :host {
         display: block;
       }
-    `]}render(){return z`
+    `]}updated(e){e.has("value")&&this.closest("lzt-dropdown")?.requestUpdate()}render(){return z`
       <div class="dropdown-item ${this.selected?"selected":""}" role="option">
         <slot></slot>
       </div>

@@ -1,4 +1,4 @@
-import { html, css, unsafeCSS } from 'lit'
+import { html, css, unsafeCSS, type PropertyValues } from 'lit'
 import { customElement, property, query, state } from 'lit/decorators.js'
 import { BaseElement } from '../utils/base-element.js'
 import dropdownStyles from './dropdown.css?inline'
@@ -216,6 +216,12 @@ export class LztDropdownItem extends BaseElement {
 
   @property({ type: Boolean })
   selected = false
+
+  // value is not reflected to an attribute, so the parent's MutationObserver cannot see
+  // property assignments (React wrapper, plain JS). Ask the parent to re-render instead.
+  protected updated(changed: PropertyValues<this>) {
+    if (changed.has('value')) this.closest('lzt-dropdown')?.requestUpdate()
+  }
 
   render() {
     return html`
