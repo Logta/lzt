@@ -232,13 +232,24 @@ export abstract class FormControlElement extends BaseElement {
     `
   }
 
+  // The text says what is wrong, so the icon is only for the eye
+  private renderErrorIcon() {
+    return html`
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+        <circle cx="8" cy="8" r="6.5"></circle>
+        <path d="M8 4.75v4M8 11.25v0"></path>
+      </svg>
+    `
+  }
+
   protected renderMessages() {
     return html`
       <div id="help" ?hidden="${!this.help && !this.hasSlotted('help')}">
         <slot name="help" @slotchange="${this.slotChanged}">${this.help}</slot>
       </div>
       <div id="error" class="${this.isInvalid ? 'shown' : ''}" aria-live="polite">
-        <slot name="error" ?hidden="${!this.isInvalid}">${this.isInvalid ? this.error || this.ownError : nothing}</slot>
+        ${this.isInvalid ? this.renderErrorIcon() : nothing}
+        <span><slot name="error" ?hidden="${!this.isInvalid}">${this.isInvalid ? this.error || this.ownError : nothing}</slot></span>
       </div>
     `
   }

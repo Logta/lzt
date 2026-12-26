@@ -225,6 +225,22 @@ describe.each(controls)('$tag', ({ tag, filled, initial, first, fill }) => {
       expect(errorText(host)).toBe('own text')
     })
 
+    it('marks an error with an icon next to the text, whoever found it', async () => {
+      const icon = (host: Element) => host.shadowRoot!.querySelector('#error svg')
+      const byApp = (await inForm('error="taken"')).host
+      expect(icon(byApp)).toBeNull()
+      Object.assign(byApp, { invalid: true })
+      await settle()
+      expect(icon(byApp)!.getBoundingClientRect().width).toBeGreaterThan(0)
+      expect(icon(byApp)!.getAttribute('aria-hidden')).toBe('true')
+
+      const { form, host } = await inForm('required')
+      expect(icon(host)).toBeNull()
+      form.requestSubmit()
+      await settle()
+      expect(icon(host)!.getBoundingClientRect().width).toBeGreaterThan(0)
+    })
+
     it('shows an error found by the app without stopping the submission', async () => {
       const { form, host, onSubmit } = await inForm('invalid error="taken"')
       expect(inner(host).getAttribute('aria-invalid')).toBe('true')
