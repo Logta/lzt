@@ -45,7 +45,8 @@ services:
       dockerfile: Dockerfile
     container_name: lzt-storybook
     ports:
-      - "6006:6006"
+      # Storybookはソースを読み書きできるので、このマシンからだけ開けるようにする
+      - "127.0.0.1:6006:6006"
     volumes:
       - .:/app
       - /app/node_modules
@@ -68,6 +69,9 @@ services:
     container_name: lzt-demo-go
     ports:
       - "8080:8080"
+    volumes:
+      # builderが書き出したバンドルを配信する
+      - ./demo-go/static:/app/static:ro
     depends_on:
       builder:
         condition: service_completed_successfully

@@ -26,9 +26,8 @@ WORKDIR /app
 # ビルドステージからバイナリをコピー
 COPY --from=builder /app/server .
 
-# テンプレートと静的ファイルをコピー
+# テンプレートをコピー（バンドルは含めない。docker-compose.ymlでdemo-go/staticをマウントする）
 COPY demo-go/templates ./templates
-COPY demo-go/static ./static
 
 # ポートの公開
 EXPOSE 8080
