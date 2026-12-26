@@ -15,7 +15,7 @@ GolangのウェブサーバーでLZT UIのWeb Componentsを使用するデモア
 
 ### 1. バンドルのビルド
 
-まだビルドしていない場合は、プロジェクトルートでバンドルをビルドします：
+バンドルはリポジトリに含まれていません。プロジェクトルートでビルドします：
 
 ```bash
 cd ..
@@ -26,9 +26,10 @@ pnpm build:bundle
 
 ### 2. バンドルのコピー
 
-バンドルファイルを静的ディレクトリにコピーします（既にコピー済みの場合はスキップ）：
+バンドルファイルを静的ディレクトリにコピーします。コンポーネントを変更したときも、ビルドとコピーをやり直してください：
 
 ```bash
+mkdir -p static
 cp ../packages/lit-components/dist/bundle/lzt-components.iife.js static/
 ```
 
@@ -55,7 +56,7 @@ demo-go/
 ├── templates/
 │   └── index.html          # HTMLテンプレート
 ├── static/
-│   └── lzt-components.iife.js  # バンドルされたWeb Components
+│   └── lzt-components.iife.js  # バンドルされたWeb Components（ビルドして作る。Gitの管理外）
 └── README.md               # このファイル
 ```
 

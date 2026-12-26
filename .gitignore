@@ -5,6 +5,9 @@ dist
 .vite
 storybook-static
 
+# Go demoが配信するバンドル（ビルドして作る）
+demo-go/static/
+
 # mise
 .mise
 .pnpm

@@ -68,6 +68,9 @@ services:
     container_name: lzt-demo-go
     ports:
       - "8080:8080"
+    volumes:
+      # builderが書き出したバンドルを配信する
+      - ./demo-go/static:/app/static:ro
     depends_on:
       builder:
         condition: service_completed_successfully
