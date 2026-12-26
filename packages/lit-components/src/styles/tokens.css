@@ -2,6 +2,7 @@
 
 /* 詳細度を 0 にして、アプリの :root の指定が読み込み順によらず優先されるようにする */
 :where(:root) {
+  color-scheme: light dark;
   --lzt-color-bg: #ffffff;
   --lzt-color-surface: #f9fafb;
   --lzt-color-surface-strong: #e5e7eb;
@@ -48,4 +49,42 @@
   --lzt-text-5xl: 3rem;
   --lzt-shadow-panel: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
   --lzt-duration-fast: 150ms;
+}
+
+/* light / dark の色。使う要素の color-scheme で決まるので、:root に1度だけ宣言する */
+@supports (color: light-dark(#fff, #000)) {
+  :where(:root) {
+    --lzt-color-bg: light-dark(#ffffff, #111827);
+    --lzt-color-surface: light-dark(#f9fafb, #1f2937);
+    --lzt-color-surface-strong: light-dark(#e5e7eb, #374151);
+    --lzt-color-fg: light-dark(#111827, #f9fafb);
+    --lzt-color-fg-subtle: light-dark(#4b5563, #d1d5db);
+    --lzt-color-fg-muted: light-dark(#6b7280, #9ca3af);
+    --lzt-color-border: light-dark(#d1d5db, #374151);
+    --lzt-color-border-strong: light-dark(#6b7280, #6b7280);
+    --lzt-color-accent: light-dark(#2563eb, #60a5fa);
+    --lzt-color-accent-soft: light-dark(#eff6ff, #172554);
+    --lzt-color-on-accent: light-dark(#ffffff, #111827);
+    --lzt-color-danger: light-dark(#dc2626, #f87171);
+    --lzt-color-on-danger: light-dark(#ffffff, #111827);
+    --lzt-color-success: light-dark(#15803d, #4ade80);
+    --lzt-color-on-success: light-dark(#ffffff, #111827);
+    --lzt-color-warning: light-dark(#b45309, #fbbf24);
+    --lzt-color-focus: light-dark(#3b82f6, #60a5fa);
+  }
+}
+
+/*
+ * ページか、その一部のテーマを固定する。部品を読み込むとページに加わり、tokens.css にも入る。
+ * color-scheme は、ネイティブの部品・スクロールバーと、tokens.css の light-dark() に効く。
+ * --lzt-color-scheme は、同じ指定を部品に伝える。
+ */
+:where([data-lzt-theme='light']) {
+  color-scheme: light;
+  --lzt-color-scheme: light;
+}
+
+:where([data-lzt-theme='dark']) {
+  color-scheme: dark;
+  --lzt-color-scheme: dark;
 }

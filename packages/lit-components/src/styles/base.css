@@ -2,6 +2,8 @@
 
 :host {
   box-sizing: border-box;
+  /* data-lzt-theme で固定されていなければ、OS の設定に従う */
+  color-scheme: var(--lzt-color-scheme, light dark);
   /* 指定が無ければ、周囲の書体を引き継ぐ */
   font-family: var(--lzt-font-body);
 }

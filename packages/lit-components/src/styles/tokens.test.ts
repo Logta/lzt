@@ -253,6 +253,7 @@ describe('tokens: docs/design/tokens.md', () => {
 
   // A minified build writes #ffffff as #fff
   const longHex = (value: string) => value.replace(/^#(.)(.)(.)$/, '#$1$1$2$2$3$3')
+  const themesOf = (value: string) => value.match(/#[0-9a-f]{3,6}/g)!.map(longHex)
   const fromHex = (hex: string) => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
 
   it('documents the value of every generated token', () => {
@@ -267,13 +268,13 @@ describe('tokens: docs/design/tokens.md', () => {
     expect(tokensDoc).toContain(`| \`${font.mono.name}\` | 等幅の文字 | \`${font.mono.value}\``)
   })
 
-  it('documents the same light defaults as the components use', async () => {
+  it('documents the same light and dark defaults as the components use', async () => {
     const root = await mount('<div><lzt-button>x</lzt-button></div>')
     const style = getComputedStyle(shadow(root.firstElementChild!, 'button'))
     const used = colorRows.filter(row => style.getPropertyValue(`--_color-${row.name}`))
     expect(used.length).toBeGreaterThan(10)
-    expect(used.map(row => [row.name, longHex(style.getPropertyValue(`--_color-${row.name}`).trim())]))
-      .toEqual(used.map(row => [row.name, row.light]))
+    expect(used.map(row => [row.name, ...themesOf(style.getPropertyValue(`--_color-${row.name}`))]))
+      .toEqual(used.map(row => [row.name, row.light, row.dark]))
   })
 
   it('documents the same shape and motion values as the components use', async () => {
