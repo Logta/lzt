@@ -390,6 +390,18 @@ function App() {
 
 - `button-click`: ボタンがクリックされたときに発火
 
+**フォームで使う:**
+
+`type="submit"` は入力の検証をしてから外側のフォームを送信し、`type="reset"` はフォームを初期状態に戻します。`<fieldset disabled>` の中では無効になり、クリックのリスナーで `preventDefault()` を呼ぶと取り消せます。
+
+`button-click` のリスナーで取り消すときは、元のクリックに対して `e.detail.originalEvent.preventDefault()` を呼びます。React のラッパーの `onButtonClick` でも同じです。
+
+ネイティブの `<button>` と次の点が違います。
+
+- 入力欄で Enter を押したときの暗黙の送信では、`lzt-button` は送信ボタンとして扱われません。
+- ボタン自身の `name` / `value` はフォームの値に含まれず、`formaction` などの属性は使えません。`submit` イベントの `submitter` は `null` です。
+- slot に入れた子要素のリスナーが `stopPropagation()` を呼ぶと、送信もリセットもされず、`button-click` も発火しません。
+
 ### Dropdown
 
 選択肢から1つを選ぶドロップダウンコンポーネント。WAI-ARIAのlistboxパターン（`listbox` / `option`）に沿っています
