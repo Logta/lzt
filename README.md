@@ -399,7 +399,8 @@ function App() {
 ネイティブの `<button>` と次の点が違います。
 
 - 入力欄で Enter を押したときの暗黙の送信では、`lzt-button` は送信ボタンとして扱われません。
-- ボタン自身の `name` / `value` はフォームの値に含まれず、`formaction` などの属性は使えません。
+- ボタン自身の `name` / `value` はフォームの値に含まれず、`formaction` などの属性は使えません。`submit` イベントの `submitter` は `null` です。
+- slot に入れた子要素のリスナーが `stopPropagation()` を呼ぶと、送信もリセットもされず、`button-click` も発火しません。
 
 ### Dropdown
 
