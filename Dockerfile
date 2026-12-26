@@ -3,7 +3,7 @@
 FROM node:26.15.1-slim
 
 # pnpmのインストール（mise.tomlで指定されたバージョン）
-RUN npm install -g pnpm@12.28.0
+RUN npm install -g pnpm@12.31.0
 
 # 作業ディレクトリの設定
 WORKDIR /app
