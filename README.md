@@ -66,11 +66,12 @@ pnpm install
 
 ### Docker環境
 
-Docker Composeは以下の3つのサービスを提供します：
+Docker Composeは以下の4つのサービスを提供します：
 
 1. **builder**: Litコンポーネントをビルド
 2. **react-demo**: React demoアプリケーション
-3. **demo-go**: Go demoアプリケーション
+3. **storybook**: Storybook(ポート6006)
+4. **demo-go**: Go demoアプリケーション
 
 ```bash
 # React demoを起動
@@ -128,7 +129,7 @@ http://localhost:5173 でReactアプリケーションが表示されます。
 
 ### Docker環境での開発
 
-Docker環境では以下の3つのサービスを利用できます：
+Docker環境では以下の4つのサービスを利用できます：
 
 #### React demoの起動
 
@@ -141,6 +142,14 @@ docker-compose up -d react-demo
 ```
 
 http://localhost:5173 でReactアプリケーションにアクセスできます。
+
+#### Storybookの起動
+
+```bash
+docker-compose up storybook
+```
+
+http://localhost:6006 でStorybookにアクセスできます。
 
 #### Litコンポーネントのビルド
 
