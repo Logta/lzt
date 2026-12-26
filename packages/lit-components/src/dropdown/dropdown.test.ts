@@ -82,6 +82,25 @@ describe('lzt-dropdown', () => {
     expect(label(el)).toBe('renamed')
   })
 
+  describe('when options is not an array', () => {
+    // Solid 2 passes values as attributes by default, which gives options="[object Object]"
+    it.each(['[object Object]', '{"a":1}', '"abc"', 'null', ''])('shows the child items (attribute %j)', async value => {
+      const el = await mount<LztDropdown>(markup(`options='${value}' value="y"`))
+      expect(label(el)).toBe('Y')
+      await open(el)
+      expect(options(el).map(option => option.dataset.value)).toEqual(['x', 'y', 'z'])
+    })
+
+    it.each([null, undefined])('shows the child items (property %s)', async value => {
+      const el = await render('value="y"')
+      Object.assign(el, { options: value })
+      await settle()
+      expect(label(el)).toBe('Y')
+      await open(el)
+      expect(options(el)).toHaveLength(3)
+    })
+  })
+
   it('prefers the options property over child items', async () => {
     const el = await render()
     el.options = [{ label: 'O', value: 'o' }]
