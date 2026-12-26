@@ -1,0 +1,101 @@
+/* Switch styles */
+
+:host {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--_space-sm);
+}
+
+label {
+  font-size: inherit;
+  font-weight: inherit;
+  cursor: pointer;
+}
+
+/* つまみの大きさは高さから決まる。いちばん小さくても、押せる範囲は 24px ある */
+input {
+  --height: 1.5rem;
+  flex: none;
+  appearance: none;
+  position: relative;
+  width: calc(var(--height) * 1.75);
+  height: var(--height);
+  margin: 0;
+  border: 1px solid var(--_color-border-strong);
+  border-radius: var(--_radius-full);
+  background-color: var(--_color-bg);
+  cursor: pointer;
+  transition: var(--_duration-fast) var(--_easing-standard);
+  transition-property: background-color, border-color;
+}
+
+input.md {
+  --height: 1.75rem;
+}
+
+input.lg {
+  --height: 2rem;
+}
+
+input::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: calc(var(--height) - 8px);
+  height: calc(var(--height) - 8px);
+  border-radius: var(--_radius-full);
+  background-color: var(--_color-border-strong);
+  transition: var(--_duration-fast) var(--_easing-standard);
+  transition-property: background-color, translate;
+}
+
+input:checked {
+  border-color: var(--_color-accent);
+  background-color: var(--_color-accent);
+}
+
+input:checked::before {
+  translate: calc(var(--height) * 0.75) 0;
+  background-color: var(--_color-on-accent);
+}
+
+input.invalid {
+  border-color: var(--_color-danger);
+  box-shadow: 0 0 0 1px var(--_color-danger);
+}
+
+/* 背景色は強制する設定で消えるので、つまみと入の状態をシステムの色で描く */
+@media (forced-colors: active) {
+  input,
+  input::before {
+    forced-color-adjust: none;
+  }
+
+  input {
+    border-color: ButtonText;
+    background-color: ButtonFace;
+  }
+
+  input::before {
+    background-color: ButtonText;
+  }
+
+  input:checked {
+    border-color: Highlight;
+    background-color: Highlight;
+  }
+
+  input:checked::before {
+    background-color: HighlightText;
+  }
+
+  input[role='switch']:focus-visible {
+    outline-color: Highlight;
+  }
+}

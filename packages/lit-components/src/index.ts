@@ -1,2 +1,5 @@
 export { LztButton } from './button/button.js'
 export { LztDropdown, LztDropdownItem } from './dropdown/dropdown.js'
+export { LztTextField } from './text-field/text-field.js'
+export { LztTextarea } from './textarea/textarea.js'
+export { LztSwitch } from './switch/switch.js'

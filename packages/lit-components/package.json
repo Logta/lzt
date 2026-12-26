@@ -22,6 +22,18 @@
       "types": "./dist/wc/dropdown.d.ts",
       "import": "./dist/wc/dropdown.js"
     },
+    "./wc/text-field": {
+      "types": "./dist/wc/text-field.d.ts",
+      "import": "./dist/wc/text-field.js"
+    },
+    "./wc/textarea": {
+      "types": "./dist/wc/textarea.d.ts",
+      "import": "./dist/wc/textarea.js"
+    },
+    "./wc/switch": {
+      "types": "./dist/wc/switch.d.ts",
+      "import": "./dist/wc/switch.js"
+    },
     "./react": {
       "types": "./dist/react/index.d.ts",
       "import": "./dist/react/index.js"
@@ -33,6 +45,18 @@
     "./react/dropdown": {
       "types": "./dist/react/dropdown.d.ts",
       "import": "./dist/react/dropdown.js"
+    },
+    "./react/text-field": {
+      "types": "./dist/react/text-field.d.ts",
+      "import": "./dist/react/text-field.js"
+    },
+    "./react/textarea": {
+      "types": "./dist/react/textarea.d.ts",
+      "import": "./dist/react/textarea.js"
+    },
+    "./react/switch": {
+      "types": "./dist/react/switch.d.ts",
+      "import": "./dist/react/switch.js"
     },
     "./tokens": {
       "types": "./dist/wc/tokens.d.ts",

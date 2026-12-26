@@ -483,6 +483,53 @@ function App() {
 - `Escape`: 選ばずに閉じ、フォーカスをボタンへ戻す
 - `Tab`: 選ばずに閉じ、次の要素へ移動する
 
+### TextField・Textarea・Switch
+
+1行の入力欄、複数行の入力欄、入と切を切り替えるスイッチです。どれもフォームの送信・リセット・検証に参加します。
+
+```html
+<form>
+  <lzt-text-field name="to" label="宛先" help="会社名でも探せます" required></lzt-text-field>
+  <lzt-text-field name="price" label="単価" type="number" min="0">
+    <span slot="suffix">円</span>
+  </lzt-text-field>
+  <lzt-textarea name="note" label="備考" rows="5"></lzt-textarea>
+  <lzt-switch name="notify" label="通知を受け取る" checked></lzt-switch>
+</form>
+```
+
+**共通のプロパティ:**
+
+- `name`: `string` - フォームでの名前
+- `label` / `help` / `error`: `string` - 見出し・補足・エラー文。リンクなどを含めるときは、同じ名前の slot を使う
+- `required` / `disabled` / `invalid`: `boolean` (デフォルト: `false`)
+- `size`: `'sm' | 'md' | 'lg'` (デフォルト: `'md'`)
+
+**部品ごとのプロパティ:**
+
+- TextField と Textarea: `value`、`placeholder`、`readonly`(プロパティは `readOnly`)、`minlength` / `maxlength`(`minLength` / `maxLength`)、`autocomplete`、`inputmode`
+- TextField: `type`(`text` / `email` / `password` / `search` / `tel` / `url` / `number`)、`min` / `max` / `step`、`pattern`。`prefix` / `suffix` の slot に単位やアイコンを置ける
+- Textarea: `rows` (デフォルト: `3`)
+- Switch: `checked`、`value`(入のときに送る値。デフォルト: `'on'`)
+
+**イベント:**
+
+- `input`: 値を変えている途中に発火
+- `change`: 値が確定したときに発火
+
+どちらもネイティブと同じ `Event` で、値は `event.currentTarget.value`(Switch は `checked`)で読みます。React のラッパーの `onChange` も、入力のたびではなく確定したときに呼ばれます。入力のたびに受け取るには `onInput` を使います。
+
+**エラーの表示:**
+
+- `required` や `type` などの検証に失敗すると、値を確定したときか送信しようとしたときにエラーを出し、直るとすぐに消します。文言は `error`、無ければブラウザの文言です
+- サーバーの返答など、アプリが調べた誤りは `invalid` と `error` の両方を指定します。`error` だけでは表示しません。`invalid` は送信を止めず、入力やリセットでも消えないので、アプリが戻します
+
+**フォームの動き:**
+
+- リセットすると、`value`(Switch は `checked`)属性の値に戻ります。属性が無ければ空(Switch は切)になります。React のラッパーは値をプロパティで渡すので、空に戻ります
+- TextField で Enter を押すと、フォームの送信ボタンを押したのと同じ動きをします。`lzt-button type="submit"` も送信ボタンとして扱います。送信ボタンが無効なら送信しません。日本語の変換を確定する Enter では送信しません
+- 外側の `<label>` とホストの `aria-label` でも名前が付きます。`label` があれば、そちらを優先します
+
 ## テーマ(色と書体を変える)
 
 色と書体は `--lzt-color-*` と `--lzt-font-body` で変えられます。`:root` か、任意の祖先要素で指定してください。指定が無ければ、既定の見た目になります。高さ・余白・角丸は変えられません。

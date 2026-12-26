@@ -7,7 +7,7 @@ lzt の色・書体・寸法に付ける名前と、その既定値を定める�
 - 部品は、色と書体の `--lzt-*` を読む。指定が無ければ、この文書の既定値になる
 - すべてのトークンを、CSS 変数(`@lzt/lit-components/tokens.css`)と TypeScript(`@lzt/lit-components/tokens`)で提供する。部品だけを使うなら、どちらも読み込まなくてよい
 - 色は、OS の設定に合わせて light / dark が切り替わる。固定もできる([light / dark](#light--dark))
-- Button の高さ・余白・文字サイズは、この寸法に揃えている。Dropdown はまだ揃えていない
+- Button と入力部品の高さ・余白・文字サイズは、この寸法に揃えている。Dropdown はまだ揃えていない
 
 ## 値を変えるとき
 
@@ -131,23 +131,23 @@ lzt の色・書体・寸法に付ける名前と、その既定値を定める�
 
 | トークン | 用途 | light | dark | 今の部品での使い道 |
 | --- | --- | --- | --- | --- |
-| `--lzt-color-bg` | 画面と入力欄の背景 | `#ffffff` | `#111827` | Dropdown と `outline` のボタンの背景 |
+| `--lzt-color-bg` | 画面と入力欄の背景 | `#ffffff` | `#111827` | Dropdown・入力欄・`outline` のボタンの背景 |
 | `--lzt-color-surface` | カードなど、一段上の面 | `#f9fafb` | `#1f2937` | まだ無い |
 | `--lzt-color-surface-strong` | 塗った面、ホバーした面 | `#e5e7eb` | `#374151` | `solid` + `neutral` のボタン、`outline` / `ghost` のボタンと Dropdown の項目のホバー(`bg` との中間の色) |
-| `--lzt-color-fg` | 本文の文字 | `#111827` | `#f9fafb` | `neutral` のボタンと Dropdown の文字 |
+| `--lzt-color-fg` | 本文の文字 | `#111827` | `#f9fafb` | `neutral` のボタン、入力部品、Dropdown の文字 |
 | `--lzt-color-fg-subtle` | 中くらいの強調の文字 | `#4b5563` | `#d1d5db` | まだ無い |
-| `--lzt-color-fg-muted` | 補足の文字 | `#6b7280` | `#9ca3af` | まだ無い |
+| `--lzt-color-fg-muted` | 補足の文字 | `#6b7280` | `#9ca3af` | 入力部品の補足と `placeholder` |
 | `--lzt-color-border` | 区切りの線 | `#d1d5db` | `#374151` | Dropdown の枠 |
-| `--lzt-color-border-strong` | 3:1 が必要な枠線 | `#6b7280` | `#6b7280` | `outline` + `neutral` のボタンの枠 |
+| `--lzt-color-border-strong` | 3:1 が必要な枠線 | `#6b7280` | `#6b7280` | `outline` + `neutral` のボタンと入力欄の枠 |
 | `--lzt-color-accent` | 主な操作、選択中の文字 | `#2563eb` | `#60a5fa` | `accent` のボタン、選択中の項目 |
 | `--lzt-color-accent-soft` | 選択中の背景 | `#eff6ff` | `#172554` | 選択中の項目 |
 | `--lzt-color-on-accent` | `accent` の上の文字 | `#ffffff` | `#111827` | `solid` + `accent` のボタン |
-| `--lzt-color-danger` | 削除などの操作、エラー | `#dc2626` | `#f87171` | `danger` のボタン |
+| `--lzt-color-danger` | 削除などの操作、エラー | `#dc2626` | `#f87171` | `danger` のボタン、入力部品の「必須」とエラー |
 | `--lzt-color-on-danger` | `danger` の上の文字 | `#ffffff` | `#111827` | `solid` + `danger` のボタン |
 | `--lzt-color-success` | 成功 | `#15803d` | `#4ade80` | `success` のボタン |
 | `--lzt-color-on-success` | `success` の上の文字 | `#ffffff` | `#111827` | `solid` + `success` のボタン |
 | `--lzt-color-warning` | 注意 | `#b45309` | `#fbbf24` | まだ無い |
-| `--lzt-color-focus` | フォーカスの表示 | `#3b82f6` | `#60a5fa` | ボタンと Dropdown のフォーカス |
+| `--lzt-color-focus` | フォーカスの表示 | `#3b82f6` | `#60a5fa` | 部品のフォーカス |
 
 `border` は飾りの線で、コントラストの下限を満たさない。部品の輪郭を見分けるのに枠線が必要な場合は `border-strong` を使う。Dropdown の枠は、設計し直すとき([#66](https://github.com/Logta/lzt/issues/66))に見直す。
 

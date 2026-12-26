@@ -5,6 +5,9 @@ import publicTokens from './tokens.css?inline'
 import { axeViolations, mount, pointerAway, settle } from '../test/utils'
 import '../button/button'
 import '../dropdown/dropdown'
+import '../switch/switch'
+import '../text-field/text-field'
+import '../textarea/textarea'
 
 const emulate = (features: { name: string, value: string }[]) =>
   (cdp() as unknown as { send(method: string, params: object): Promise<void> }).send('Emulation.setEmulatedMedia', { features })
@@ -127,6 +130,20 @@ describe.each([
     items.forEach(item => { item.style.transition = 'none' })
     await userEvent.hover(items[1])
     expect(await axeViolations(dropdown)).toEqual([])
+  })
+})
+
+describe('themes: form controls', () => {
+  it.each(['light', 'dark'] as const)('have no accessibility violations with a help and an error: %s', async theme => {
+    const attributes = 'label="Label" help="Help" error="Error" invalid required'
+    const root = await mount(`
+      <main data-lzt-theme="${theme}" style="background: ${tokens.color.bg[theme]}">
+        <lzt-text-field ${attributes} placeholder="Placeholder"></lzt-text-field>
+        <lzt-textarea ${attributes} placeholder="Placeholder"></lzt-textarea>
+        <lzt-switch ${attributes}></lzt-switch>
+        <lzt-switch ${attributes} checked></lzt-switch>
+      </main>`)
+    expect(await axeViolations(root)).toEqual([])
   })
 })
 
