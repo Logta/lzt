@@ -8,8 +8,10 @@ on:
 permissions:
   contents: read
 
+# A newer run replaces the older one of the same PR. Pushes to main are grouped by commit,
+# because even a pending run is replaced when another one joins its group
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: true
 
 jobs:
@@ -40,7 +42,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter lit-components exec playwright install --with-deps --only-shell chromium
 
-      # The library build runs tsc, so it is also the type check
+      # The library build runs tsc, so it is also the type check (stories are excluded by tsconfig)
       - run: pnpm build
       - run: pnpm test
       - run: pnpm --filter @lzt/react-demo build
