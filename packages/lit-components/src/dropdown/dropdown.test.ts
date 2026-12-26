@@ -69,6 +69,19 @@ describe('lzt-dropdown', () => {
     expect(options(el)).toHaveLength(3)
   })
 
+  // Frameworks either rewrite the text node or replace it, which the observer sees differently
+  it.each([
+    ['rewritten', (target: Element) => { (target.firstChild as Text).data = 'renamed' }],
+    ['replaced', (target: Element) => { target.textContent = 'renamed' }]
+  ])('follows the text of an item when its text node is %s', async (_name, rename) => {
+    const el = await render('value="y"')
+    await open(el)
+    rename(item(el, 1))
+    await settle()
+    expect(options(el)[1].textContent!.trim()).toBe('renamed')
+    expect(label(el)).toBe('renamed')
+  })
+
   it('prefers the options property over child items', async () => {
     const el = await render()
     el.options = [{ label: 'O', value: 'o' }]
