@@ -1,7 +1,30 @@
-import { html, css, unsafeCSS, type PropertyValues } from 'lit'
+import { html, css, nothing, unsafeCSS, type PropertyValues } from 'lit'
 import { customElement, property, state } from 'lit/decorators.js'
 import { BaseElement } from '../utils/base-element.js'
+import { warnDeprecated } from '../utils/deprecation.js'
 import buttonStyles from './button.css?inline'
+
+export type LztButtonVariant = 'solid' | 'outline' | 'ghost'
+export type LztButtonTone = 'neutral' | 'accent' | 'danger' | 'success'
+export type LztButtonSize = 'sm' | 'md' | 'lg'
+
+/** @deprecated `variant` と `tone` に分けて指定する */
+export type LztButtonLegacyVariant = 'default' | 'primary' | 'secondary' | 'success' | 'danger'
+/** @deprecated `sm` / `md` / `lg` を使う */
+export type LztButtonLegacySize = 'small' | 'medium' | 'large'
+
+const variants: readonly unknown[] = ['solid', 'outline', 'ghost'] satisfies LztButtonVariant[]
+const tones: readonly unknown[] = ['neutral', 'accent', 'danger', 'success'] satisfies LztButtonTone[]
+const sizes: readonly unknown[] = ['sm', 'md', 'lg'] satisfies LztButtonSize[]
+
+const legacyVariants = new Map<unknown, { variant: LztButtonVariant, tone: LztButtonTone }>([
+  ['default', { variant: 'solid', tone: 'neutral' }],
+  ['primary', { variant: 'solid', tone: 'accent' }],
+  ['secondary', { variant: 'outline', tone: 'neutral' }],
+  ['success', { variant: 'solid', tone: 'success' }],
+  ['danger', { variant: 'solid', tone: 'danger' }]
+])
+const legacySizes = new Map<unknown, LztButtonSize>([['small', 'sm'], ['medium', 'md'], ['large', 'lg']])
 
 @customElement('lzt-button')
 export class LztButton extends BaseElement {
@@ -15,25 +38,46 @@ export class LztButton extends BaseElement {
     `
   ]
 
+  static shadowRootOptions = { ...BaseElement.shadowRootOptions, delegatesFocus: true }
+
   // The inner button lives in the shadow root, so the host has to take part in the form itself
   static formAssociated = true
 
   private internals = this.attachInternals()
 
+  /** @deprecated 文言は中身に書く */
   @property({ type: String })
-  label = 'Button'
+  label = ''
 
+  /** 形。旧い値(`default` など)は非推奨 */
   @property({ type: String })
-  variant: 'default' | 'primary' | 'secondary' | 'success' | 'danger' = 'default'
+  variant: LztButtonVariant | LztButtonLegacyVariant = 'outline'
 
+  /** 意味。指定が無ければ `neutral`。旧い `variant` より優先するため、指定の有無を区別する */
   @property({ type: String })
-  size: 'small' | 'medium' | 'large' = 'medium'
+  tone?: LztButtonTone
+
+  /** 大きさ。旧い値(`small` など)は非推奨 */
+  @property({ type: String })
+  size: LztButtonSize | LztButtonLegacySize = 'md'
 
   @property({ type: Boolean })
   disabled = false
 
+  /** 処理中。押しても何も起きないが、フォーカスは失わない */
+  @property({ type: Boolean })
+  loading = false
+
   @property({ type: String })
   type: 'button' | 'submit' | 'reset' = 'button'
+
+  // An ARIA attribute on the host does not reach the native button.
+  // Not named ariaLabel, which would replace the native property that writes the attribute.
+  @property({ attribute: 'aria-label' })
+  private hostLabel: string | null = null
+
+  @state()
+  private iconOnly = false
 
   // Set by the browser for <fieldset disabled>
   @state()
@@ -53,6 +97,17 @@ export class LztButton extends BaseElement {
   // Not reflect: true, which writes during rendering and loses the formDisabledCallback update.
   protected willUpdate(changed: PropertyValues<this>) {
     if (changed.has('disabled')) this.toggleAttribute('disabled', !!this.disabled)
+    this.warnDeprecatedValues(changed)
+  }
+
+  private warnDeprecatedValues(changed: PropertyValues<this>) {
+    const variant = legacyVariants.get(this.variant)
+    if (changed.has('variant') && variant) {
+      warnDeprecated('lzt-button', `variant="${this.variant}"`, `variant="${variant.variant}" tone="${variant.tone}"`)
+    }
+    const size = legacySizes.get(this.size)
+    if (changed.has('size') && size) warnDeprecated('lzt-button', `size="${this.size}"`, `size="${size}"`)
+    if (changed.has('label') && this.label) warnDeprecated('lzt-button', 'label', '中身の文言')
   }
 
   private get isDisabled() {
@@ -60,7 +115,7 @@ export class LztButton extends BaseElement {
   }
 
   private handleClick = (e: MouseEvent) => {
-    if (this.isDisabled) {
+    if (this.isDisabled || this.loading) {
       e.preventDefault()
       e.stopImmediatePropagation()
       return
@@ -68,6 +123,7 @@ export class LztButton extends BaseElement {
 
     if (this.isOutsideInnerButton(e)) return
 
+    // Deprecated: the native click carries the same information
     this.dispatchEvent(
       new CustomEvent('button-click', {
         detail: { originalEvent: e },
@@ -90,7 +146,8 @@ export class LztButton extends BaseElement {
     const form = this.internals.form
     if (!form || this.type === 'button') return
 
-    // A native button acts only after the whole dispatch, so that any listener can cancel it
+    // A native button acts only after the whole dispatch, so that any listener can cancel it.
+    // loading does not stop it: the listener of this very click may have turned it on.
     setTimeout(() => {
       if (e.defaultPrevented || this.isDisabled) return
       if (this.type === 'submit') form.requestSubmit()
@@ -98,18 +155,47 @@ export class LztButton extends BaseElement {
     })
   }
 
-  private getButtonClasses(): string {
-    return `${this.size} ${this.variant}`
+  private get classes() {
+    const legacy = legacyVariants.get(this.variant)
+    const variant = variants.includes(this.variant) ? this.variant : legacy?.variant ?? 'outline'
+    const tone = tones.includes(this.tone) ? this.tone : legacy?.tone ?? 'neutral'
+    const size = sizes.includes(this.size) ? this.size : legacySizes.get(this.size) ?? 'md'
+    return [variant, tone, size, this.loading && 'loading', this.iconOnly && 'icon-only'].filter(Boolean).join(' ')
+  }
+
+  // Only spacing depends on this. Text that is filled in later without a slotchange stays visible.
+  private updateIconOnly = () => {
+    const slots = [...this.renderRoot.querySelectorAll('slot')]
+    const filled = (slot: HTMLSlotElement) =>
+      slot.assignedNodes({ flatten: true }).some(node => node instanceof Element || node.textContent?.trim())
+    const content = slots.find(slot => !slot.name)
+    this.iconOnly = !!content && !filled(content) && slots.some(slot => slot.name && filled(slot))
+  }
+
+  // An SVG keeps its shape with forced colors, where a border would become a full ring
+  private renderSpinner() {
+    return html`
+      <svg class="spinner" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="8" cy="8" r="6" opacity="0.3"></circle>
+        <path d="M8 2a6 6 0 0 1 6 6" stroke-linecap="round"></path>
+      </svg>
+    `
   }
 
   render() {
     return html`
       <button
-        class="${this.getButtonClasses()}"
+        class="${this.classes}"
         ?disabled="${this.isDisabled}"
         type="${this.type}"
+        aria-label="${this.hostLabel || nothing}"
+        aria-busy="${this.loading ? 'true' : nothing}"
+        aria-disabled="${this.loading ? 'true' : nothing}"
       >
-        <slot>${this.label}</slot>
+        ${this.loading ? this.renderSpinner() : nothing}
+        <slot name="prefix" ?hidden="${this.loading}" @slotchange="${this.updateIconOnly}"></slot>
+        <span><slot @slotchange="${this.updateIconOnly}">${this.label}</slot></span>
+        <slot name="suffix" @slotchange="${this.updateIconOnly}"></slot>
       </button>
     `
   }

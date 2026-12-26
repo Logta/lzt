@@ -1,0 +1,14 @@
+/*
+ * ページか、その一部のテーマを固定する。部品を読み込むとページに加わり、tokens.css にも入る。
+ * color-scheme は、ネイティブの部品・スクロールバーと、tokens.css の light-dark() に効く。
+ * --lzt-color-scheme は、同じ指定を部品に伝える。
+ */
+:where([data-lzt-theme='light']) {
+  color-scheme: light;
+  --lzt-color-scheme: light;
+}
+
+:where([data-lzt-theme='dark']) {
+  color-scheme: dark;
+  --lzt-color-scheme: dark;
+}

@@ -289,7 +289,7 @@ Goデモアプリケーションは http://localhost:8080 でアクセスでき�
     </script>
   </head>
   <body>
-    <lzt-button variant="primary">Click me</lzt-button>
+    <lzt-button variant="solid" tone="accent">Click me</lzt-button>
 
     <lzt-dropdown label="Select an option">
       <lzt-dropdown-item value="1">Option 1</lzt-dropdown-item>
@@ -318,9 +318,9 @@ function App() {
   return (
     <div>
       <LztButtonReact
-        variant="primary"
-        size="medium"
-        onButtonClick={handleClick}
+        variant="solid"
+        tone="accent"
+        onClick={handleClick}
       >
         Click me
       </LztButtonReact>
@@ -345,7 +345,7 @@ import '@lzt/lit-components/wc';
 function App() {
   return (
     <div>
-      <lzt-button variant="primary">Click me</lzt-button>
+      <lzt-button variant="solid" tone="accent">Click me</lzt-button>
 
       <lzt-dropdown label="Select an option">
         <lzt-dropdown-item value="1">Option 1</lzt-dropdown-item>
@@ -366,7 +366,7 @@ function App() {
     <script src="/static/lzt-components.iife.js"></script>
   </head>
   <body>
-    <lzt-button variant="primary">Click me</lzt-button>
+    <lzt-button variant="solid" tone="accent">Click me</lzt-button>
 
     <lzt-dropdown label="Select an option">
       <lzt-dropdown-item value="1">Option 1</lzt-dropdown-item>
@@ -389,36 +389,64 @@ function App() {
 **使用例:**
 
 ```html
-<lzt-button>Default</lzt-button>
-<lzt-button variant="primary">Primary</lzt-button>
-<lzt-button variant="secondary">Secondary</lzt-button>
-<lzt-button variant="danger">Danger</lzt-button>
-<lzt-button disabled>Disabled</lzt-button>
+<lzt-button variant="solid" tone="accent">保存</lzt-button>
+<lzt-button>キャンセル</lzt-button>
+<lzt-button variant="outline" tone="danger">請求書を削除</lzt-button>
+<lzt-button variant="ghost">
+  <svg slot="prefix" aria-hidden="true">…</svg>
+  条件を追加
+</lzt-button>
+<lzt-button variant="ghost" aria-label="閉じる"><svg slot="prefix" aria-hidden="true">…</svg></lzt-button>
 ```
+
+どの場面でどの組み合わせを使うかは [Button の使い分け](docs/design/component-api.md#button-の使い分け) にあります。
 
 **プロパティ:**
 
-- `label`: `string` - ボタンのラベル (デフォルト: `'Button'`)
-- `variant`: `'default' | 'primary' | 'secondary' | 'success' | 'danger'` (デフォルト: `'default'`)
-- `size`: `'small' | 'medium' | 'large'` (デフォルト: `'medium'`)
+- `variant`: `'solid' | 'outline' | 'ghost'` - 形 (デフォルト: `'outline'`)
+- `tone`: `'neutral' | 'accent' | 'danger' | 'success'` - 意味 (指定が無ければ `neutral`)
+- `size`: `'sm' | 'md' | 'lg'` (デフォルト: `'md'`)
 - `disabled`: `boolean` (デフォルト: `false`)
+- `loading`: `boolean` - 処理中。押しても何も起きないが、フォーカスは失わない (デフォルト: `false`)
 - `type`: `'button' | 'submit' | 'reset'` (デフォルト: `'button'`)
+- `aria-label`: 中のボタンに渡す。アイコンだけのボタンには必ず付ける
+
+**slot:**
+
+- (既定): 文言
+- `prefix` / `suffix`: 文言の前後のアイコン。`<svg>` の大きさは `size` に合わせて決まる。`loading` の間、`prefix` は処理中の表示に置き換わる
 
 **イベント:**
 
-- `button-click`: ボタンがクリックされたときに発火
+- `click`: ネイティブの `click`。`disabled` と `loading` の間は発火しない
 
 **フォームで使う:**
 
-`type="submit"` は入力の検証をしてから外側のフォームを送信し、`type="reset"` はフォームを初期状態に戻します。`<fieldset disabled>` の中では無効になり、クリックのリスナーで `preventDefault()` を呼ぶと取り消せます。
-
-`button-click` のリスナーで取り消すときは、元のクリックに対して `e.detail.originalEvent.preventDefault()` を呼びます。React のラッパーの `onButtonClick` でも同じです。
+`type="submit"` は入力の検証をしてから外側のフォームを送信し、`type="reset"` はフォームを初期状態に戻します。`<fieldset disabled>` の中では無効になり、`click` のリスナーで `preventDefault()` を呼ぶと取り消せます。`click` や `submit` のリスナーで `loading` にすれば、その送信は続き、二重の送信だけを防げます。
 
 ネイティブの `<button>` と次の点が違います。
 
 - 入力欄で Enter を押したときの暗黙の送信では、`lzt-button` は送信ボタンとして扱われません。
 - ボタン自身の `name` / `value` はフォームの値に含まれず、`formaction` などの属性は使えません。`submit` イベントの `submitter` は `null` です。
-- slot に入れた子要素のリスナーが `stopPropagation()` を呼ぶと、送信もリセットもされず、`button-click` も発火しません。
+- slot に入れた子要素のリスナーが `stopPropagation()` を呼ぶと、送信もリセットもされません。
+
+**旧い書き方からの移行:**
+
+旧い名前もまだ動きますが、非推奨です。属性の値と `label` は、使うとコンソールに移行先が1回だけ出ます。
+
+| 旧い書き方 | 新しい書き方 | 見た目 |
+| --- | --- | --- |
+| `variant` の指定なし | そのまま(`outline` + `neutral`) | **変わる**(灰色の塗り → 枠線)。残すなら `variant="solid"` |
+| `variant="default"` | `variant="solid" tone="neutral"` | 同じ |
+| `variant="primary"` | `variant="solid" tone="accent"` | 同じ |
+| `variant="secondary"` | `variant="outline" tone="neutral"` | **変わる**(濃い灰色の塗り → 枠線) |
+| `variant="success"` | `variant="solid" tone="success"` | 同じ |
+| `variant="danger"` | `variant="solid" tone="danger"` | 同じ |
+| `size="small"` / `medium` / `large` | `size="sm"` / `md` / `lg` | 高さが 32 / 40 / 48px になる |
+| `label="保存"` | 中身に書く | 同じ |
+| `button-click`(React は `onButtonClick`) | `click`(`onClick`) | — |
+
+`button-click` のリスナーで取り消していた場合は、`e.detail.originalEvent.preventDefault()` を `event.preventDefault()` に変えます。文言も `label` も無いボタンに「Button」と表示することは無くなりました。
 
 ### Dropdown
 
@@ -514,6 +542,14 @@ function App() {
 }
 ```
 
+部品の色は OS の light / dark の設定に従います。`data-lzt-theme` で、ページ全体や一部だけを固定できます。
+
+```html
+<html data-lzt-theme="light">
+```
+
+**light の画面しか無いアプリでは、この指定を付けてください。** 付けないと、OS が dark のとき、明るい画面に暗い部品が出ます。テーマごとに色を変える方法は [light / dark](docs/design/tokens.md#light--dark) と [上書きの仕方](docs/design/tokens.md#上書きの仕方) にあります。
+
 色を変えた場合、コントラストはアプリ側で確認してください。ホバー時の色は指定した色に文字色(`fg`)を混ぜて作るので、ホバー時の比も確認してください。トークンの一覧と、組み合わせる文字色・背景色は [デザイントークン](docs/design/tokens.md) にあります。
 
 アプリの画面でも同じ値を使うには、`@lzt/lit-components/tokens.css` を読み込みます。余白や角丸も `var(--lzt-space-lg)` のように参照できます。TypeScript からは `@lzt/lit-components/tokens` で名前と値を読めます。
@@ -547,7 +583,7 @@ function App() {
 
   return (
     <div>
-      <lzt-button variant="primary" onClick={handleClick}>
+      <lzt-button variant="solid" tone="accent" onClick={handleClick}>
         Click me
       </lzt-button>
     </div>

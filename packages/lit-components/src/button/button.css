@@ -1,25 +1,25 @@
 /* Button component styles */
 
 button {
-  /* Base styles */
-  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--_space-sm);
+  /* 塗りでも枠線の幅を取る。形で大きさが変わらず、色を強制する設定では輪郭として見える */
+  border: 1px solid transparent;
   border-radius: var(--_radius-ui);
-  font-weight: 500;
-  cursor: pointer;
-  transition-property: all;
-  transition-duration: var(--_duration-fast);
-  transition-timing-function: var(--_easing-standard);
   font-family: inherit;
+  font-weight: 500;
   line-height: 1.5;
+  cursor: pointer;
+  transition: var(--_duration-fast) var(--_easing-standard);
+  transition-property: background-color, border-color, color;
 }
 
-button:focus {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--_color-focus);
-}
-
-button:active:not(:disabled) {
-  transform: scale(0.95);
+/* 色を強制する設定で消えるので、box-shadow では描かない */
+button:focus-visible {
+  outline: 2px solid var(--_color-focus);
+  outline-offset: 2px;
 }
 
 button:disabled {
@@ -27,64 +27,163 @@ button:disabled {
   cursor: not-allowed;
 }
 
-/* Size variants */
-button.small {
-  padding: 0.375rem 0.75rem;
-  font-size: 0.875rem;
+button.loading {
+  cursor: progress;
 }
 
-button.medium {
-  padding: 0.5rem 1rem;
-  font-size: 1rem;
+/* Sizes: the height is a minimum, so that enlarged or wrapped text is not cut off */
+button.sm {
+  min-height: var(--_control-sm);
+  padding: var(--_space-xxs) var(--_space-md);
+  font-size: var(--_text-sm);
 }
 
-button.large {
-  padding: 0.75rem 1.5rem;
-  font-size: 1.125rem;
+button.md {
+  min-height: var(--_control-md);
+  padding: var(--_space-xs) var(--_space-lg);
+  font-size: var(--_text-md);
 }
 
-/* Color variants */
-button.default {
+button.lg {
+  min-height: var(--_control-lg);
+  padding: var(--_space-sm) var(--_space-2xl);
+  font-size: var(--_text-lg);
+}
+
+button.icon-only {
+  gap: 0;
+  padding: 0;
+}
+
+button.icon-only.sm {
+  min-width: var(--_control-sm);
+}
+
+button.icon-only.md {
+  min-width: var(--_control-md);
+}
+
+button.icon-only.lg {
+  min-width: var(--_control-lg);
+}
+
+/* solid */
+button.solid.neutral {
   background-color: var(--_color-surface-strong);
   color: var(--_color-fg);
 }
 
-button.default:hover:not(:disabled) {
-  background-color: var(--_color-surface-strong-hover);
-}
-
-button.primary {
+button.solid.accent {
   background-color: var(--_color-accent);
   color: var(--_color-on-accent);
 }
 
-button.primary:hover:not(:disabled) {
-  background-color: var(--_color-accent-hover);
-}
-
-button.secondary {
-  background-color: var(--_color-fg-subtle);
-  color: var(--_color-bg);
-}
-
-button.secondary:hover:not(:disabled) {
-  background-color: var(--_color-fg-subtle-hover);
-}
-
-button.success {
-  background-color: var(--_color-success);
-  color: var(--_color-on-success);
-}
-
-button.success:hover:not(:disabled) {
-  background-color: var(--_color-success-hover);
-}
-
-button.danger {
+button.solid.danger {
   background-color: var(--_color-danger);
   color: var(--_color-on-danger);
 }
 
-button.danger:hover:not(:disabled) {
+button.solid.success {
+  background-color: var(--_color-success);
+  color: var(--_color-on-success);
+}
+
+button.solid.neutral:hover:not(:disabled, .loading) {
+  background-color: var(--_color-surface-strong-hover);
+}
+
+button.solid.accent:hover:not(:disabled, .loading) {
+  background-color: var(--_color-accent-hover);
+}
+
+button.solid.danger:hover:not(:disabled, .loading) {
   background-color: var(--_color-danger-hover);
+}
+
+button.solid.success:hover:not(:disabled, .loading) {
+  background-color: var(--_color-success-hover);
+}
+
+/* outline and ghost: the tone is the color of the text */
+button.outline {
+  background-color: var(--_color-bg);
+  border-color: currentColor;
+}
+
+button.outline.neutral {
+  border-color: var(--_color-border-strong);
+}
+
+button.ghost {
+  background-color: transparent;
+}
+
+button:is(.outline, .ghost).neutral {
+  color: var(--_color-fg);
+}
+
+button:is(.outline, .ghost).accent {
+  color: var(--_color-accent);
+}
+
+button:is(.outline, .ghost).danger {
+  color: var(--_color-danger);
+}
+
+button:is(.outline, .ghost).success {
+  color: var(--_color-success);
+}
+
+button:is(.outline, .ghost):hover:not(:disabled, .loading) {
+  background-color: var(--_color-item-hover);
+}
+
+/* ホバーの背景の上でも 4.5:1 を満たすように、文字も濃くする */
+button:is(.outline, .ghost).accent:hover:not(:disabled, .loading) {
+  color: var(--_color-accent-hover);
+}
+
+button:is(.outline, .ghost).danger:hover:not(:disabled, .loading) {
+  color: var(--_color-danger-hover);
+}
+
+button:is(.outline, .ghost).success:hover:not(:disabled, .loading) {
+  color: var(--_color-success-hover);
+}
+
+/* Icons */
+slot[hidden] {
+  display: none;
+}
+
+::slotted([slot='prefix']),
+::slotted([slot='suffix']) {
+  flex: none;
+}
+
+::slotted(svg),
+.spinner {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+}
+
+.spinner {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button {
+    transition: none;
+  }
+
+  .spinner {
+    animation: none;
+  }
 }

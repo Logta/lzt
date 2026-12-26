@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-lzt-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -76,24 +76,25 @@
         <div class="section">
             <h2>Button Component</h2>
             <div class="demo-row">
-                <lzt-button variant="default">Default</lzt-button>
-                <lzt-button variant="primary">Primary</lzt-button>
-                <lzt-button variant="secondary">Secondary</lzt-button>
-                <lzt-button variant="success">Success</lzt-button>
-                <lzt-button variant="danger">Danger</lzt-button>
+                <lzt-button variant="solid" tone="accent">Solid / accent</lzt-button>
+                <lzt-button>Outline(既定)</lzt-button>
+                <lzt-button variant="ghost">Ghost</lzt-button>
+                <lzt-button variant="outline" tone="danger">Outline / danger</lzt-button>
+                <lzt-button variant="solid" tone="success">Solid / success</lzt-button>
             </div>
             <div class="demo-row">
-                <lzt-button variant="primary" size="small">Small</lzt-button>
-                <lzt-button variant="primary" size="medium">Medium</lzt-button>
-                <lzt-button variant="primary" size="large">Large</lzt-button>
+                <lzt-button size="sm">Small</lzt-button>
+                <lzt-button size="md">Medium</lzt-button>
+                <lzt-button size="lg">Large</lzt-button>
             </div>
             <div class="demo-row">
-                <lzt-button variant="primary" disabled>Disabled</lzt-button>
+                <lzt-button disabled>Disabled</lzt-button>
+                <lzt-button loading>Loading</lzt-button>
             </div>
             <div class="output" id="button-output">ボタンをクリックしてください</div>
 
             <div class="code-block">
-                <code>&lt;lzt-button variant="primary"&gt;Primary&lt;/lzt-button&gt;</code>
+                <code>&lt;lzt-button variant="solid" tone="accent"&gt;Primary&lt;/lzt-button&gt;</code>
             </div>
         </div>
 
@@ -146,8 +147,8 @@
                 </div>
 
                 <div class="demo-row">
-                    <lzt-button variant="primary" id="save-settings">設定を保存</lzt-button>
-                    <lzt-button variant="secondary" id="reset-settings">リセット</lzt-button>
+                    <lzt-button variant="solid" tone="accent" id="save-settings">設定を保存</lzt-button>
+                    <lzt-button id="reset-settings">リセット</lzt-button>
                 </div>
             </div>
 
@@ -169,11 +170,11 @@
     <script>
         // Button イベントリスナー
         document.querySelectorAll('lzt-button').forEach(button => {
-            button.addEventListener('button-click', (e) => {
-                const variant = e.target.getAttribute('variant') || 'default';
+            button.addEventListener('click', (e) => {
+                const text = e.currentTarget.textContent.trim();
                 const output = document.getElementById('button-output');
                 const timestamp = new Date().toLocaleTimeString('ja-JP');
-                output.textContent = `[${timestamp}] ${variant} ボタンがクリックされました！`;
+                output.textContent = `[${timestamp}] 「${text}」がクリックされました！`;
             });
         });
 
@@ -214,7 +215,7 @@
         }
 
         if (saveButton) {
-            saveButton.addEventListener('button-click', () => {
+            saveButton.addEventListener('click', () => {
                 if (settings.theme || settings.language) {
                     updateCombinedOutput('設定を保存しました！');
                     console.log('Saved settings:', settings);
@@ -225,7 +226,7 @@
         }
 
         if (resetButton) {
-            resetButton.addEventListener('button-click', () => {
+            resetButton.addEventListener('click', () => {
                 settings = { theme: '', language: '' };
                 if (themeDropdown) themeDropdown.value = '';
                 if (languageDropdown) languageDropdown.value = '';

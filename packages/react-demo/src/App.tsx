@@ -33,16 +33,16 @@ function App() {
               Clicks: <span className={styles.valueHighlight}>{buttonClicks}</span>
             </p>
             <div className={styles.buttonGroup}>
-              <LztButtonReact onButtonClick={handleButtonClick}>
-                Default Button
-              </LztButtonReact>
-              <LztButtonReact variant="primary" onButtonClick={handleButtonClick}>
+              <LztButtonReact variant="solid" tone="accent" onClick={handleButtonClick}>
                 Primary Button
               </LztButtonReact>
-              <LztButtonReact variant="secondary" onButtonClick={handleButtonClick}>
-                Secondary Button
+              <LztButtonReact onClick={handleButtonClick}>
+                Default Button
               </LztButtonReact>
-              <LztButtonReact variant="danger" onButtonClick={handleButtonClick}>
+              <LztButtonReact variant="ghost" onClick={handleButtonClick}>
+                Ghost Button
+              </LztButtonReact>
+              <LztButtonReact variant="outline" tone="danger" onClick={handleButtonClick}>
                 Danger Button
               </LztButtonReact>
               <LztButtonReact disabled>

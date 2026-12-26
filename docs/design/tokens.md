@@ -4,10 +4,10 @@ lzt の色・書体・寸法に付ける名前と、その既定値を定める�
 
 ## 今の実装範囲
 
-- 部品は、色と書体の `--lzt-*` を読む。指定が無ければ、この文書の light の既定値になる
+- 部品は、色と書体の `--lzt-*` を読む。指定が無ければ、この文書の既定値になる
 - すべてのトークンを、CSS 変数(`@lzt/lit-components/tokens.css`)と TypeScript(`@lzt/lit-components/tokens`)で提供する。部品だけを使うなら、どちらも読み込まなくてよい
-- 部品の高さや余白は、まだこの寸法に揃えていない
-- dark の値は定めただけで、切り替えの仕組みは [#60](https://github.com/Logta/lzt/issues/60) で作る
+- 色は、OS の設定に合わせて light / dark が切り替わる。固定もできる([light / dark](#light--dark))
+- Button と入力部品の高さ・余白・文字サイズは、この寸法に揃えている。Dropdown はまだ揃えていない
 
 ## 値を変えるとき
 
@@ -15,7 +15,7 @@ lzt の色・書体・寸法に付ける名前と、その既定値を定める�
 
 | 生成物 | 内容 |
 | --- | --- |
-| `src/styles/tokens.css` | アプリが読み込む `--lzt-*` の light の値 |
+| `src/styles/tokens.css` | アプリが読み込む `--lzt-*` と、テーマの切り替え |
 | `src/styles/internal-tokens.css` | 部品の中だけで使う `--_*`。部品の CSS が参照する名前だけを出力する |
 | `src/tokens.ts` | 名前と値(色は light / dark)と、名前の型 |
 
@@ -41,6 +41,30 @@ lzt の色・書体・寸法に付ける名前と、その既定値を定める�
 
 `tokens.css` を読み込むと、色を指定したのと同じ扱いになる。通常の色は変わらないが、[ホバー時の色](#ホバー時の色)は既定値ではなく混ぜて作った色になり、わずかに変わる。
 
+## light / dark
+
+何も指定しなければ、部品は OS の設定に従う。`data-lzt-theme` で固定できる。
+
+```html
+<!-- ページ全体を light に固定する -->
+<html data-lzt-theme="light">
+
+<!-- 一部だけを dark にする。入れ子にもできる -->
+<section data-lzt-theme="dark">…</section>
+```
+
+| 指定 | 部品 | `tokens.css` の色 | ネイティブの部品・スクロールバー |
+| --- | --- | --- | --- |
+| 無し | OS に従う | OS に従う | `tokens.css` を読み込めば OS に従う |
+| `light` / `dark` | 固定 | 固定 | 固定 |
+
+- **light の画面しか無いアプリは、`<html data-lzt-theme="light">` を付ける。** 付けないと、OS が dark のとき、明るい画面に暗い部品が出る。dark だけのアプリも同じように `dark` を付ける
+- 部品は、アプリが書いた `color-scheme` やクラス(`.dark` など)を見ない。独自の切り替えがあるアプリは、`data-lzt-theme` も一緒に変える
+- OS に従う状態に戻すときは、属性を外す
+- `data-lzt-theme` は文字と背景の色を塗らない。一部を dark にするときは、その要素に `background: var(--lzt-color-bg); color: var(--lzt-color-fg)` を指定する
+- アプリ自身の Shadow DOM の中に付けた `data-lzt-theme` は効かない。その外側の要素に付ける
+- `light-dark()` を使えない古いブラウザ(Chrome 122、Firefox 119、Safari 17.4 以前)では、いつも light になる
+
 ## 階層
 
 | 階層 | 例 | アプリから |
@@ -61,7 +85,32 @@ lzt の色・書体・寸法に付ける名前と、その既定値を定める�
 }
 ```
 
-色を変えたアプリは、[文字色と背景色のペア](#文字色と背景色のペア)のコントラストを自分で確かめる。
+上の書き方では、light でも dark でも同じ色になる。テーマごとに変えるときは、3か所に書く。
+
+```css
+/* light。OS に従うページの、light のときも含む */
+:root,
+[data-lzt-theme='light'] {
+  --lzt-color-accent: #7c3aed;
+}
+
+/* dark に固定したとき */
+[data-lzt-theme='dark'] {
+  --lzt-color-accent: #a78bfa;
+}
+
+/* OS に従うページで、OS が dark のとき */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-lzt-theme]) {
+    --lzt-color-accent: #a78bfa;
+  }
+}
+```
+
+- 変えない色は書かなくてよい。それぞれのテーマの既定値になる
+- 値に `light-dark()` を書かない。Vite の既定のビルドは古いブラウザ向けに書き換えるので、一部だけのテーマが効かなくなる
+
+色を変えたアプリは、[文字色と背景色のペア](#文字色と背景色のペア)のコントラストを、light と dark の両方で自分で確かめる。
 
 ### ホバー時の色
 
@@ -69,10 +118,12 @@ lzt の色・書体・寸法に付ける名前と、その既定値を定める�
 
 | 指定した色 | ホバー時の色 |
 | --- | --- |
-| `accent`、`danger`、`success`、`fg-subtle` | `fg` を20%混ぜる |
-| `surface-strong`(default ボタン) | `fg` を10%混ぜる |
+| `accent`、`danger`、`success` | `fg` を20%混ぜる |
+| `surface-strong`(`solid` + `neutral` のボタン) | `fg` を10%混ぜる |
 | `border` | `fg` を25%混ぜる |
-| `surface-strong`(Dropdown の項目) | `bg` と半分ずつ混ぜる |
+| `surface-strong`(`outline` と `ghost` のボタン、Dropdown の項目) | `bg` と半分ずつ混ぜる |
+
+色を指定しないときも、dark のホバーの色は同じ混ぜ方で作る。
 
 ホバーの背景が `fg` に近づくので、その上の文字の色(`on-accent` など)が `fg` に近いと、ホバーでコントラストが下がる。通常の状態で 4.5 を満たしていても、下回ることがある。たとえば light で `accent` を `#ec4899`、`on-accent` を `#111827` にすると、通常は 5.0、ホバーは 3.6 になる。色を変えたアプリは、ホバー時の比も確かめ、足りなければ元の色を選び直す。
 
@@ -80,23 +131,23 @@ lzt の色・書体・寸法に付ける名前と、その既定値を定める�
 
 | トークン | 用途 | light | dark | 今の部品での使い道 |
 | --- | --- | --- | --- | --- |
-| `--lzt-color-bg` | 画面と入力欄の背景 | `#ffffff` | `#111827` | Dropdown の背景、secondary ボタンの文字 |
+| `--lzt-color-bg` | 画面と入力欄の背景 | `#ffffff` | `#111827` | Dropdown・入力欄・`outline` のボタンの背景 |
 | `--lzt-color-surface` | カードなど、一段上の面 | `#f9fafb` | `#1f2937` | まだ無い |
-| `--lzt-color-surface-strong` | 塗った面、ホバーした面 | `#e5e7eb` | `#374151` | default ボタン、Dropdown の項目のホバー(`bg` との中間の色) |
-| `--lzt-color-fg` | 本文の文字 | `#111827` | `#f9fafb` | default ボタンと Dropdown の文字 |
-| `--lzt-color-fg-subtle` | 中くらいの強調の文字 | `#4b5563` | `#d1d5db` | secondary ボタンの背景 |
+| `--lzt-color-surface-strong` | 塗った面、ホバーした面 | `#e5e7eb` | `#374151` | `solid` + `neutral` のボタン、`outline` / `ghost` のボタンと Dropdown の項目のホバー(`bg` との中間の色) |
+| `--lzt-color-fg` | 本文の文字 | `#111827` | `#f9fafb` | `neutral` のボタン、入力部品、Dropdown の文字 |
+| `--lzt-color-fg-subtle` | 中くらいの強調の文字 | `#4b5563` | `#d1d5db` | まだ無い |
 | `--lzt-color-fg-muted` | 補足の文字 | `#6b7280` | `#9ca3af` | 入力部品の補足と `placeholder` |
 | `--lzt-color-border` | 区切りの線 | `#d1d5db` | `#374151` | Dropdown の枠 |
-| `--lzt-color-border-strong` | 3:1 が必要な枠線 | `#6b7280` | `#6b7280` | まだ無い |
-| `--lzt-color-accent` | 主な操作、選択中の文字 | `#2563eb` | `#60a5fa` | primary ボタン、選択中の項目 |
+| `--lzt-color-border-strong` | 3:1 が必要な枠線 | `#6b7280` | `#6b7280` | `outline` + `neutral` のボタンと入力欄の枠 |
+| `--lzt-color-accent` | 主な操作、選択中の文字 | `#2563eb` | `#60a5fa` | `accent` のボタン、選択中の項目 |
 | `--lzt-color-accent-soft` | 選択中の背景 | `#eff6ff` | `#172554` | 選択中の項目 |
-| `--lzt-color-on-accent` | `accent` の上の文字 | `#ffffff` | `#111827` | primary ボタン |
-| `--lzt-color-danger` | 削除などの操作、エラー | `#dc2626` | `#f87171` | danger ボタン |
-| `--lzt-color-on-danger` | `danger` の上の文字 | `#ffffff` | `#111827` | danger ボタン |
-| `--lzt-color-success` | 成功 | `#15803d` | `#4ade80` | success ボタン |
-| `--lzt-color-on-success` | `success` の上の文字 | `#ffffff` | `#111827` | success ボタン |
+| `--lzt-color-on-accent` | `accent` の上の文字 | `#ffffff` | `#111827` | `solid` + `accent` のボタン |
+| `--lzt-color-danger` | 削除などの操作、エラー | `#dc2626` | `#f87171` | `danger` のボタン、入力部品の「必須」とエラー |
+| `--lzt-color-on-danger` | `danger` の上の文字 | `#ffffff` | `#111827` | `solid` + `danger` のボタン |
+| `--lzt-color-success` | 成功 | `#15803d` | `#4ade80` | `success` のボタン |
+| `--lzt-color-on-success` | `success` の上の文字 | `#ffffff` | `#111827` | `solid` + `success` のボタン |
 | `--lzt-color-warning` | 注意 | `#b45309` | `#fbbf24` | まだ無い |
-| `--lzt-color-focus` | フォーカスの表示 | `#3b82f6` | `#60a5fa` | ボタンと Dropdown のフォーカス |
+| `--lzt-color-focus` | フォーカスの表示 | `#3b82f6` | `#60a5fa` | 部品のフォーカス |
 
 `border` は飾りの線で、コントラストの下限を満たさない。部品の輪郭を見分けるのに枠線が必要な場合は `border-strong` を使う。Dropdown の枠は、設計し直すとき([#66](https://github.com/Logta/lzt/issues/66))に見直す。
 
@@ -186,7 +237,6 @@ light と dark で同じ値を使う。アプリが値を変えても、部品�
 | `on-success` | `success` | 4.5 | 5.02 | 10.18 |
 | `warning` | `bg` | 4.5 | 5.02 | 10.63 |
 | `warning` | `surface` | 4.5 | 4.81 | 8.79 |
-| `bg` | `fg-subtle` | 4.5 | 7.56 | 12.04 |
 | `focus` | `bg` | 3 | 3.68 | 6.98 |
 | `focus` | `surface` | 3 | 3.52 | 5.77 |
 | `focus` | `accent-soft` | 3 | 3.38 | 5.78 |

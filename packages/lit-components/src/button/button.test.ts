@@ -1,26 +1,91 @@
-import { describe, expect, it, vi } from 'vitest'
-import { userEvent } from 'vitest/browser'
-import { axeViolations, mount, settle } from '../test/utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { cdp, userEvent } from 'vitest/browser'
+import { axeViolations, mount, pointerAway, settle } from '../test/utils'
 import './button'
 import type { LztButton } from './button'
 
 const inner = (host: LztButton) => host.shadowRoot!.querySelector('button')!
-const variants = ['default', 'primary', 'secondary', 'success', 'danger'] as const
+const variants = ['solid', 'outline', 'ghost'] as const
+const tones = ['neutral', 'accent', 'danger', 'success'] as const
+const combinations = variants.flatMap(variant => tones.map(tone => ({ variant, tone })))
+
+/** What the variant, tone and size decide about the visible button. */
+function look(host: LztButton) {
+  const button = inner(host)
+  button.style.transition = 'none'
+  const { backgroundColor, color, borderTopColor, minHeight, fontSize, paddingLeft } = getComputedStyle(button)
+  return { backgroundColor, color, borderTopColor, minHeight, fontSize, paddingLeft }
+}
+const lookOf = async (attributes: string) => look(await mount<LztButton>(`<lzt-button ${attributes}>x</lzt-button>`))
+
+beforeEach(pointerAway)
+afterEach(() => vi.restoreAllMocks())
 
 describe('lzt-button', () => {
-  it('shows the slot content, and the label when the slot is empty', async () => {
-    const button = await mount<LztButton>('<lzt-button label="Save"></lzt-button>')
-    const slot = inner(button).querySelector('slot')!
-    expect(slot.textContent).toBe('Save')
-
-    const slotted = await mount<LztButton>('<lzt-button>Send</lzt-button>')
-    const nodes = inner(slotted).querySelector('slot')!.assignedNodes()
-    expect(nodes.map(node => node.textContent).join('')).toBe('Send')
+  it('gives every variant and tone its own look', async () => {
+    const looks = []
+    for (const { variant, tone } of combinations) looks.push(JSON.stringify(await lookOf(`variant="${variant}" tone="${tone}"`)))
+    expect(new Set(looks).size).toBe(combinations.length)
   })
 
-  it('reflects variant and size as classes on the native button', async () => {
-    const button = await mount<LztButton>('<lzt-button variant="danger" size="large">x</lzt-button>')
-    expect([...inner(button).classList].sort()).toEqual(['danger', 'large'])
+  it('is outline, neutral and md unless told otherwise', async () => {
+    const standard = await lookOf('variant="outline" tone="neutral" size="md"')
+    expect(await lookOf('')).toEqual(standard)
+    expect(await lookOf('variant="nope" tone="nope" size="nope"')).toEqual(standard)
+    // Not a name of ours, but every object has it
+    expect(await lookOf('variant="toString" tone="constructor" size="valueOf"')).toEqual(standard)
+
+    const button = await mount<LztButton>('<lzt-button variant="solid" tone="danger" size="lg">x</lzt-button>')
+    Object.assign(button, { variant: undefined, tone: undefined, size: undefined })
+    await settle()
+    expect(look(button)).toEqual(standard)
+  })
+
+  it.each([['sm', 32, '14px'], ['md', 40, '16px'], ['lg', 48, '18px']])('has the height and text of size %s', async (size, height, text) => {
+    for (const variant of variants) {
+      const button = await mount<LztButton>(`<lzt-button variant="${variant}" size="${size}">x</lzt-button>`)
+      expect(inner(button).getBoundingClientRect().height).toBe(height)
+      expect(look(button).fontSize).toBe(text)
+    }
+  })
+
+  it('grows instead of cutting off text that wraps', async () => {
+    const button = await mount<LztButton>('<lzt-button style="width: 80px">several words that wrap</lzt-button>')
+    expect(inner(button).scrollHeight).toBeLessThanOrEqual(inner(button).getBoundingClientRect().height)
+    expect(inner(button).getBoundingClientRect().height).toBeGreaterThan(40)
+  })
+
+  it('puts prefix and suffix around the text', async () => {
+    const button = await mount<LztButton>(
+      '<lzt-button><i slot="suffix">after</i><span>text</span><i slot="prefix">before</i></lzt-button>'
+    )
+    const left = (selector: string) => button.querySelector(selector)!.getBoundingClientRect().left
+    expect(left('[slot=prefix]')).toBeLessThan(left('span'))
+    expect(left('span')).toBeLessThan(left('[slot=suffix]'))
+  })
+
+  it('is square and centered with only an icon', async () => {
+    const button = await mount<LztButton>('<lzt-button aria-label="Close"><svg slot="prefix" aria-hidden="true"></svg></lzt-button>')
+    const box = inner(button).getBoundingClientRect()
+    const icon = button.querySelector('svg')!.getBoundingClientRect()
+    expect([box.width, box.height]).toEqual([40, 40])
+    expect(icon.left - box.left).toBeCloseTo(box.right - icon.right, 1)
+  })
+
+  it('dispatches a native click', async () => {
+    const button = await mount<LztButton>('<lzt-button>x</lzt-button>')
+    const onClick = vi.fn()
+    button.addEventListener('click', onClick)
+    await userEvent.click(button)
+    expect(onClick).toHaveBeenCalledOnce()
+  })
+
+  it('is clicked when it is held down at its edge', async () => {
+    const button = await mount<LztButton>('<lzt-button size="lg">a rather long label for a button</lzt-button>')
+    const onClick = vi.fn()
+    button.addEventListener('click', onClick)
+    await userEvent.click(button, { position: { x: 1, y: 24 }, delay: 300 })
+    expect(onClick).toHaveBeenCalledOnce()
   })
 
   it('dispatches button-click with the original event', async () => {
@@ -34,8 +99,8 @@ describe('lzt-button', () => {
   it('activates with Enter and Space', async () => {
     const button = await mount<LztButton>('<lzt-button>x</lzt-button>')
     const onClick = vi.fn()
-    button.addEventListener('button-click', onClick)
-    inner(button).focus()
+    button.addEventListener('click', onClick)
+    button.focus()
     await userEvent.keyboard('{Enter}')
     await userEvent.keyboard(' ')
     await settle()
@@ -45,8 +110,10 @@ describe('lzt-button', () => {
   it('does nothing while disabled', async () => {
     const button = await mount<LztButton>('<lzt-button disabled>x</lzt-button>')
     const onClick = vi.fn()
+    button.addEventListener('click', onClick)
     button.addEventListener('button-click', onClick)
     inner(button).click()
+    button.click()
     expect(inner(button).disabled).toBe(true)
     expect(onClick).not.toHaveBeenCalled()
   })
@@ -60,9 +127,163 @@ describe('lzt-button', () => {
     expect(onSubmit).not.toHaveBeenCalled()
   })
 
-  it.each(variants)('has no accessibility violations: %s', async variant => {
-    const button = await mount<LztButton>(`<lzt-button variant="${variant}">Label</lzt-button>`)
+  it.each(combinations)('has no accessibility violations at rest, hovered and focused: $variant $tone', async ({ variant, tone }) => {
+    const button = await mount<LztButton>(`<lzt-button variant="${variant}" tone="${tone}">Label</lzt-button>`)
+    inner(button).style.transition = 'none'
     expect(await axeViolations(button)).toEqual([])
+    await userEvent.hover(button)
+    expect(await axeViolations(button)).toEqual([])
+    await userEvent.unhover(button)
+    button.focus()
+    expect(await axeViolations(button)).toEqual([])
+  })
+})
+
+describe('lzt-button focus and name', () => {
+  it('receives focus through the host and an outer label', async () => {
+    const root = await mount('<div><label for="b">label</label><lzt-button id="b">x</lzt-button></div>')
+    const button = root.querySelector('lzt-button')!
+    button.focus()
+    expect(button.shadowRoot!.activeElement).toBe(inner(button))
+    button.blur()
+    await userEvent.click(root.querySelector('label')!)
+    expect(button.shadowRoot!.activeElement).toBe(inner(button))
+  })
+
+  it('draws an outline for the keyboard, and none for the mouse', async () => {
+    const button = await mount<LztButton>('<lzt-button>x</lzt-button>')
+    await userEvent.click(button)
+    expect(button.shadowRoot!.activeElement).toBe(inner(button))
+    expect(getComputedStyle(inner(button)).outlineStyle).toBe('none')
+    expect(getComputedStyle(inner(button)).boxShadow).toBe('none')
+
+    button.blur()
+    await userEvent.keyboard('{Tab}')
+    const { outlineStyle, outlineWidth, outlineOffset } = getComputedStyle(inner(button))
+    expect([outlineStyle, outlineWidth, outlineOffset]).toEqual(['solid', '2px', '2px'])
+  })
+
+  it('passes the aria-label of the host on to the native button', async () => {
+    const button = await mount<LztButton>('<lzt-button aria-label="Close"><svg slot="prefix" aria-hidden="true"></svg></lzt-button>')
+    expect(inner(button).getAttribute('aria-label')).toBe('Close')
+    expect(await axeViolations(button)).toEqual([])
+    button.ariaLabel = 'Dismiss'
+    await settle()
+    expect(inner(button).getAttribute('aria-label')).toBe('Dismiss')
+    button.removeAttribute('aria-label')
+    await settle()
+    expect(inner(button).hasAttribute('aria-label')).toBe(false)
+  })
+})
+
+describe('lzt-button while loading', () => {
+  it('does nothing when it is activated', async () => {
+    const button = await mount<LztButton>('<lzt-button loading>x</lzt-button>')
+    const onClick = vi.fn()
+    button.addEventListener('click', onClick)
+    button.addEventListener('button-click', onClick)
+    await userEvent.click(button)
+    button.click()
+    button.focus()
+    await userEvent.keyboard('{Enter}')
+    await userEvent.keyboard(' ')
+    expect(onClick).not.toHaveBeenCalled()
+  })
+
+  it('keeps the focus, says that it is busy and shows a spinner in place of the prefix', async () => {
+    const button = await mount<LztButton>('<lzt-button><i slot="prefix">i</i>Save</lzt-button>')
+    const icon = button.querySelector('i')!
+    expect(inner(button).hasAttribute('aria-busy')).toBe(false)
+    expect(inner(button).querySelector('.spinner')).toBeNull()
+    button.focus()
+    button.loading = true
+    await settle()
+    expect(button.shadowRoot!.activeElement).toBe(inner(button))
+    expect(inner(button).getAttribute('aria-busy')).toBe('true')
+    expect(inner(button).getAttribute('aria-disabled')).toBe('true')
+    expect(inner(button).querySelector('.spinner')!.getBoundingClientRect().width).toBeGreaterThan(0)
+    expect(icon.getBoundingClientRect().width).toBe(0)
+    expect(await axeViolations(button)).toEqual([])
+  })
+
+  it('still submits when the click listener turns loading on', async () => {
+    const form = await mount<HTMLFormElement>('<form><lzt-button type="submit">x</lzt-button></form>')
+    const button = form.querySelector('lzt-button')!
+    const onSubmit = vi.fn((event: Event) => event.preventDefault())
+    form.addEventListener('submit', onSubmit)
+    button.addEventListener('click', () => { button.loading = true })
+    button.click()
+    await settle()
+    button.click()
+    await settle()
+    expect(onSubmit).toHaveBeenCalledOnce()
+  })
+})
+
+describe('lzt-button with display settings of the system', () => {
+  const emulate = (features: { name: string, value: string }[]) =>
+    (cdp() as unknown as { send(method: string, params: object): Promise<void> }).send('Emulation.setEmulatedMedia', { features })
+  afterEach(() => emulate([]))
+
+  it('stops the spinner with reduced motion', async () => {
+    const button = await mount<LztButton>('<lzt-button loading>x</lzt-button>')
+    const animation = () => getComputedStyle(inner(button).querySelector('.spinner')!).animationName
+    expect(animation()).not.toBe('none')
+    await emulate([{ name: 'prefers-reduced-motion', value: 'reduce' }])
+    expect(animation()).toBe('none')
+  })
+
+  it.each(variants)('keeps a visible border and focus outline with forced colors: %s', async variant => {
+    await emulate([{ name: 'forced-colors', value: 'active' }])
+    const button = await mount<LztButton>(`<lzt-button variant="${variant}">x</lzt-button>`)
+    await userEvent.keyboard('{Tab}')
+    const { borderTopWidth, borderTopColor, backgroundColor, outlineStyle } = getComputedStyle(inner(button))
+    expect(borderTopWidth).toBe('1px')
+    expect(borderTopColor).not.toBe(backgroundColor)
+    expect(borderTopColor).not.toBe('rgba(0, 0, 0, 0)')
+    expect(outlineStyle).toBe('solid')
+  })
+})
+
+// A name is reported once per page, so each one is used in a single test of this file
+describe('lzt-button deprecated names', () => {
+  it.each([
+    ['variant="default"', 'variant="solid" tone="neutral"'],
+    ['variant="primary"', 'variant="solid" tone="accent"'],
+    ['variant="secondary"', 'variant="outline" tone="neutral"'],
+    ['variant="success"', 'variant="solid" tone="success"'],
+    ['variant="danger"', 'variant="solid" tone="danger"'],
+    ['size="small"', 'size="sm"'],
+    ['size="medium"', 'size="md"'],
+    ['size="large"', 'size="lg"']
+  ])('%s looks like %s and is reported once', async (old, current) => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const before = await lookOf(old)
+    await lookOf(old)
+    expect(warn).toHaveBeenCalledOnce()
+    expect(warn.mock.calls[0][0]).toContain(old)
+    expect(warn.mock.calls[0][0]).toContain(current)
+    expect(await lookOf(current)).toEqual(before)
+    expect(warn).toHaveBeenCalledOnce()
+  })
+
+  it('lets a given tone win over the one in an old variant', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    for (const tone of ['neutral', 'danger']) {
+      expect(await lookOf(`variant="primary" tone="${tone}"`)).toEqual(await lookOf(`variant="solid" tone="${tone}"`))
+    }
+  })
+
+  it('label is shown while the content is empty, and is reported once', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const slotOf = (button: LztButton) => inner(button).querySelector<HTMLSlotElement>('slot:not([name])')!
+    const text = (button: LztButton) => slotOf(button).assignedNodes({ flatten: true }).map(node => node.textContent).join('').trim()
+    expect(text(await mount<LztButton>('<lzt-button></lzt-button>'))).toBe('')
+    expect(text(await mount<LztButton>('<lzt-button>Send</lzt-button>'))).toBe('Send')
+    expect(warn).not.toHaveBeenCalled()
+    expect(text(await mount<LztButton>('<lzt-button label="Save"></lzt-button>'))).toBe('Save')
+    expect(text(await mount<LztButton>('<lzt-button label="Save">Send</lzt-button>'))).toBe('Send')
+    expect(warn).toHaveBeenCalledOnce()
   })
 })
 
