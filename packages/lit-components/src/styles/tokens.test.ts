@@ -10,6 +10,20 @@ const variants = ['default', 'primary', 'secondary', 'success', 'danger'] as con
 const rgb = (hex: string) =>
   `rgb(${[1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(', ')})`
 
+/** WCAG contrast ratio of two colors, given as channels from 0 to 1. */
+function contrast(a: number[], b: number[]) {
+  const luminance = (channels: number[]) => {
+    const [r, g, blue] = channels.map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+    return 0.2126 * r + 0.7152 * g + 0.0722 * blue
+  }
+  const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+  return (high + 0.05) / (low + 0.05)
+}
+
+// color-mix() computes to color(srgb 0 0.5 1), the other colors here to rgb(0, 128, 255)
+const fromComputed = (color: string) =>
+  color.match(/[\d.]+/g)!.map(n => color.startsWith('color(srgb') ? Number(n) : Number(n) / 255)
+
 const shadow = (host: Element, selector: string) => host.shadowRoot!.querySelector<HTMLElement>(selector)!
 
 /** Reads computed styles without waiting for the color transition. */
@@ -136,7 +150,9 @@ describe('tokens: values given by the app', () => {
     expect([styleOf(selected).backgroundColor, styleOf(selected).color]).toEqual([given('accent-soft'), given('accent')])
     expect(styleOf(other).color).toBe(given('fg'))
     await userEvent.hover(page.getByRole('option', { name: 'Banana' }))
-    expect(styleOf(other).backgroundColor).toBe(given('surface-strong'))
+    const halfway = document.body.appendChild(document.createElement('div'))
+    halfway.style.backgroundColor = `color-mix(in srgb, ${given('surface-strong')}, ${given('bg')})`
+    expect(styleOf(other).backgroundColor).toBe(getComputedStyle(halfway).backgroundColor)
 
     const root = await buttons()
     for (const host of root.children) {
@@ -173,23 +189,40 @@ describe('tokens: values given by the app', () => {
   })
 })
 
+// The outline of an item is drawn inside it, so it has to stand out from the hover background (WCAG 1.4.11)
+describe('tokens: a dropdown item that is hovered and keyboard focused', () => {
+  it.each([
+    ['without any token', ''],
+    ['with the documented defaults set', '--lzt-color-bg: #ffffff; --lzt-color-surface-strong: #e5e7eb; --lzt-color-focus: #3b82f6']
+  ])('keeps its focus outline at 3:1 %s', async (_, declarations) => {
+    if (declarations) addRootStyle(declarations)
+    const dropdown = await openDropdown()
+    const [, item] = dropdown.shadowRoot!.querySelectorAll<HTMLElement>('.dropdown-item')
+    await userEvent.hover(page.getByRole('option', { name: 'Banana' }))
+    await userEvent.keyboard('{ArrowDown}')
+    expect([item.matches(':hover'), item.matches(':focus-visible')]).toEqual([true, true])
+
+    const style = styleOf(item)
+    expect(contrast(fromComputed(style.outlineColor), fromComputed(style.backgroundColor))).toBeGreaterThanOrEqual(3)
+  })
+
+  it('looks as it did before the tokens without any token', async () => {
+    const dropdown = await openDropdown()
+    const [, item] = dropdown.shadowRoot!.querySelectorAll<HTMLElement>('.dropdown-item')
+    await userEvent.hover(page.getByRole('option', { name: 'Banana' }))
+    expect(styleOf(item).backgroundColor).toBe(rgb('#f3f4f6'))
+  })
+})
+
 describe('tokens: docs/design/tokens.md', () => {
   const colorRows = [...tokensDoc.matchAll(/^\| `--lzt-color-([a-z-]+)` \|[^|]*\| `(#[0-9a-f]{6})` \| `(#[0-9a-f]{6})` \|/gm)]
     .map(([, name, light, dark]) => ({ name, light, dark }))
   const pairRows = [...tokensDoc.matchAll(/^\| `([a-z-]+)` \| `([a-z-]+)` \| ([\d.]+) \|/gm)]
     .map(([, front, back, minimum]) => ({ front, back, minimum: Number(minimum) }))
 
-  const luminance = (hex: string) => {
-    const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
-      .map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b
-  }
   // A minified build writes #ffffff as #fff
   const longHex = (value: string) => value.replace(/^#(.)(.)(.)$/, '#$1$1$2$2$3$3')
-  const contrast = (a: string, b: string) => {
-    const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x)
-    return (high + 0.05) / (low + 0.05)
-  }
+  const fromHex = (hex: string) => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
 
   it('lists every overridable color of the contract', () => {
     expect(colorRows.map(row => row.name)).toEqual(['bg', 'surface', 'surface-strong', 'fg', 'fg-subtle', 'fg-muted',
@@ -218,7 +251,7 @@ describe('tokens: docs/design/tokens.md', () => {
   it.each(['light', 'dark'] as const)('meets the required contrast for every listed pair: %s', theme => {
     const colors = Object.fromEntries(colorRows.map(row => [row.name, row[theme]]))
     expect(pairRows.length).toBeGreaterThan(20)
-    const failing = pairRows.filter(({ front, back, minimum }) => !(contrast(colors[front], colors[back]) >= minimum))
+    const failing = pairRows.filter(({ front, back, minimum }) => !(contrast(fromHex(colors[front]), fromHex(colors[back])) >= minimum))
     expect(failing).toEqual([])
   })
 })

@@ -29,7 +29,19 @@ lzt の色・書体・寸法に付ける名前と、その既定値を定める�
 }
 ```
 
-色を変えたアプリは、[文字色と背景色のペア](#文字色と背景色のペア)のコントラストを自分で確かめる。ホバー時の色は、指定した色に文字色(`fg`)を混ぜて作る。
+色を変えたアプリは、[文字色と背景色のペア](#文字色と背景色のペア)のコントラストを自分で確かめる。
+### ホバー時の色
+
+アプリはホバーの色を直接は指定できない。指定した色から、次のように作る。
+
+| 指定した色 | ホバー時の色 |
+| --- | --- |
+| `accent`、`danger`、`success`、`fg-subtle` | `fg` を20%混ぜる |
+| `surface-strong`(default ボタン) | `fg` を10%混ぜる |
+| `border` | `fg` を25%混ぜる |
+| `surface-strong`(Dropdown の項目) | `bg` と半分ずつ混ぜる |
+
+ホバーの背景が `fg` に近づくので、その上の文字の色(`on-accent` など)が `fg` に近いと、ホバーでコントラストが下がる。通常の状態で 4.5 を満たしていても、下回ることがある。たとえば light で `accent` を `#ec4899`、`on-accent` を `#111827` にすると、通常は 5.0、ホバーは 3.6 になる。色を変えたアプリは、ホバー時の比も確かめ、足りなければ元の色を選び直す。
 
 ## 色(上書きできる)
 
@@ -37,7 +49,7 @@ lzt の色・書体・寸法に付ける名前と、その既定値を定める�
 | --- | --- | --- | --- | --- |
 | `--lzt-color-bg` | 画面と入力欄の背景 | `#ffffff` | `#111827` | Dropdown の背景、secondary ボタンの文字 |
 | `--lzt-color-surface` | カードなど、一段上の面 | `#f9fafb` | `#1f2937` | まだ無い |
-| `--lzt-color-surface-strong` | 塗った面、ホバーした面 | `#e5e7eb` | `#374151` | default ボタン、Dropdown の項目のホバー |
+| `--lzt-color-surface-strong` | 塗った面、ホバーした面 | `#e5e7eb` | `#374151` | default ボタン、Dropdown の項目のホバー(`bg` との中間の色) |
 | `--lzt-color-fg` | 本文の文字 | `#111827` | `#f9fafb` | default ボタンと Dropdown の文字 |
 | `--lzt-color-fg-subtle` | 中くらいの強調の文字 | `#4b5563` | `#d1d5db` | secondary ボタンの背景 |
 | `--lzt-color-fg-muted` | 補足の文字 | `#6b7280` | `#9ca3af` | まだ無い |
@@ -144,10 +156,11 @@ light と dark で同じ値を使う。アプリが値を変えても、部品�
 | `bg` | `fg-subtle` | 4.5 | 7.56 | 12.04 |
 | `focus` | `bg` | 3 | 3.68 | 6.98 |
 | `focus` | `surface` | 3 | 3.52 | 5.77 |
+| `focus` | `accent-soft` | 3 | 3.38 | 5.78 |
 | `border-strong` | `bg` | 3 | 4.83 | 3.67 |
 | `border-strong` | `surface` | 3 | 4.63 | 3.04 |
 
-`fg-muted` は `surface-strong` の上では使わない(light で 3.9)。`focus` も `surface-strong` の上では 3:1 に届かない(light で 2.97)ので、フォーカスの表示は部品の外側に出して、`bg` か `surface` に接するようにする。
+`fg-muted` は `surface-strong` の上では使わない(light で 3.9)。`focus` も `surface-strong` の上では 3:1 に届かない(light で 2.97)。フォーカスの表示は、`bg`、`surface`、`accent-soft` のように 3:1 を満たす面に接するようにする。Dropdown の項目は枠を内側に出すので、ホバーの背景を `surface-strong` と `bg` の中間の色にしている。
 
 ## shadcn の命名との対応
 

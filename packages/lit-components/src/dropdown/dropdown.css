@@ -78,7 +78,7 @@
 }
 
 .dropdown-item:hover {
-  background-color: var(--_color-surface-strong);
+  background-color: var(--_color-item-hover);
 }
 
 .dropdown-item:focus-visible {
