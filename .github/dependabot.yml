@@ -55,3 +55,15 @@ updates:
         update-types:
           - "minor"
           - "patch"
+
+  # ワークフローのアクションは SHA で固定しているので、更新は Dependabot に任せる
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "Asia/Tokyo"
+    commit-message:
+      prefix: "chore"
+      include: "scope"
