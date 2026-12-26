@@ -1,6 +1,6 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cdp, userEvent } from 'vitest/browser'
-import { axeViolations, mount, settle } from '../test/utils'
+import { axeViolations, mount, pointerAway, settle } from '../test/utils'
 import './button'
 import type { LztButton } from './button'
 
@@ -18,6 +18,7 @@ function look(host: LztButton) {
 }
 const lookOf = async (attributes: string) => look(await mount<LztButton>(`<lzt-button ${attributes}>x</lzt-button>`))
 
+beforeEach(pointerAway)
 afterEach(() => vi.restoreAllMocks())
 
 describe('lzt-button', () => {

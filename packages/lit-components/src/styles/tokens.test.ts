@@ -3,7 +3,7 @@ import { page, userEvent } from 'vitest/browser'
 import tokensDoc from '../../../../docs/design/tokens.md?raw'
 import { tokens } from '../tokens'
 import publicTokens from './tokens.css?inline'
-import { axeViolations, mount, settle } from '../test/utils'
+import { axeViolations, mount, pointerAway, settle } from '../test/utils'
 import '../button/button'
 import '../dropdown/dropdown'
 
@@ -40,12 +40,6 @@ function addRootStyle(declarations: string) {
   const style = document.head.appendChild(document.createElement('style'))
   style.dataset.test = ''
   style.textContent = `:root { ${declarations} }`
-}
-
-// The pointer stays where the last test left it, which would put an element into its hover state
-const pointerAway = async () => {
-  const away = await mount('<div style="position: fixed; right: 0; bottom: 0; width: 8px; height: 8px"></div>')
-  await userEvent.hover(away)
 }
 
 beforeEach(async () => {
