@@ -1,0 +1,213 @@
+# アクセシビリティ・フォーカス・フォーム連携のパターン
+
+部品が WCAG 2.2 AA を満たし、ネイティブの要素と同じように動くための作り方を定める。考え方は [デザイン原則と設計方針](principles.md)、色の組み合わせは [デザイントークン](tokens.md) にある。
+
+今の Button と Dropdown には、まだ満たしていない項目がある([今の部品で足りないこと](#今の部品で足りないこと))。
+
+## 基本
+
+- ネイティブの要素で足りるなら、それを Shadow DOM の中に置く。role とキーボード操作を自分で作るのは、ネイティブに無いときだけにする
+- 状態は、色だけで伝えない。文字・形・`aria-*` のどれかを必ず併せる
+- 押せる範囲は 24×24px 以上にする
+- 高さは最小値で指定し、文字を200%に拡大しても、行間や文字の間隔を広げても切れないようにする
+
+## フォーカス
+
+### 見た目
+
+```css
+button:focus-visible {
+  outline: 2px solid var(--_color-focus);
+  outline-offset: 2px;
+}
+```
+
+- `:focus` ではなく `:focus-visible` に付ける。マウスで押しただけのときは出さない(文字の入力欄は、マウスでも出る)
+- **`box-shadow` ではなく `outline` で描く。** Windows のハイコントラストなど、色を強制する設定では `box-shadow` が消える
+- 部品の外側に出し、`bg` か `surface` に接するようにする。内側に出すときは、接する背景との比を 3:1 以上にする
+- 親の `overflow: hidden` や、固定したヘッダーで隠れないようにする
+
+### `delegatesFocus`
+
+| 部品 | 使うか |
+| --- | --- |
+| フォーカスの当たる要素が1つだけ(Button、TextField、Textarea、Switch、Slider、Select) | 使う |
+| 中に複数ある、または利用側の中身を入れる(Dialog、Card) | 使わない |
+| フォーカスを受けない(Badge、Tooltip) | 使わない |
+
+使うと、`host.focus()`、外側の `<label>` のクリック、検証エラー時のフォーカスが、中の要素に届く。使わないと、外側の `<label>` を押してもフォーカスは移らない。
+
+### フォーカスを失わせない
+
+- 処理中になっただけの要素を `disabled` にしない。`loading` と `aria-busy` を使う
+- フォーカスのある要素を消すときは、先に次の行き先へ移す。一覧の項目なら隣の項目、オーバーレイなら開いた元の要素
+
+## ラベル・補足・エラー文
+
+### 部品の中で関連付ける
+
+Shadow DOM の内と外では、`for` や `aria-labelledby` の ID がつながらない。見出し・補足・エラー文は、部品が `label` / `help` / `error` で受け取り、同じ Shadow DOM の中で関連付ける。
+
+```html
+<!-- 部品の Shadow DOM の中 -->
+<label for="control"><slot name="label">宛先</slot></label>
+<input id="control" aria-describedby="help error" aria-invalid="true" required>
+<div id="help"><slot name="help">会社名でも探せます</slot></div>
+<div id="error"><slot name="error">宛先を入力してください</slot></div>
+```
+
+### 外側の `<label>` にも対応する
+
+```html
+<label for="to">宛先</label>
+<lzt-text-field id="to" name="to"></lzt-text-field>
+```
+
+クリックでフォーカスが移るだけでは足りず、中の `<input>` には名前が付かない。`ElementInternals.labels` から文言を集め、中の要素の `aria-label` に写す。部品自身の `label` があれば、そちらを優先する。
+
+ホストに付けた `aria-label` も中の要素には届かないので、同じように写す。
+
+### 書き方
+
+- 必須であることは、`required` と、見出しの文字の両方で示す
+- エラー文には、何が問題で、どう直すかを書く
+- `placeholder` を見出しの代わりにしない
+
+## フォーム連携
+
+値を持つ部品と、送信・リセットをするボタンは、`static formAssociated = true` と `ElementInternals` でフォームに参加する。
+
+| 場面 | 実装 |
+| --- | --- |
+| 値を送る | 値が変わるたびに `setFormValue()` を呼ぶ。`disabled` のときと `name` が無いときは、ブラウザが送信から除く |
+| `name` | 属性に反映する |
+| リセット | `formResetCallback()` で、`value` 属性にある初期値へ戻し、エラーの表示も消す。`change` は出さない |
+| `<fieldset disabled>` | `formDisabledCallback()` の値を、`disabled` とは別に持つ。`disabled` を書き換えると、fieldset が戻ったときに元へ戻せない |
+| 復元(戻る操作、自動入力) | `formStateRestoreCallback()` で値を戻す |
+| 検証 | `setValidity(flags, message, 中の要素)`。3つ目を渡すと、送信に失敗したときのフォーカスとブラウザの吹き出しが、中の要素に向く |
+
+### 検証の見せ方
+
+- 触っていない欄を、最初からエラーにしない。入力を確定したとき(`change`)か、送信しようとしたとき(`invalid`)から出す
+- エラーが出た後は、`input` のたびに検証し直し、直ったらすぐに消す
+- `aria-invalid` は、エラーを見せているときだけ付ける
+- アプリが調べたエラー(サーバーからの返答など)は、`invalid` と `error` で渡せるようにする
+
+### Enter での送信
+
+Shadow DOM の中の `<input>` で Enter を押しても、外側のフォームは送信されない。1行の入力欄は、`form.requestSubmit()` を自分で呼ぶ。
+
+日本語入力の変換中のキー(確定の Enter、取り消しの Escape など)では、部品のキー操作を動かさない。送信、選択の確定、フォーカスの移動、一覧やダイアログを閉じる処理のどれもしない。キーを受け取る処理の最初で抜ける。
+
+```js
+// Safari は、確定の Enter で isComposing が false になるので、keyCode も見る
+if (event.isComposing || event.keyCode === 229) return
+```
+
+## オーバーレイ
+
+| | 使うもの | 例 |
+| --- | --- | --- |
+| 後ろを操作させない | `<dialog>` の `showModal()` | Dialog |
+| 後ろも操作できる | `popover` 属性 | Select の一覧、Tooltip |
+
+どちらも最前面の層(top layer)に出るので、アプリの `z-index` や `overflow: hidden` の影響を受けない。`z-index` で重なりを作らない。
+
+| | Dialog | Select の一覧 | Tooltip |
+| --- | --- | --- | --- |
+| 開いたとき | 中の最初の操作へ。取り消せない操作の確認では、取り消す側のボタンへ | 選択中の項目へ。無ければ最初の項目へ | 動かさない |
+| Escape | 閉じる | 選ばずに閉じる | 閉じる |
+| 外側を押す | 既定では閉じない(入力を失わせない) | 選ばずに閉じる | 閉じる |
+| 閉じた後 | 開いた元の要素へ戻す | ボタンへ戻す | 動かさない |
+
+- 開いた元の要素が消えているときは、行き先をアプリが決める
+- Dialog には必ず見出しを付け、`aria-labelledby` で関連付ける
+- Tooltip は、ホバーとキーボードフォーカスの両方で出す。ポインターを Tooltip の上に移しても消さない。操作できるものと、読めないと困る内容は入れない
+
+## 動き
+
+```css
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: 0s; animation: none; }
+  button:active { transform: none; }
+}
+```
+
+- 動きを減らす設定では、移動・拡大・縮小を止める。色の変化は残してよい
+- 処理中の表示は、回転を止めても処理中と分かるように、文字か `aria-busy` を併せる
+- 押している間の表現で、当たり判定を動かさない。`button:active` で縮めると、端を押したときに指やポインターがボタンの外に出て、クリックが起きない
+
+## 部品ごとのキーボード操作
+
+[WAI-ARIA APG](https://www.w3.org/WAI/ARIA/apg/) に沿う。Tab と Shift+Tab での移動は、どの部品でも同じなので省く。
+
+| 部品 | role | キー | 動き |
+| --- | --- | --- | --- |
+| Button | `button` | Enter、Space | 押す |
+| Switch | `switch` | Space | 切り替える |
+| Slider | `slider` | → ↑ / ← ↓ | 1段階増やす / 減らす |
+| | | PageUp / PageDown | 大きく増やす / 減らす |
+| | | Home / End | 最小 / 最大にする |
+| Select(閉じている) | `button`(`aria-haspopup="listbox"`) | Enter、Space、↓ | 開き、選択中か最初の項目へ |
+| | | ↑ | 開き、選択中か最後の項目へ |
+| Select(開いている) | `listbox` / `option` | ↑ ↓ | 前 / 次の項目へ |
+| | | Home / End | 最初 / 最後の項目へ |
+| | | 文字 | その文字で始まる項目へ |
+| | | Enter、Space | 選んで閉じる |
+| | | Escape、Tab | 選ばずに閉じる |
+| TextField | `textbox` | Enter | 外側のフォームを送信する |
+| Textarea | `textbox` | Enter | 改行する |
+| Dialog | `dialog` | Tab | 中だけを移動する |
+| | | Escape | 閉じる |
+| Tooltip | `tooltip` | Escape | 閉じる |
+
+右から左に書く言語での矢印の向きは、対応するときに決める。
+
+## 確認項目
+
+新しい部品と、作り直した部品の PR に写して使う。当てはまらない項目は、理由を書いて消す。
+
+```markdown
+**キーボードとフォーカス**
+- [ ] キーボードだけで全操作ができ、操作表のキーをテストしている
+- [ ] フォーカスの表示が `:focus-visible` と `outline` で出て、接する色との比が 3:1 以上ある
+- [ ] `host.focus()` と、外側の `<label>` のクリックで、中の要素にフォーカスが移る
+- [ ] 閉じる・消す・処理中になる操作で、フォーカスを失わない
+
+**名前と状態**
+- [ ] 部品の `label`、外側の `<label>`、ホストの `aria-label` のどれでも名前が付く
+- [ ] 補足とエラー文が `aria-describedby` で読まれる
+- [ ] 状態を色だけで伝えていない
+- [ ] 通常・ホバー・フォーカス・開いた状態・エラーで、axe の違反が無い
+
+**フォーム**(値を持つ部品)
+- [ ] `name` を固定でも式でも渡せて、`FormData` に値が入る
+- [ ] リセットで初期値に戻る
+- [ ] `disabled` と `<fieldset disabled>` で無効になり、戻すと元に戻る
+- [ ] 必須の検証で送信が止まり、中の要素にフォーカスが移る
+- [ ] 日本語の変換中の Enter と Escape で、送信・確定・フォーカスの移動・閉じる処理が起きない
+
+**表示**
+- [ ] 文字を200%に拡大しても、文字の間隔を広げても切れない
+- [ ] 色を強制する設定(forced-colors)で、輪郭とフォーカスが見える
+- [ ] 動きを減らす設定で、移動と拡大縮小が止まる
+- [ ] 押せる範囲が 24×24px 以上ある
+
+**実機**(自動テストでは分からないもの。確かめた OS・ブラウザ・読み上げソフトの版を書く)
+- [ ] 文字を入力する部品: Safari の日本語入力で、変換を確定する Enter を押しても送信・確定・フォーカスの移動・閉じる処理が起きない
+- [ ] スクリーンリーダーで、名前・役割・状態・補足・エラー文が読まれ、操作できる
+```
+
+axe で分かるのは一部だけなので、キーボード・フォーカス・フォームは個別にテストを書く。実機で確かめられなかった項目は、消さずに未確認と書く。
+
+## 今の部品で足りないこと
+
+| 部品 | 足りないこと | 直す issue |
+| --- | --- | --- |
+| Button | フォーカスを `:focus` と `box-shadow` で描いている(色を強制する設定で消え、マウスで押しても出る) | [#63](https://github.com/Logta/lzt/issues/63) |
+| Button | `delegatesFocus` が無い。ホストの `aria-label` が中に届かない | [#63](https://github.com/Logta/lzt/issues/63) |
+| Button | 押している間に縮み、端を押すとクリックが起きないことがある | [#63](https://github.com/Logta/lzt/issues/63) |
+| Dropdown | ボタンのフォーカスを `:focus` と `box-shadow` で描いている | [#66](https://github.com/Logta/lzt/issues/66) |
+| Dropdown | フォーム連携、見出し・補足・エラー文、文字での移動が無い | [#66](https://github.com/Logta/lzt/issues/66) |
+| Dropdown | 一覧を `z-index` で重ねていて、親の `overflow: hidden` で切れる | [#66](https://github.com/Logta/lzt/issues/66) |
+| 両方 | 動きを減らす設定に対応していない | [#63](https://github.com/Logta/lzt/issues/63)、[#66](https://github.com/Logta/lzt/issues/66) |
