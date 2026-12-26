@@ -65,3 +65,92 @@ describe('lzt-button', () => {
     expect(await axeViolations(button)).toEqual([])
   })
 })
+
+describe('lzt-button in a form', () => {
+  const formWith = async (content: string) => {
+    const form = await mount<HTMLFormElement>(`<form id="f"><input name="title" required />${content}</form>`)
+    const onSubmit = vi.fn((event: Event) => event.preventDefault())
+    form.addEventListener('submit', onSubmit)
+    const input = form.querySelector('input')!
+    const button = form.querySelector('lzt-button')!
+    return { form, input, button, onSubmit }
+  }
+  const click = async (button: LztButton) => {
+    inner(button).click()
+    await settle()
+  }
+
+  it('validates and submits with type submit', async () => {
+    const { input, button, onSubmit } = await formWith('<lzt-button type="submit">x</lzt-button>')
+    const onInvalid = vi.fn()
+    input.addEventListener('invalid', onInvalid)
+    await click(button)
+    expect(onInvalid).toHaveBeenCalledOnce()
+    expect(onSubmit).not.toHaveBeenCalled()
+
+    input.value = 'a'
+    await click(button)
+    expect(onSubmit).toHaveBeenCalledOnce()
+  })
+
+  it('submits from the keyboard and from click() on the element', async () => {
+    const { input, button, onSubmit } = await formWith('<lzt-button type="submit">x</lzt-button>')
+    input.value = 'a'
+    inner(button).focus()
+    await userEvent.keyboard('{Enter}')
+    await userEvent.keyboard(' ')
+    await settle()
+    button.click()
+    await settle()
+    expect(onSubmit).toHaveBeenCalledTimes(3)
+  })
+
+  it('resets the form with type reset', async () => {
+    const { input, button } = await formWith('<lzt-button type="reset">x</lzt-button>')
+    input.value = 'edited'
+    await click(button)
+    expect(input.value).toBe('')
+  })
+
+  it('follows the form attribute when it is outside the form', async () => {
+    const root = await mount<HTMLDivElement>('<div><form id="g"></form><lzt-button type="submit" form="g">x</lzt-button></div>')
+    const onSubmit = vi.fn((event: Event) => event.preventDefault())
+    root.querySelector('form')!.addEventListener('submit', onSubmit)
+    await click(root.querySelector('lzt-button')!)
+    expect(onSubmit).toHaveBeenCalledOnce()
+  })
+
+  it.each(['button', 'host', 'form'])('lets a click listener on the %s cancel the submission', async where => {
+    const { form, input, button, onSubmit } = await formWith('<lzt-button type="submit">x</lzt-button>')
+    input.value = 'a'
+    const target = { button: inner(button), host: button, form }[where]!
+    target.addEventListener('click', event => event.preventDefault())
+    await click(button)
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['disabled attribute', '<lzt-button type="TYPE" disabled>x</lzt-button>'],
+    ['disabled fieldset', '<fieldset disabled><lzt-button type="TYPE">x</lzt-button></fieldset>']
+  ])('neither submits nor resets when disabled by a %s', async (_name, template) => {
+    for (const type of ['submit', 'reset']) {
+      const { input, button, onSubmit } = await formWith(template.replace('TYPE', type))
+      input.value = 'kept'
+      expect(inner(button).disabled).toBe(true)
+      await click(button)
+      button.click()
+      await settle()
+      expect(onSubmit).not.toHaveBeenCalled()
+      expect(input.value).toBe('kept')
+    }
+  })
+
+  it('works again after disabled is turned off from JavaScript', async () => {
+    const { input, button, onSubmit } = await formWith('<lzt-button type="submit" disabled>x</lzt-button>')
+    input.value = 'a'
+    button.disabled = false
+    await settle()
+    await click(button)
+    expect(onSubmit).toHaveBeenCalledOnce()
+  })
+})

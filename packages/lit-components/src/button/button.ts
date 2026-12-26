@@ -1,5 +1,5 @@
-import { html, css, unsafeCSS } from 'lit'
-import { customElement, property } from 'lit/decorators.js'
+import { html, css, unsafeCSS, type PropertyValues } from 'lit'
+import { customElement, property, state } from 'lit/decorators.js'
 import { BaseElement } from '../utils/base-element.js'
 import buttonStyles from './button.css?inline'
 
@@ -14,6 +14,11 @@ export class LztButton extends BaseElement {
       }
     `
   ]
+
+  // The inner button lives in the shadow root, so the host has to take part in the form itself
+  static formAssociated = true
+
+  private internals = this.attachInternals()
 
   @property({ type: String })
   label = 'Button'
@@ -30,8 +35,44 @@ export class LztButton extends BaseElement {
   @property({ type: String })
   type: 'button' | 'submit' | 'reset' = 'button'
 
+  // Set by the browser for <fieldset disabled>
+  @state()
+  private formDisabled = false
+
+  constructor() {
+    super()
+    // On the host, so that click() on the element works like it does on a native button
+    this.addEventListener('click', this.submitOrReset)
+  }
+
+  formDisabledCallback(disabled: boolean) {
+    this.formDisabled = disabled
+  }
+
+  // A leftover disabled attribute keeps a form-associated element disabled, so keep it in step.
+  // Not reflect: true, which writes during rendering and loses the formDisabledCallback update.
+  protected willUpdate(changed: PropertyValues<this>) {
+    if (changed.has('disabled')) this.toggleAttribute('disabled', this.disabled)
+  }
+
+  private get isDisabled() {
+    return this.disabled || this.formDisabled
+  }
+
+  private submitOrReset = (e: MouseEvent) => {
+    const form = this.internals.form
+    if (!form || this.type === 'button') return
+
+    // A native button acts only after the whole dispatch, so that any listener can cancel it
+    setTimeout(() => {
+      if (e.defaultPrevented || this.isDisabled) return
+      if (this.type === 'submit') form.requestSubmit()
+      else if (this.type === 'reset') form.reset()
+    })
+  }
+
   private handleClick(e: MouseEvent) {
-    if (this.disabled) {
+    if (this.isDisabled) {
       e.preventDefault()
       e.stopPropagation()
       return
@@ -54,7 +95,7 @@ export class LztButton extends BaseElement {
     return html`
       <button
         class="${this.getButtonClasses()}"
-        ?disabled="${this.disabled}"
+        ?disabled="${this.isDisabled}"
         type="${this.type}"
         @click="${this.handleClick}"
       >
