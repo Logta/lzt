@@ -3,11 +3,16 @@ import { createComponent } from '@lit/react'
 import { LztButton } from './button.js'
 
 export interface LztButtonProps {
-  label?: string
-  variant?: 'default' | 'primary' | 'secondary' | 'success' | 'danger'
-  size?: 'small' | 'medium' | 'large'
+  variant?: LztButton['variant']
+  tone?: LztButton['tone']
+  size?: LztButton['size']
   disabled?: boolean
-  type?: 'button' | 'submit' | 'reset'
+  loading?: boolean
+  type?: LztButton['type']
+  onClick?: React.MouseEventHandler<LztButton>
+  /** @deprecated 文言は子要素に書く */
+  label?: string
+  /** @deprecated `onClick` を使う */
   onButtonClick?: (event: CustomEvent) => void
   children?: React.ReactNode
 }

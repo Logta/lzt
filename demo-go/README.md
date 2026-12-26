@@ -73,12 +73,13 @@ demo-go/
 ### 1. Button Component
 
 様々なバリエーションのボタン：
-- Variants: default, primary, secondary, success, danger
-- Sizes: small, medium, large
-- Disabled state
+- variant: solid, outline, ghost
+- tone: neutral, accent, danger, success
+- size: sm, md, lg
+- disabled, loading
 
 ```html
-<lzt-button variant="primary">Primary</lzt-button>
+<lzt-button variant="solid" tone="accent">Primary</lzt-button>
 ```
 
 ### 2. Dropdown Component
@@ -101,11 +102,11 @@ demo-go/
 
 ## イベントハンドリング
 
-Web Componentsは標準のCustomEventを使用してイベントを発火します：
+ボタンはネイティブの `click`、ドロップダウンは `change`（CustomEvent）で受け取ります：
 
 ```javascript
 // Button click event
-button.addEventListener('button-click', (e) => {
+button.addEventListener('click', () => {
   console.log('Button clicked!');
 });
 
@@ -138,7 +139,7 @@ Web Componentsは以下のように使用できます：
 
 ```html
 <!-- 静的 -->
-<lzt-button variant="primary">Click me</lzt-button>
+<lzt-button variant="solid" tone="accent">Click me</lzt-button>
 
 <!-- 動的（Goテンプレート） -->
 {{range .Items}}
@@ -180,7 +181,7 @@ http.Handle("/static/", staticHandler(http.StripPrefix("/static/", fs)))
 ### イベントが発火しない
 
 1. コンポーネントが完全にロードされた後にイベントリスナーを追加しているか確認
-2. カスタムイベント名が正しいか確認（`button-click`, `change`など）
+2. イベント名が正しいか確認（`click`, `change`など）
 
 ## 参考情報
 
