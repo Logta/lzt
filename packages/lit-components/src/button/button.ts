@@ -42,7 +42,7 @@ export class LztButton extends BaseElement {
   constructor() {
     super()
     // On the host, so that click() on the element works like it does on a native button
-    this.addEventListener('click', this.submitOrReset)
+    this.addEventListener('click', this.handleClick)
   }
 
   formDisabledCallback(disabled: boolean) {
@@ -59,7 +59,34 @@ export class LztButton extends BaseElement {
     return this.disabled || this.formDisabled
   }
 
-  private submitOrReset = (e: MouseEvent) => {
+  private handleClick = (e: MouseEvent) => {
+    if (this.isDisabled) {
+      e.preventDefault()
+      e.stopImmediatePropagation()
+      return
+    }
+
+    if (this.isOutsideInnerButton(e)) return
+
+    this.dispatchEvent(
+      new CustomEvent('button-click', {
+        detail: { originalEvent: e },
+        bubbles: true,
+        composed: true
+      })
+    )
+    this.submitOrReset(e)
+  }
+
+  // A pointer click on the host's own area, e.g. its padding, is not on the visible button.
+  // click() (detail 0) and labels (pointer elsewhere) also target the host, but do activate it.
+  private isOutsideInnerButton(e: MouseEvent) {
+    if (e.composedPath()[0] !== this || e.detail === 0) return false
+    const { left, right, top, bottom } = this.getBoundingClientRect()
+    return e.clientX >= left && e.clientX <= right && e.clientY >= top && e.clientY <= bottom
+  }
+
+  private submitOrReset(e: MouseEvent) {
     const form = this.internals.form
     if (!form || this.type === 'button') return
 
@@ -69,22 +96,6 @@ export class LztButton extends BaseElement {
       if (this.type === 'submit') form.requestSubmit()
       else if (this.type === 'reset') form.reset()
     })
-  }
-
-  private handleClick(e: MouseEvent) {
-    if (this.isDisabled) {
-      e.preventDefault()
-      e.stopPropagation()
-      return
-    }
-
-    this.dispatchEvent(
-      new CustomEvent('button-click', {
-        detail: { originalEvent: e },
-        bubbles: true,
-        composed: true
-      })
-    )
   }
 
   private getButtonClasses(): string {
@@ -97,7 +108,6 @@ export class LztButton extends BaseElement {
         class="${this.getButtonClasses()}"
         ?disabled="${this.isDisabled}"
         type="${this.type}"
-        @click="${this.handleClick}"
       >
         <slot>${this.label}</slot>
       </button>

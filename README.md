@@ -394,6 +394,8 @@ function App() {
 
 `type="submit"` は入力の検証をしてから外側のフォームを送信し、`type="reset"` はフォームを初期状態に戻します。`<fieldset disabled>` の中では無効になり、クリックのリスナーで `preventDefault()` を呼ぶと取り消せます。
 
+`button-click` のリスナーで取り消すときは、元のクリックに対して `e.detail.originalEvent.preventDefault()` を呼びます。React のラッパーの `onButtonClick` でも同じです。
+
 ネイティブの `<button>` と次の点が違います。
 
 - 入力欄で Enter を押したときの暗黙の送信では、`lzt-button` は送信ボタンとして扱われません。

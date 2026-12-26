@@ -105,6 +105,44 @@ describe('lzt-button in a form', () => {
     expect(onSubmit).toHaveBeenCalledTimes(3)
   })
 
+  it.each([
+    ['the inner button', (button: LztButton) => inner(button).click()],
+    ['click() on the element', (button: LztButton) => button.click()],
+    ['its label', (button: LztButton) => userEvent.click(button.closest('label')!.querySelector('span')!)]
+  ])('dispatches button-click together with the submission: %s', async (_name, activate) => {
+    const { input, button, onSubmit } = await formWith(
+      '<label><span>label</span><lzt-button type="submit">x</lzt-button></label>'
+    )
+    input.value = 'a'
+    const onButtonClick = vi.fn()
+    button.addEventListener('button-click', onButtonClick)
+    await activate(button)
+    await settle()
+    expect(onButtonClick).toHaveBeenCalledOnce()
+    expect(onSubmit).toHaveBeenCalledOnce()
+  })
+
+  it('ignores a click on the host outside the visible button', async () => {
+    const { input, button, onSubmit } = await formWith(
+      '<lzt-button type="submit" style="display: block; width: 300px; padding: 20px">x</lzt-button>'
+    )
+    input.value = 'a'
+    const onButtonClick = vi.fn()
+    button.addEventListener('button-click', onButtonClick)
+    await userEvent.click(button, { position: { x: 290, y: 5 } })
+    await settle()
+    expect(onButtonClick).not.toHaveBeenCalled()
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
+
+  it('can be cancelled from button-click through the original event', async () => {
+    const { input, button, onSubmit } = await formWith('<lzt-button type="submit">x</lzt-button>')
+    input.value = 'a'
+    button.addEventListener('button-click', event => (event as CustomEvent).detail.originalEvent.preventDefault())
+    await click(button)
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
+
   it('resets the form with type reset', async () => {
     const { input, button } = await formWith('<lzt-button type="reset">x</lzt-button>')
     input.value = 'edited'
