@@ -21,6 +21,9 @@ export default defineConfig({
         index: resolve(__dirname, 'src/index.ts'),
         button: resolve(__dirname, 'src/button/button.ts'),
         dropdown: resolve(__dirname, 'src/dropdown/dropdown.ts'),
+        'text-field': resolve(__dirname, 'src/text-field/text-field.ts'),
+        textarea: resolve(__dirname, 'src/textarea/textarea.ts'),
+        switch: resolve(__dirname, 'src/switch/switch.ts'),
         tokens: resolve(__dirname, 'src/tokens.ts')
       },
       formats: ['es']

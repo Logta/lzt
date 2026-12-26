@@ -1,0 +1,319 @@
+import { css, html, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from 'lit'
+import { property, state } from 'lit/decorators.js'
+import { BaseElement } from './base-element.js'
+import styles from './form-control.css?inline'
+
+export type LztFieldSize = 'sm' | 'md' | 'lg'
+
+type NativeControl = HTMLInputElement | HTMLTextAreaElement
+
+/** Text that a wrapping <label> gives, without the content of the controls inside it. */
+function labelText(label: Node, control: Element) {
+  const copy = label.cloneNode(true) as Element
+  copy.querySelectorAll(control.localName).forEach(element => element.remove())
+  return copy.textContent?.trim() ?? ''
+}
+
+/**
+ * Base of the elements that hold a form value. A native control in the shadow root does the work:
+ * it is rendered with id="control", and its validity becomes the validity of the element.
+ */
+export abstract class FormControlElement extends BaseElement {
+  static styles = [...BaseElement.styles, css`${unsafeCSS(styles)}`]
+  static shadowRootOptions = { ...BaseElement.shadowRootOptions, delegatesFocus: true }
+  static formAssociated = true
+
+  protected internals = this.attachInternals()
+
+  // Reflected, because the browser reads the attribute for the form data
+  @property({ reflect: true, useDefault: true })
+  name = ''
+
+  /** 見出し。リンクなどを含めるときは slot の `label` を使う */
+  @property()
+  label = ''
+
+  /** 補足 */
+  @property()
+  help = ''
+
+  /** エラー文。`invalid` のときと、入力の検証に失敗したときに出す */
+  @property()
+  error = ''
+
+  /** アプリが見つけた誤りがある。フォームの送信は止めない */
+  @property({ type: Boolean })
+  invalid = false
+
+  @property({ type: Boolean })
+  required = false
+
+  @property({ type: Boolean })
+  disabled = false
+
+  @property()
+  size: LztFieldSize = 'md'
+
+  // Not named ariaLabel, which would replace the native property that writes the attribute
+  @property({ attribute: 'aria-label' })
+  private hostLabel: string | null = null
+
+  // Set by the browser for <fieldset disabled>. Apart from disabled, so that it can be undone
+  @state()
+  private formDisabled = false
+
+  // An own error is shown only after the user left the control or tried to submit
+  @state()
+  private revealed = false
+
+  private ownError = ''
+  private outerLabel = ''
+
+  // The user changed the value since the last change event
+  private edited = false
+
+  constructor() {
+    super()
+    this.addEventListener('invalid', () => { this.revealed = true })
+    // Labels outside cannot be observed, so they are read again at the latest when it matters
+    this.addEventListener('focusin', this.updateOuterLabel)
+  }
+
+  /** The value for the form data, or null for none. */
+  protected abstract get formValue(): string | null
+  /** What the browser keeps to restore the element later. */
+  protected abstract get formState(): string
+  protected abstract restore(state: string): void
+  protected abstract resetValue(): void
+  /** Takes over what the user entered. */
+  protected abstract readControl(): void
+  /** Brings the native control to the value of the element. */
+  protected abstract writeControl(): void
+  protected abstract renderControl(): TemplateResult
+
+  protected get control() {
+    return this.renderRoot?.querySelector<NativeControl>('#control') ?? null
+  }
+
+  get form() {
+    return this.internals.form
+  }
+
+  get validity() {
+    return this.internals.validity
+  }
+
+  get validationMessage() {
+    return this.internals.validationMessage
+  }
+
+  get willValidate() {
+    return this.internals.willValidate
+  }
+
+  checkValidity() {
+    return this.internals.checkValidity()
+  }
+
+  reportValidity() {
+    return this.internals.reportValidity()
+  }
+
+  connectedCallback() {
+    super.connectedCallback()
+    // While the page is parsed, a label may still follow
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', this.updateOuterLabel, { once: true })
+    }
+  }
+
+  formDisabledCallback(disabled: boolean) {
+    this.formDisabled = disabled
+  }
+
+  formResetCallback() {
+    this.resetValue()
+    this.edited = false
+    this.revealed = false
+  }
+
+  formStateRestoreCallback(state: string) {
+    this.restore(state)
+  }
+
+  protected get isDisabled() {
+    return this.disabled || this.formDisabled
+  }
+
+  protected get sizeClass(): LztFieldSize {
+    return this.size === 'sm' || this.size === 'lg' ? this.size : 'md'
+  }
+
+  protected get isInvalid() {
+    return this.invalid || (this.revealed && !!this.ownError)
+  }
+
+  /** Passes the value on at once, so that the form data is right before the next rendering. */
+  protected syncValue() {
+    const control = this.control
+    if (control) this.writeControl()
+    this.internals.setFormValue(this.formValue, this.formState)
+    if (!control) return
+    if (control.validity.valid) this.internals.setValidity({})
+    else this.internals.setValidity(control.validity, control.validationMessage || ' ', control)
+    const error = this.internals.willValidate ? this.internals.validationMessage : ''
+    if (error === this.ownError) return
+    this.ownError = error
+    if (this.revealed) this.requestUpdate()
+  }
+
+  // A leftover disabled attribute keeps a form-associated element disabled, so keep it in step.
+  // Not reflect: true, which writes during rendering and loses the formDisabledCallback update.
+  protected willUpdate(changed: PropertyValues<this>) {
+    if (changed.has('disabled')) this.toggleAttribute('disabled', !!this.disabled)
+    this.outerLabel = this.readOuterLabel()
+  }
+
+  protected updated(_changed: PropertyValues<this>) {
+    this.syncValue()
+  }
+
+  private readOuterLabel() {
+    return [...this.internals.labels].map(label => labelText(label, this)).filter(Boolean).join(' ')
+  }
+
+  private updateOuterLabel = () => {
+    if (this.readOuterLabel() !== this.outerLabel) this.requestUpdate()
+  }
+
+  protected handleInput = () => {
+    this.edited = true
+    this.readControl()
+    this.syncValue()
+    // Once corrected, the next error waits for the next change again
+    if (!this.ownError) this.revealed = false
+  }
+
+  /** The native change event does not leave the shadow root, so the element sends its own. */
+  protected handleChange = () => {
+    if (!this.edited) return
+    this.edited = false
+    this.revealed = true
+    this.dispatchEvent(new Event('change', { bubbles: true }))
+  }
+
+  private hasSlotted(name: string) {
+    return !!this.querySelector(`:scope > [slot="${name}"]`)
+  }
+
+  protected get hasOwnLabel() {
+    return !!this.label || this.hasSlotted('label')
+  }
+
+  /** Attributes that every native control gets. */
+  protected get controlState() {
+    const describedBy = [(this.help || this.hasSlotted('help')) && 'help', this.isInvalid && 'error'].filter(Boolean).join(' ')
+    return {
+      label: (!this.hasOwnLabel && (this.hostLabel || this.outerLabel)) || nothing,
+      describedBy: describedBy || nothing,
+      invalid: this.isInvalid ? 'true' as const : nothing
+    }
+  }
+
+  protected slotChanged = () => this.requestUpdate()
+
+  protected renderLabel() {
+    return html`
+      <label for="control" ?hidden="${!this.hasOwnLabel}">
+        <slot name="label" @slotchange="${this.slotChanged}">${this.label}</slot>${this.required
+          ? html`<span class="required" aria-hidden="true">必須</span>`
+          : nothing}
+      </label>
+    `
+  }
+
+  protected renderMessages() {
+    return html`
+      <div id="help" ?hidden="${!this.help && !this.hasSlotted('help')}">
+        <slot name="help" @slotchange="${this.slotChanged}">${this.help}</slot>
+      </div>
+      <div id="error" class="${this.isInvalid ? 'shown' : ''}" aria-live="polite">
+        <slot name="error" ?hidden="${!this.isInvalid}">${this.isInvalid ? this.error || this.ownError : nothing}</slot>
+      </div>
+    `
+  }
+
+  render() {
+    return html`
+      <div class="field ${this.isDisabled ? 'disabled' : ''}">
+        ${this.renderLabel()}
+        ${this.renderControl()}
+        ${this.renderMessages()}
+      </div>
+    `
+  }
+}
+
+/** Base of the elements whose value is a text. */
+export abstract class TextControlElement extends FormControlElement {
+  private currentValue = ''
+
+  @property()
+  placeholder = ''
+
+  @property({ type: Boolean, attribute: 'readonly' })
+  readOnly = false
+
+  @property({ type: Number, attribute: 'minlength' })
+  minLength?: number
+
+  @property({ type: Number, attribute: 'maxlength' })
+  maxLength?: number
+
+  @property()
+  autocomplete?: string
+
+  // Observed as an attribute, because the native inputMode property already writes it
+  @property({ attribute: 'inputmode' })
+  protected hostInputMode: string | null = null
+
+  /** 今の値。属性は初期値で、リセットするとこの値に戻る */
+  @property()
+  get value(): string {
+    return this.currentValue
+  }
+
+  set value(value: string) {
+    this.currentValue = `${value ?? ''}`
+    this.syncValue()
+  }
+
+  protected get formValue() {
+    return this.currentValue
+  }
+
+  protected get formState() {
+    return this.currentValue
+  }
+
+  protected restore(state: string) {
+    this.value = state
+  }
+
+  protected resetValue() {
+    // An unfinished number reads as '', so it would stay when '' is set
+    if (this.control) this.control.value = ''
+    this.value = this.getAttribute('value') ?? ''
+  }
+
+  protected readControl() {
+    this.currentValue = this.control!.value
+  }
+
+  protected writeControl() {
+    const control = this.control!
+    if (control.value !== this.currentValue) control.value = this.currentValue
+    // The native control drops what its type does not allow, e.g. letters in a number
+    this.currentValue = control.value
+  }
+}

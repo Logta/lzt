@@ -85,7 +85,7 @@ lzt の色・書体・寸法に付ける名前と、その既定値を定める�
 | `--lzt-color-surface-strong` | 塗った面、ホバーした面 | `#e5e7eb` | `#374151` | default ボタン、Dropdown の項目のホバー(`bg` との中間の色) |
 | `--lzt-color-fg` | 本文の文字 | `#111827` | `#f9fafb` | default ボタンと Dropdown の文字 |
 | `--lzt-color-fg-subtle` | 中くらいの強調の文字 | `#4b5563` | `#d1d5db` | secondary ボタンの背景 |
-| `--lzt-color-fg-muted` | 補足の文字 | `#6b7280` | `#9ca3af` | まだ無い |
+| `--lzt-color-fg-muted` | 補足の文字 | `#6b7280` | `#9ca3af` | 入力部品の補足と `placeholder` |
 | `--lzt-color-border` | 区切りの線 | `#d1d5db` | `#374151` | Dropdown の枠 |
 | `--lzt-color-border-strong` | 3:1 が必要な枠線 | `#6b7280` | `#6b7280` | まだ無い |
 | `--lzt-color-accent` | 主な操作、選択中の文字 | `#2563eb` | `#60a5fa` | primary ボタン、選択中の項目 |

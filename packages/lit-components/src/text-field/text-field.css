@@ -1,0 +1,29 @@
+/* Text field styles */
+
+.box {
+  display: flex;
+  align-items: center;
+  gap: var(--_space-sm);
+  cursor: text;
+}
+
+.box > input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: none;
+  color: inherit;
+}
+
+::slotted([slot='prefix']),
+::slotted([slot='suffix']) {
+  flex: none;
+}
+
+::slotted(svg[slot='prefix']),
+::slotted(svg[slot='suffix']) {
+  width: 1.25em;
+  height: 1.25em;
+}

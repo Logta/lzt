@@ -20,6 +20,9 @@ describe('built package', () => {
     expect(react.LztButton).toBe(wc.LztButton)
     expect(react.LztDropdownItem).toBe(wc.LztDropdownItem)
     expect(wcButton.LztButton).toBe(wc.LztButton)
+    expect((await import('@lzt/lit-components/wc/text-field')).LztTextField).toBe(wc.LztTextField)
+    expect((await import('@lzt/lit-components/wc/textarea')).LztTextarea).toBe(wc.LztTextarea)
+    expect((await import('@lzt/lit-components/wc/switch')).LztSwitch).toBe(wc.LztSwitch)
 
     const root = createRoot(document.body.appendChild(document.createElement('div')))
     flushSync(() => root.render(createElement('div', null,
@@ -29,6 +32,36 @@ describe('built package', () => {
     expect(document.querySelector('lzt-button')).toBeInstanceOf(wc.LztButton)
     expect(document.querySelector('lzt-dropdown')).toBeInstanceOf(wc.LztDropdown)
     root.unmount()
+  })
+
+  it('gives React the value of a text field in onInput and onChange, and its name to the form', async () => {
+    const { LztTextFieldReact } = await import('@lzt/lit-components/react/text-field')
+    const { LztSwitchReact, LztTextareaReact } = await import('@lzt/lit-components/react')
+    const seen: string[] = []
+    const container = document.body.appendChild(document.createElement('form'))
+    const root = createRoot(container)
+    flushSync(() => root.render([
+      createElement(LztTextFieldReact, {
+        key: 't', name: 'title', label: 'Title', value: 'a', className: 'wide',
+        onInput: event => seen.push(`input ${event.currentTarget.value}`),
+        onChange: event => seen.push(`change ${event.currentTarget.value}`)
+      }),
+      createElement(LztTextareaReact, { key: 'a', name: 'body', value: 'b' }),
+      createElement(LztSwitchReact, { key: 's', name: 'on', checked: true })
+    ]))
+    const field = container.querySelector('lzt-text-field')!
+    await field.updateComplete
+    await container.querySelector('lzt-switch')!.updateComplete
+    expect(field.className).toBe('wide')
+    expect(Object.fromEntries(new FormData(container))).toEqual({ title: 'a', body: 'b', on: 'on' })
+
+    const input = field.shadowRoot!.querySelector('input')!
+    input.value = 'ab'
+    input.dispatchEvent(new Event('input', { bubbles: true, composed: true }))
+    input.dispatchEvent(new Event('change', { bubbles: true }))
+    expect(seen).toEqual(['input ab', 'change ab'])
+    root.unmount()
+    container.remove()
   })
 
   it('provides the tokens as CSS and as TypeScript', async () => {

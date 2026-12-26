@@ -1,0 +1,122 @@
+/* Styles shared by the form controls: label, help and error around the control */
+
+:host {
+  display: block;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--_space-xxs);
+  color: var(--_color-fg);
+  line-height: 1.5;
+}
+
+.sm {
+  font-size: var(--_text-sm);
+}
+
+.md {
+  font-size: var(--_text-md);
+}
+
+.lg {
+  font-size: var(--_text-lg);
+}
+
+label {
+  font-size: var(--_text-sm);
+  font-weight: 500;
+}
+
+.required {
+  margin-inline-start: var(--_space-xs);
+  color: var(--_color-danger);
+  font-size: var(--_text-xs);
+}
+
+#help,
+#error {
+  font-size: var(--_text-sm);
+}
+
+#help {
+  color: var(--_color-fg-muted);
+}
+
+#error {
+  color: var(--_color-danger);
+}
+
+/* 空のときも読み上げの対象として残すので、隙間だけを詰める */
+#error:not(.shown) {
+  margin-top: calc(-1 * var(--_space-xxs));
+}
+
+/* The visible frame of a control for text */
+.box {
+  border: 1px solid var(--_color-border-strong);
+  border-radius: var(--_radius-ui);
+  background-color: var(--_color-bg);
+  color: var(--_color-fg);
+  font-family: inherit;
+  transition: border-color var(--_duration-fast) var(--_easing-standard);
+}
+
+.box.sm {
+  min-height: var(--_control-sm);
+  padding: var(--_space-xxs) var(--_space-sm);
+}
+
+.box.md {
+  min-height: var(--_control-md);
+  padding: var(--_space-xs) var(--_space-md);
+}
+
+.box.lg {
+  min-height: var(--_control-lg);
+  padding: var(--_space-sm) var(--_space-lg);
+}
+
+/* 色だけで伝えないように、枠線も太く見せる */
+.box.invalid {
+  border-color: var(--_color-danger);
+  box-shadow: inset 0 0 0 1px var(--_color-danger);
+}
+
+/* 色を強制する設定で消えるので、box-shadow では描かない */
+.box:focus-within,
+input[role='switch']:focus-visible {
+  outline: 2px solid var(--_color-focus);
+  outline-offset: 2px;
+}
+
+.box > input,
+textarea.box {
+  font: inherit;
+  line-height: 1.5;
+}
+
+::placeholder {
+  color: var(--_color-fg-muted);
+  opacity: 1;
+}
+
+.disabled {
+  opacity: 0.5;
+}
+
+.disabled * {
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before {
+    transition: none !important;
+  }
+}
