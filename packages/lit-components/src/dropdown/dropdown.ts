@@ -10,27 +10,28 @@ interface MenuOption {
 // クラス名は Tailwind がビルド時に検出できるよう、省略せずに書く
 const triggerClasses =
   'flex min-w-[200px] cursor-pointer items-center justify-between gap-2 rounded-md border ' +
-  'min-h-control-md bg-white px-control-x-md py-control-y-md [font-family:inherit] ' +
+  'min-h-control-md bg-surface text-text px-control-x-md py-control-y-md [font-family:inherit] ' +
   'text-control-md leading-control ' +
-  'transition-[border-color,box-shadow] focus:outline-none focus:ring-3 focus:ring-blue-500'
+  'transition-[border-color] ' +
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'
 
 const arrowClasses =
   'size-0 border-x-4 border-t-[5px] border-x-transparent border-t-current transition-transform'
 
 const contentClasses =
   'absolute inset-x-0 top-full z-10 mt-1 max-h-[15rem] overflow-y-auto rounded-md border ' +
-  'border-gray-300 bg-white shadow-lg'
+  'border-border bg-surface shadow-lg'
 
 const itemClasses =
   'cursor-pointer px-control-x-md py-2 transition-[background-color] focus-visible:outline-2 ' +
-  'focus-visible:-outline-offset-2 focus-visible:outline-blue-500'
+  'focus-visible:-outline-offset-2 focus-visible:outline-focus'
 
 // 開閉・選択で変わるクラスは、同じプロパティを取り合わないよう片方だけを付ける
 const triggerStateClasses = (open: boolean) =>
-  open ? 'border-blue-500' : 'border-gray-300 hover:border-gray-400 focus:border-transparent'
+  open ? 'border-primary' : 'border-border hover:border-border-hover'
 
 const itemStateClasses = (selected: boolean) =>
-  selected ? 'bg-blue-50 text-blue-600' : 'text-gray-900 hover:bg-gray-100'
+  selected ? 'bg-surface-selected text-text-selected' : 'text-text hover:bg-surface-hover'
 
 @customElement('lzt-dropdown')
 export class LztDropdown extends BaseElement {
@@ -190,7 +191,7 @@ export class LztDropdown extends BaseElement {
           aria-haspopup="listbox"
           aria-expanded="${this.open}"
         >
-          <span class="text-gray-900">${displayLabel}</span>
+          <span>${displayLabel}</span>
           <div class="${arrowClasses} ${this.open ? 'rotate-180' : ''}"></div>
         </button>
 

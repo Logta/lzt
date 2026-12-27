@@ -10,6 +10,8 @@ import { resolve } from 'path'
 export default defineConfig({
   plugins: [tailwindcss()],
   build: {
+    // light-dark() が変換されると、アプリの color-scheme に従えなくなる
+    cssTarget: ['chrome123', 'edge123', 'firefox120', 'safari17.5'],
     outDir: 'dist/bundle',
     lib: {
       entry: resolve(__dirname, 'src/index.ts'),

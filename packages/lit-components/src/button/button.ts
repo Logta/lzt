@@ -8,7 +8,8 @@ type ButtonSize = 'small' | 'medium' | 'large'
 // クラス名は Tailwind がビルド時に検出できるよう、省略せずに書く
 const baseClasses =
   'cursor-pointer rounded-md border border-transparent [font-family:inherit] font-medium leading-control ' +
-  'transition-all focus:outline-none focus:ring-3 enabled:active:scale-95 ' +
+  'transition-[background-color,scale] enabled:active:scale-95 ' +
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ' +
   'disabled:cursor-not-allowed disabled:opacity-50'
 
 const sizeClasses: Record<ButtonSize, string> = {
@@ -18,11 +19,11 @@ const sizeClasses: Record<ButtonSize, string> = {
 }
 
 const variantClasses: Record<ButtonVariant, string> = {
-  default: 'bg-gray-200 text-gray-800 ring-gray-500 enabled:hover:bg-gray-300',
-  primary: 'bg-blue-600 text-white ring-blue-500 enabled:hover:bg-blue-700',
-  secondary: 'bg-gray-600 text-white ring-gray-500 enabled:hover:bg-gray-700',
-  success: 'bg-green-600 text-white ring-green-500 enabled:hover:bg-green-700',
-  danger: 'bg-red-600 text-white ring-red-500 enabled:hover:bg-red-700'
+  default: 'bg-neutral text-on-neutral enabled:hover:bg-neutral-hover',
+  primary: 'bg-primary text-on-primary enabled:hover:bg-primary-hover',
+  secondary: 'bg-neutral-strong text-on-neutral-strong enabled:hover:bg-neutral-strong-hover',
+  success: 'bg-success text-on-success enabled:hover:bg-success-hover',
+  danger: 'bg-danger text-on-danger enabled:hover:bg-danger-hover'
 }
 
 @customElement('lzt-button')
