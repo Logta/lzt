@@ -27,7 +27,7 @@ span {
 }
 
 .neutral {
-  border-color: var(--_color-border);
+  --tone: var(--_color-border);
   background-color: var(--_color-surface-strong);
 }
 

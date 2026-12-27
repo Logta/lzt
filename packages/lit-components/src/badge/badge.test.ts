@@ -26,6 +26,13 @@ describe('lzt-badge', () => {
     expect(new Set(looks).size).toBe(tones.length)
   })
 
+  it('has a border in every tone, so that all have the same size', async () => {
+    const page = await mount(`<div>${tones.map(tone => `<lzt-badge tone="${tone}">x</lzt-badge>`).join('')}</div>`)
+    const badges = [...page.children].map(badge => inner(badge))
+    expect(badges.map(badge => getComputedStyle(badge).borderWidth)).toEqual(tones.map(() => '1px'))
+    expect(new Set(badges.map(badge => badge.offsetHeight)).size).toBe(1)
+  })
+
   it('is neutral unless told otherwise', async () => {
     const neutral = look(await mount('<lzt-badge tone="neutral">x</lzt-badge>'))
     expect(look(await mount('<lzt-badge>x</lzt-badge>'))).toEqual(neutral)
