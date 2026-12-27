@@ -96,7 +96,7 @@ describe('tokens: defaults without any --lzt-* value', () => {
 
   it('colors the dropdown', async () => {
     const dropdown = await openDropdown()
-    expect(styleOf(shadow(dropdown, '.dropdown-trigger')).borderTopColor).toBe(rgb('#3b82f6'))
+    expect(styleOf(shadow(dropdown, '.dropdown-trigger')).borderTopColor).toBe(rgb('#2563eb'))
     expect(styleOf(shadow(dropdown, '.dropdown-trigger-label')).color).toBe(rgb('#111827'))
     expect(styleOf(shadow(dropdown, '.dropdown-content')).backgroundColor).toBe(rgb('#ffffff'))
     const [selected, other] = dropdown.shadowRoot!.querySelectorAll<HTMLElement>('.dropdown-item')
@@ -206,7 +206,7 @@ describe('tokens: values given by the app', () => {
 describe('tokens: a dropdown item that is hovered and keyboard focused', () => {
   it.each([
     ['without any token', ''],
-    ['with the documented defaults set', '--lzt-color-bg: #ffffff; --lzt-color-surface-strong: #e5e7eb; --lzt-color-focus: #3b82f6']
+    ['with the documented defaults set', '--lzt-color-bg: #ffffff; --lzt-color-surface-strong: #e5e7eb; --lzt-color-focus: #2563eb']
   ])('keeps its focus outline at 3:1 %s', async (_, declarations) => {
     if (declarations) addRootStyle(declarations)
     const dropdown = await openDropdown()

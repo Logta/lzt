@@ -7,7 +7,7 @@ lzt の色・書体・寸法に付ける名前と、その既定値を定める�
 - 部品は、色と書体の `--lzt-*` を読む。指定が無ければ、この文書の既定値になる
 - すべてのトークンを、CSS 変数(`@lzt/lit-components/tokens.css`)と TypeScript(`@lzt/lit-components/tokens`)で提供する。部品だけを使うなら、どちらも読み込まなくてよい
 - 色は、OS の設定に合わせて light / dark が切り替わる。固定もできる([light / dark](#light--dark))
-- Button と入力部品の高さ・余白・文字サイズは、この寸法に揃えている。非推奨の Dropdown は揃えていない
+- Button と入力部品の高さ・余白・文字サイズは、この寸法に揃えている。非推奨の Dropdown も、中サイズの寸法に揃えている
 
 ## 値を変えるとき
 
@@ -124,7 +124,6 @@ Storybook の Design/Tokens に、色・余白・文字・角丸などの一覧�
 | --- | --- |
 | `accent`、`danger`、`success` | `fg` を20%混ぜる |
 | `surface-strong`(`solid` + `neutral` のボタン) | `fg` を10%混ぜる |
-| `border` | `fg` を25%混ぜる |
 | `surface-strong`(`outline` と `ghost` のボタン、Select の項目) | `bg` と半分ずつ混ぜる |
 
 色を指定しないときも、dark のホバーの色は同じ混ぜ方で作る。
@@ -151,7 +150,7 @@ Storybook の Design/Tokens に、色・余白・文字・角丸などの一覧�
 | `--lzt-color-success` | 成功 | `#15803d` | `#4ade80` | `success` のボタン |
 | `--lzt-color-on-success` | `success` の上の文字 | `#ffffff` | `#111827` | `solid` + `success` のボタン |
 | `--lzt-color-warning` | 注意 | `#b45309` | `#fbbf24` | まだ無い |
-| `--lzt-color-focus` | フォーカスの表示 | `#3b82f6` | `#60a5fa` | 部品のフォーカス |
+| `--lzt-color-focus` | フォーカスの表示 | `#2563eb` | `#60a5fa` | 部品のフォーカス |
 
 `border` は飾りの線で、コントラストの下限を満たさない。部品の輪郭を見分けるのに枠線が必要な場合は `border-strong` を使う。Select の枠は、設計し直すとき([#66](https://github.com/Logta/lzt/issues/66))に見直す。
 
@@ -241,13 +240,14 @@ light と dark で同じ値を使う。アプリが値を変えても、部品�
 | `on-success` | `success` | 4.5 | 5.02 | 10.18 |
 | `warning` | `bg` | 4.5 | 5.02 | 10.63 |
 | `warning` | `surface` | 4.5 | 4.81 | 8.79 |
-| `focus` | `bg` | 3 | 3.68 | 6.98 |
-| `focus` | `surface` | 3 | 3.52 | 5.77 |
-| `focus` | `accent-soft` | 3 | 3.38 | 5.78 |
+| `focus` | `bg` | 3 | 5.17 | 6.98 |
+| `focus` | `surface` | 3 | 4.95 | 5.77 |
+| `focus` | `surface-strong` | 3 | 4.17 | 4.05 |
+| `focus` | `accent-soft` | 3 | 4.75 | 5.78 |
 | `border-strong` | `bg` | 3 | 4.83 | 3.67 |
 | `border-strong` | `surface` | 3 | 4.63 | 3.04 |
 
-`fg-muted` は `surface-strong` の上では使わない(light で 3.9)。`focus` も `surface-strong` の上では 3:1 に届かない(light で 2.97)。フォーカスの表示は、部品の外側に出して `bg` か `surface` に接するようにする。内側に出す場合は、背景との比が 3:1 以上になるようにする(Select の項目は、ホバーの背景を `surface-strong` と `bg` の中間の色にしている)。
+`fg-muted` は `surface-strong` の上では使わない(light で 3.9)。フォーカスの表示は、部品の外側に出して、部品の後ろの背景に接するようにする。内側に出す場合は、背景との比が 3:1 以上になるようにする(Select の項目は、ホバーの背景を `surface-strong` と `bg` の中間の色にしている)。
 
 ## shadcn の命名との対応
 

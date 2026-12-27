@@ -23,11 +23,9 @@
   --_color-on-danger: var(--lzt-color-on-danger, #ffffff);
   --_color-success: var(--lzt-color-success, #15803d);
   --_color-on-success: var(--lzt-color-on-success, #ffffff);
-  --_color-focus: var(--lzt-color-focus, #3b82f6);
+  --_color-focus: var(--lzt-color-focus, #2563eb);
   --_mix-surface-strong: color-mix(in srgb, var(--lzt-color-surface-strong), var(--_color-fg) 10%);
   --_color-surface-strong-hover: var(--_mix-surface-strong, #d1d5db);
-  --_mix-border: color-mix(in srgb, var(--lzt-color-border), var(--_color-fg) 25%);
-  --_color-border-hover: var(--_mix-border, #9ca3af);
   --_mix-accent: color-mix(in srgb, var(--lzt-color-accent), var(--_color-fg) 20%);
   --_color-accent-hover: var(--_mix-accent, #1d4ed8);
   --_mix-danger: color-mix(in srgb, var(--lzt-color-danger), var(--_color-fg) 20%);
@@ -76,9 +74,8 @@
     --_color-on-danger: var(--lzt-color-on-danger, light-dark(#ffffff, #111827));
     --_color-success: var(--lzt-color-success, light-dark(#15803d, #4ade80));
     --_color-on-success: var(--lzt-color-on-success, light-dark(#ffffff, #111827));
-    --_color-focus: var(--lzt-color-focus, light-dark(#3b82f6, #60a5fa));
+    --_color-focus: var(--lzt-color-focus, light-dark(#2563eb, #60a5fa));
     --_color-surface-strong-hover: var(--_mix-surface-strong, light-dark(#d1d5db, color-mix(in srgb, var(--_color-surface-strong), var(--_color-fg) 10%)));
-    --_color-border-hover: var(--_mix-border, light-dark(#9ca3af, color-mix(in srgb, var(--_color-border), var(--_color-fg) 25%)));
     --_color-accent-hover: var(--_mix-accent, light-dark(#1d4ed8, color-mix(in srgb, var(--_color-accent), var(--_color-fg) 20%)));
     --_color-danger-hover: var(--_mix-danger, light-dark(#b91c1c, color-mix(in srgb, var(--_color-danger), var(--_color-fg) 20%)));
     --_color-success-hover: var(--_mix-success, light-dark(#166534, color-mix(in srgb, var(--_color-success), var(--_color-fg) 20%)));

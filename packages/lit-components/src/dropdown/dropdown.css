@@ -9,29 +9,27 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.5rem 1rem;
+  gap: var(--_space-sm);
+  min-height: var(--_control-md);
+  padding: var(--_space-xs) var(--_space-lg);
   min-width: 200px;
   background-color: var(--_color-bg);
   color: var(--_color-fg);
-  border: 1px solid var(--_color-border);
+  border: 1px solid var(--_color-border-strong);
   border-radius: var(--_radius-ui);
   cursor: pointer;
   font-family: inherit;
-  font-size: 1rem;
-  transition-property: border-color, box-shadow;
+  font-size: var(--_text-md);
+  line-height: 1.5;
+  transition-property: border-color;
   transition-duration: var(--_duration-fast);
   transition-timing-function: var(--_easing-standard);
 }
 
-.dropdown-trigger:hover {
-  border-color: var(--_color-border-hover);
-}
-
-.dropdown-trigger:focus {
-  outline: none;
-  border-color: transparent;
-  box-shadow: 0 0 0 3px var(--_color-focus);
+/* 色を強制する設定で消えるので、box-shadow では描かない */
+.dropdown-trigger:focus-visible {
+  outline: 2px solid var(--_color-focus);
+  outline-offset: 2px;
 }
 
 .dropdown-trigger.open {
@@ -60,7 +58,7 @@
   top: 100%;
   left: 0;
   right: 0;
-  margin-top: 0.25rem;
+  margin-top: var(--_space-xxs);
   background-color: var(--_color-bg);
   border: 1px solid var(--_color-border);
   border-radius: var(--_radius-ui);
@@ -71,7 +69,9 @@
 }
 
 .dropdown-item {
-  padding: 0.5rem 1rem;
+  padding: var(--_space-sm) var(--_space-lg);
+  font-size: var(--_text-md);
+  line-height: 1.5;
   cursor: pointer;
   transition: background-color var(--_duration-fast) var(--_easing-standard);
   color: var(--_color-fg);
