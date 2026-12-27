@@ -48,6 +48,8 @@ jobs:
       - run: pnpm test
       # Loads the built package, e.g. the react and wc entries together
       - run: pnpm --filter @logta/lzt test:dist
+      # Type checks code that uses the built types, for Solid 1.9, Solid 2 and React
+      - run: pnpm --filter '@lzt/types-*' check
       # Packs it like a release and checks the license, the exports and the contents
       - run: pnpm --filter @logta/lzt check:package
       - run: pnpm --filter @lzt/react-demo build

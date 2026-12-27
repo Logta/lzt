@@ -1,0 +1,15 @@
+{
+  "name": "@lzt/types-solid-2",
+  "version": "0.0.1",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "check": "tsc"
+  },
+  "devDependencies": {
+    "@logta/lzt": "workspace:*",
+    "@solidjs/web": "2.0.6",
+    "solid-js": "2.0.6",
+    "typescript": "catalog:"
+  }
+}

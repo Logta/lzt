@@ -1,0 +1,45 @@
+/// <reference types="@logta/lzt/solid/v2" />
+// `tsc` だけで確かめる。通る書き方は、Solid 2 で実際に効くものだけにする
+import { createSignal } from 'solid-js'
+import type { TextField } from '@logta/lzt/wc/text-field'
+
+const [text, setText] = createSignal('')
+const [on, setOn] = createSignal(false)
+let field: TextField | undefined
+
+export const works = () => <>
+  <lzt-button variant="solid" tone="accent" size="sm" loading={on()} type="submit" form="f" class="wide" onClick={event => event.currentTarget.loading}>x</lzt-button>
+  <lzt-text-field ref={field} name="to" label="x" required value={text()} min="0" max={10} onInput={event => setText(event.currentTarget.value)} onChange={event => setText(event.currentTarget.value)}>
+    <span slot="suffix">円</span>
+  </lzt-text-field>
+  <lzt-text-field readonly={on()} maxlength={5} autocomplete="email"></lzt-text-field>
+  <lzt-text-field prop:readOnly={on()} prop:maxLength={5}></lzt-text-field>
+  <lzt-textarea rows={5}></lzt-textarea>
+  <lzt-textarea rows="5"></lzt-textarea>
+  <lzt-select prop:options={[{ value: '1', label: 'x' }]} open={on()} onOpenChange={event => setOn(event.detail.open)}></lzt-select>
+  <lzt-combobox onOpenChange={event => event.currentTarget.value}><lzt-option value="1" disabled>x</lzt-option></lzt-combobox>
+  <lzt-switch checked={on()} onChange={event => setOn(event.currentTarget.checked)}></lzt-switch>
+  <lzt-slider value={5} min={0} max={10} prop:format={value => value.toFixed(1)}></lzt-slider>
+  <lzt-dialog open={on()} label="x" closedby="any" onOpenChange={event => setOn(event.currentTarget.open)}></lzt-dialog>
+  <lzt-tooltip><lzt-badge tone="warning">x</lzt-badge><span slot="content">x</span></lzt-tooltip>
+  <lzt-card padding="none" style={{ height: '100%' }}>x</lzt-card>
+</>
+
+export const fails = () => <>
+  {/* @ts-expect-error 値の書き間違い */}
+  <lzt-button variant="sold">x</lzt-button>
+  {/* @ts-expect-error Badge だけの値 */}
+  <lzt-button tone="warning">x</lzt-button>
+  {/* @ts-expect-error 名前の書き間違い */}
+  <lzt-badge tones="danger">x</lzt-badge>
+  {/* @ts-expect-error 属性になり、文字列に変わる。prop:options を使う */}
+  <lzt-select options={[{ value: '1', label: 'x' }]}></lzt-select>
+  {/* @ts-expect-error 属性になる。prop:format を使う */}
+  <lzt-slider format={value => value.toFixed(1)}></lzt-slider>
+  {/* @ts-expect-error 読むだけのプロパティ */}
+  <lzt-text-field prop:validity={undefined}></lzt-text-field>
+  {/* @ts-expect-error 開閉しない部品 */}
+  <lzt-button onOpenChange={() => {}}>x</lzt-button>
+  {/* @ts-expect-error メソッド */}
+  <lzt-text-field checkValidity={() => true}></lzt-text-field>
+</>

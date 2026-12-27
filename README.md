@@ -358,6 +358,8 @@ const ref = useRef<ButtonElement>(null);
 
 ### 3. React (Web Componentsを直接使用)
 
+JavaScript のアプリ向けです。TypeScript では、タグの型が無いのでエラーになります。[ラッパー](#2-react-reactラッパーを使用)を使ってください(理由は [ADR 0004](docs/adr/0004-framework-types.md))。
+
 ```tsx
 import '@logta/lzt/wc/button';
 import '@logta/lzt/wc/select';
@@ -376,7 +378,35 @@ function App() {
 }
 ```
 
-### 4. Golang (SSR) / html/template
+### 4. Solid
+
+部品を読み込み、使っている Solid の版の型を、1つのファイルで1度だけ参照します。
+
+```ts
+// src/lzt.d.ts
+/// <reference types="@logta/lzt/solid/v2" />
+// Solid 1.9 では "@logta/lzt/solid/v1"
+```
+
+```tsx
+import '@logta/lzt/wc/select'
+import '@logta/lzt/wc/text-field'
+
+<lzt-text-field label="宛先" value={to()} onInput={event => setTo(event.currentTarget.value)} />
+<lzt-select label="状態" prop:options={options} onOpenChange={event => setOpen(event.detail.open)} />
+```
+
+名前に大文字があるプロパティと、配列・関数は、版によって書き方が違います。効かない書き方は、型エラーになります。
+
+| 渡すもの | Solid 1.9 | Solid 2 |
+| --- | --- | --- |
+| `readOnly`、`minLength`、`maxLength`、`closedBy` | `prop:readOnly={…}` | `readonly={…}` か `prop:readOnly={…}` |
+| `options`、`format` | `options={…}` か `prop:options={…}` | `prop:options={…}` |
+| フォームの外に置く部品の `form` | `attr:form="…"` | `form="…"` |
+
+型は、すべての部品のタグを宣言します。部品の `import` を忘れても型エラーにはならず、画面で部品になりません。
+
+### 5. Golang (SSR) / html/template
 
 ```html
 <!DOCTYPE html>

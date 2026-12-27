@@ -116,6 +116,12 @@
       "types": "./dist/react/card.d.ts",
       "import": "./dist/react/card.js"
     },
+    "./solid/v1": {
+      "types": "./dist/wc/solid/v1.d.ts"
+    },
+    "./solid/v2": {
+      "types": "./dist/wc/solid/v2.d.ts"
+    },
     "./tokens": {
       "types": "./dist/wc/tokens.d.ts",
       "import": "./dist/wc/tokens.js"
@@ -156,10 +162,18 @@
     "lit": "^3.3.3"
   },
   "peerDependencies": {
-    "react": "^18.0.0 || ^19.0.0"
+    "@solidjs/web": "^2.0.0",
+    "react": "^18.0.0 || ^19.0.0",
+    "solid-js": "^1.9.0 || ^2.0.0"
   },
   "peerDependenciesMeta": {
+    "@solidjs/web": {
+      "optional": true
+    },
     "react": {
+      "optional": true
+    },
+    "solid-js": {
       "optional": true
     }
   },
