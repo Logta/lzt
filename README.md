@@ -461,6 +461,8 @@ import '@logta/lzt/wc/text-field'
 <lzt-button variant="ghost" aria-label="閉じる"><svg slot="prefix" aria-hidden="true">…</svg></lzt-button>
 ```
 
+幅は、指定しなければ文言に合わせます。広げるときは `width: 100%` などを付けます。グリッドの中や、縦に並べる flex の中では、指定しなくても広がります。
+
 どの場面でどの組み合わせを使うかは [Button の使い分け](docs/design/component-api.md#button-の使い分け) にあります。
 
 **プロパティ:**
