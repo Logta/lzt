@@ -23,13 +23,13 @@
 | npm の公開レジストリ | 要らない | ○ | ○ | ○ | できる | 採用 |
 | GitHub Packages | 公開のパッケージでもトークンが要る | — | — | — | できる | 不採用 |
 | git 依存 | 公開リポジトリなら要らない | △ | × | × | できない | 不採用 |
-| GitHub Releases に置いた tarball の URL | 公開リポジトリなら要らない | ○ | ○ | ○ | できない | 予備 |
+| GitHub Releases に置いた tarball の URL | 公開リポジトリなら要らない | ○ | ○ | ○ | できない | npm に出す前の試用版に使う |
 
 ○と×は、`pnpm pack` で作った公開と同じ形のファイルと、git の URL を、pnpm 12・npm 11・bun 1.4 で実際に入れた結果。レジストリからの取得は試していない。
 
-- **GitHub Packages**: 利用側のすべての開発環境と CI に、classic の個人用トークンが要る([文書](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry))
+- **GitHub Packages**: 試用版の置き場所としても検討したが、使わない。利用側のすべての開発環境と CI に、classic の個人用トークンが要る([文書](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry))
 - **git 依存**: npm と bun の文書には、サブディレクトリを指定する方法が見つからない。リポジトリをそのまま指定すると、部品の無いルート(`lzt-ui`)が入った。pnpm は `#path:/packages/lit-components` で入るが、ビルドした `dist` が無いので読み込めない
-- **tarball**: 3つのどれでも入った。npm で公開できない事情ができたら、これに切り替える
+- **tarball**: 3つのどれでも入った。**npm に公開する前の試用版は、これで配る**(2026-12-27、所有者が決定)。npm の版は取り消しにくいので、先に実際のアプリで試すため。import の書き方は npm と同じなので、移るときに直すのは `package.json` の1行だけ
 
 npm に出した版は、72時間を過ぎると条件付きでしか取り消せず、同じ版の番号は二度と使えない([規則](https://docs.npmjs.com/policies/unpublish))。
 
@@ -76,7 +76,7 @@ npm に出した版は、72時間を過ぎると条件付きでしか取り消�
 
 `^0.1.0` は `0.2.0` を含まないので、利用側が知らないうちに壊れる変更を受け取ることはない。変更は CHANGELOG に書き、壊れる変更には移行の手順を付ける。
 
-公開は、`v0.1.0` のようなタグを push したときに GitHub Actions から行う。`pnpm pack` で作ったファイルを公開する。パッケージのディレクトリで `npm publish` をそのまま使うと、`LICENSE` が抜け、`devDependencies` に `catalog:` が残る。npm の [trusted publishing](https://docs.npmjs.com/trusted-publishers) を使い、npm のトークンをリポジトリに置かない。設定はパッケージの設定画面で行うので、最初の1回は所有者が手元から公開する見込み。
+公開は、`v0.1.0` のようなタグを push したときに GitHub Actions から行う。今は GitHub Releases に置くところまでを自動にしている([手順](../release.md))。npm への公開は、同じ仕組みに足す。`pnpm pack` で作ったファイルを公開する。パッケージのディレクトリで `npm publish` をそのまま使うと、`LICENSE` が抜け、`devDependencies` に `catalog:` が残る。npm の [trusted publishing](https://docs.npmjs.com/trusted-publishers) を使い、npm のトークンをリポジトリに置かない。設定はパッケージの設定画面で行うので、最初の1回は所有者が手元から公開する見込み。
 
 ## ライセンス
 

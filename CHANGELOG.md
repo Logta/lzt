@@ -1,0 +1,23 @@
+# 変更履歴
+
+`@logta/lzt` の、使う側に影響する変更を書く。版の付け方は [ADR 0002](docs/adr/0002-distribution.md#版の付け方) にある。0.x の間は、壊れる変更で真ん中の数字を上げる。
+
+## 0.1.0-beta.1 (2026-12-27)
+
+最初の試用版。npm にはまだ公開していない。
+
+### 入っているもの
+
+- 部品: Button、TextField、Textarea、Select、Combobox、Switch、Slider、Dialog、Tooltip、Badge、Card
+- React 19 向けのラッパー(`@logta/lzt/react/部品名`)と、Solid 1.9 / 2 向けの型(`@logta/lzt/solid/v1`、`v2`)
+- 色・書体・寸法のトークン(CSS、TypeScript、Tailwind v4 のテーマ、Panda CSS の preset)と、light / dark の切り替え
+
+### リポジトリの前の版を使っていた場合
+
+- パッケージ名が `@lzt/lit-components` から `@logta/lzt` に変わった。まとめて読み込む入口は無くなり、部品ごとに読み込む
+- **`variant` を指定していない Button は、灰色の塗りから枠線に変わる。** 前の見た目を残すには `variant="solid"` を付ける
+- Button の `label`・`button-click`・旧い `variant` と `size` の値、`lzt-dropdown` は非推奨。今は動く。書き換え方は [README](https://github.com/Logta/lzt/blob/main/README.md#コンポーネント) にある
+
+### 確かめていないこと
+
+Safari、スマートフォン、読み上げソフト。

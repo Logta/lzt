@@ -285,6 +285,18 @@ Goデモアプリケーションは http://localhost:8080 でアクセスでき�
 
 ## 使用方法
 
+### インストール
+
+npm にはまだ公開していません。[Releases](https://github.com/Logta/lzt/releases) にあるファイルの URL を指定します。トークンの設定は要りません。
+
+```bash
+pnpm add https://github.com/Logta/lzt/releases/download/v0.1.0-beta.1/logta-lzt-0.1.0-beta.1.tgz
+```
+
+`npm install` と `bun add` でも同じです。版を上げるときは、URL の版を書き換えて、もう一度実行します。変わったことは [変更履歴](CHANGELOG.md) にあります。
+
+### 読み込み
+
 アプリでは、使う部品だけを `@logta/lzt/wc/部品名` か `@logta/lzt/react/部品名` から読み込みます。すべてをまとめて読み込む入口はありません。読み込んだ時点でタグを登録するので、まとめた入口では、使わない部品までアプリに残るためです。部品名は `button` / `text-field` / `textarea` / `select` / `combobox` / `option` / `switch` / `slider` / `dialog` / `tooltip` / `badge` / `card` / `dropdown`(非推奨)です。
 
 読み込みを忘れた `<lzt-*>` は、エラーを出さずに中身だけが表示されます。`lzt-option` は、`wc/select` か `wc/combobox` を読み込めば使えます。
