@@ -1,0 +1,55 @@
+/* 生成物。tokens/tokens.json を変えて `pnpm --filter @logta/lzt tokens` を実行する。 */
+
+/* アプリの指定が、@layer base の中でも優先されるように、いちばん弱い層に置く */
+@import './tokens.css' layer(theme);
+
+/* inline にすると、クラスが --lzt-* を直接読む。付けないと :root の値で決まり、一部だけのテーマに追従しない */
+@theme inline {
+  --color-lzt-bg: var(--lzt-color-bg);
+  --color-lzt-surface: var(--lzt-color-surface);
+  --color-lzt-surface-strong: var(--lzt-color-surface-strong);
+  --color-lzt-fg: var(--lzt-color-fg);
+  --color-lzt-fg-subtle: var(--lzt-color-fg-subtle);
+  --color-lzt-fg-muted: var(--lzt-color-fg-muted);
+  --color-lzt-border: var(--lzt-color-border);
+  --color-lzt-border-strong: var(--lzt-color-border-strong);
+  --color-lzt-accent: var(--lzt-color-accent);
+  --color-lzt-accent-soft: var(--lzt-color-accent-soft);
+  --color-lzt-on-accent: var(--lzt-color-on-accent);
+  --color-lzt-danger: var(--lzt-color-danger);
+  --color-lzt-on-danger: var(--lzt-color-on-danger);
+  --color-lzt-success: var(--lzt-color-success);
+  --color-lzt-on-success: var(--lzt-color-on-success);
+  --color-lzt-warning: var(--lzt-color-warning);
+  --color-lzt-focus: var(--lzt-color-focus);
+  --font-lzt-body: var(--lzt-font-body, inherit);
+  --font-lzt-mono: var(--lzt-font-mono);
+  --spacing-lzt-xxs: var(--lzt-space-xxs);
+  --spacing-lzt-xs: var(--lzt-space-xs);
+  --spacing-lzt-sm: var(--lzt-space-sm);
+  --spacing-lzt-md: var(--lzt-space-md);
+  --spacing-lzt-lg: var(--lzt-space-lg);
+  --spacing-lzt-xl: var(--lzt-space-xl);
+  --spacing-lzt-2xl: var(--lzt-space-2xl);
+  --spacing-lzt-3xl: var(--lzt-space-3xl);
+  --spacing-lzt-4xl: var(--lzt-space-4xl);
+  --spacing-lzt-5xl: var(--lzt-space-5xl);
+  --spacing-lzt-6xl: var(--lzt-space-6xl);
+  --radius-lzt-ui: var(--lzt-radius-ui);
+  --radius-lzt-panel: var(--lzt-radius-panel);
+  --radius-lzt-full: var(--lzt-radius-full);
+  --spacing-lzt-control-sm: var(--lzt-control-sm);
+  --spacing-lzt-control-md: var(--lzt-control-md);
+  --spacing-lzt-control-lg: var(--lzt-control-lg);
+  --text-lzt-xs: var(--lzt-text-xs);
+  --text-lzt-sm: var(--lzt-text-sm);
+  --text-lzt-md: var(--lzt-text-md);
+  --text-lzt-lg: var(--lzt-text-lg);
+  --text-lzt-xl: var(--lzt-text-xl);
+  --text-lzt-2xl: var(--lzt-text-2xl);
+  --text-lzt-3xl: var(--lzt-text-3xl);
+  --text-lzt-4xl: var(--lzt-text-4xl);
+  --text-lzt-5xl: var(--lzt-text-5xl);
+  --shadow-lzt-panel: var(--lzt-shadow-panel);
+  --transition-duration-lzt-fast: var(--lzt-duration-fast);
+}

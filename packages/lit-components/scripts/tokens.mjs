@@ -10,7 +10,9 @@ const source = JSON.parse(readFileSync(resolve(root, 'tokens/tokens.json'), 'utf
 const outputs = {
   publicCss: 'src/styles/tokens.css',
   internalCss: 'src/styles/internal-tokens.css',
-  typescript: 'src/tokens.ts'
+  typescript: 'src/tokens.ts',
+  tailwind: 'src/styles/tailwind.css',
+  panda: 'src/panda-preset.ts'
 }
 
 const toCss = {
@@ -139,7 +141,6 @@ ${themedLines.join('\n')}
 }
 
 function typescript() {
-  const quote = text => `'${text.replaceAll('\\', '\\\\').replaceAll("'", "\\'")}'`
   const key = name => /^[a-z][a-z\d]*$/.test(name) ? name : quote(name)
   const groups = Object.entries(Object.groupBy(publicTokens, token => token.group)).map(([group, members]) => {
     const lines = members.map(({ name, value, dark }) => {
@@ -164,10 +165,75 @@ export type TokenName = {
 `
 }
 
+const quote = text => `'${text.replaceAll('\\', '\\\\').replaceAll("'", "\\'")}'`
+
+// tokens.css は inherit のトークンを宣言しないので、参照する側に書く
+const reference = ({ group, name, value }) => `var(--lzt-${group}-${name}${value === 'inherit' ? ', inherit' : ''})`
+
+/** 仕組みごとの、トークンの種類に当たる名前。control は、ほかの寸法と混ざらないように名前へ残す。 */
+const tailwindNames = {
+  color: 'color-lzt', font: 'font-lzt', space: 'spacing-lzt', radius: 'radius-lzt', control: 'spacing-lzt-control',
+  text: 'text-lzt', shadow: 'shadow-lzt', duration: 'transition-duration-lzt'
+}
+const pandaNames = {
+  color: 'colors', font: 'fonts', space: 'spacing', radius: 'radii', control: 'sizes',
+  text: 'fontSizes', shadow: 'shadows', duration: 'durations'
+}
+const nameIn = (names, group) => names[group] ?? (() => { throw new Error(`${group}: Tailwind と Panda での名前がありません`) })()
+
+function tailwind() {
+  const lines = publicTokens.map(token => `  --${nameIn(tailwindNames, token.group)}-${token.name}: ${reference(token)};`)
+  return `/* ${notice} */
+
+/* アプリの指定が、@layer base の中でも優先されるように、いちばん弱い層に置く */
+@import './tokens.css' layer(theme);
+
+/* inline にすると、クラスが --lzt-* を直接読む。付けないと :root の値で決まり、一部だけのテーマに追従しない */
+@theme inline {
+${lines.join('\n')}
+}
+`
+}
+
+function panda() {
+  const groups = Object.entries(Object.groupBy(publicTokens, token => token.group)).map(([group, members]) => {
+    const lines = members.map(token => {
+      const value = quote(reference(token))
+      const values = group === 'color' || group === 'font' ? `base: ${value}, _lztTheme: ${value}` : `base: ${value}`
+      return `            ${quote(group === 'control' ? `control-${token.name}` : token.name)}: { value: { ${values} } }`
+    })
+    return `        ${nameIn(pandaNames, group)}: {\n          lzt: {\n${lines.join(',\n')}\n          }\n        }`
+  })
+  return `// ${notice}
+
+/**
+ * Panda CSS の preset。\`lzt.accent\` のような名前で、トークンを参照できる。
+ * 値は CSS 変数なので、アプリで \`@logta/lzt/tokens.css\` も読み込む。
+ *
+ * Panda は値を :root の変数に写す。色と書体は、テーマが変わる要素でも写し直して、一部だけのテーマに追従させる。
+ */
+const preset = {
+  name: '@logta/lzt',
+  conditions: { extend: { lztTheme: '[data-lzt-theme] &' } },
+  theme: {
+    extend: {
+      semanticTokens: {
+${groups.join(',\n')}
+      }
+    }
+  }
+}
+
+export default preset
+`
+}
+
 const contents = {
   [outputs.publicCss]: publicCss(),
   [outputs.internalCss]: internalCss(),
-  [outputs.typescript]: typescript()
+  [outputs.typescript]: typescript(),
+  [outputs.tailwind]: tailwind(),
+  [outputs.panda]: panda()
 }
 
 if (process.argv.includes('--check')) {

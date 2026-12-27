@@ -18,6 +18,8 @@ lzt の色・書体・寸法に付ける名前と、その既定値を定める�
 | `src/styles/tokens.css` | アプリが読み込む `--lzt-*` と、テーマの切り替え |
 | `src/styles/internal-tokens.css` | 部品の中だけで使う `--_*`。部品の CSS が参照する名前だけを出力する |
 | `src/tokens.ts` | 名前と値(色は light / dark)と、名前の型 |
+| `src/styles/tailwind.css` | Tailwind v4 のテーマ |
+| `src/panda-preset.ts` | Panda CSS の preset |
 
 1. `tokens.json` を変える。部品の CSS で新しい `--_*` を使い始めたときも、次の手順が要る
 2. `pnpm --filter @logta/lzt tokens` で生成する
@@ -44,6 +46,57 @@ Storybook の Design/Tokens に、色・余白・文字・角丸などの一覧�
 `tokens.css` の宣言は詳細度が 0 なので、アプリの `:root` の指定が、読み込む順番によらず優先される。`--lzt-font-body` は既定値が無いので宣言しない。
 
 `tokens.css` を読み込むと、色を指定したのと同じ扱いになる。通常の色は変わらないが、[ホバー時の色](#ホバー時の色)は既定値ではなく混ぜて作った色になり、わずかに変わる。
+
+## Tailwind v4 で使う
+
+```css
+@import 'tailwindcss';
+@import '@logta/lzt/tailwind.css';
+```
+
+`tokens.css` も一緒に読み込むので、別に書かなくてよい。アプリの色や Tailwind の標準の名前とぶつからないように、どのクラスにも `lzt-` が付く。
+
+| クラスの例 | トークン |
+| --- | --- |
+| `bg-lzt-accent`、`text-lzt-accent`、`border-lzt-accent` | `--lzt-color-accent` |
+| `p-lzt-lg`、`gap-lzt-lg` | `--lzt-space-lg` |
+| `min-h-lzt-control-md` | `--lzt-control-md` |
+| `rounded-lzt-panel` | `--lzt-radius-panel` |
+| `text-lzt-sm`(行の高さは変えない) | `--lzt-text-sm` |
+| `font-lzt-mono` | `--lzt-font-mono` |
+| `shadow-lzt-panel` | `--lzt-shadow-panel` |
+| `duration-lzt-fast` | `--lzt-duration-fast` |
+
+クラスは `--lzt-*` を直接読むので、テーマの切り替えと、アプリの色の指定に、どの要素でも追従する。
+
+**`tailwind-merge`(shadcn の `cn` など)を使うアプリは、文字サイズの名前を教える。** 教えないと、`text-lzt-sm` を文字の色とみなし、`text-lzt-accent` と一緒に書いたときに消してしまう。
+
+```ts
+import { extendTailwindMerge } from 'tailwind-merge'
+
+const sizes = ['xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl'].map(size => `lzt-${size}`)
+export const twMerge = extendTailwindMerge({ extend: { theme: { text: sizes } } })
+```
+
+## Panda CSS で使う
+
+```ts
+// panda.config.ts
+import { defineConfig } from '@pandacss/dev'
+import lzt from '@logta/lzt/panda-preset'
+
+export default defineConfig({
+  presets: ['@pandacss/preset-base', '@pandacss/preset-panda', lzt]
+})
+```
+
+`presets` を書くと標準の preset が外れることがあるので、使うものを並べて書く。Panda 2 では、標準の2つもインストールする。Panda 1.12 と 2.8 で動くことを確かめた。preset は CSS 変数を参照するだけなので、アプリで `import '@logta/lzt/tokens.css'` も読み込む。
+
+```ts
+css({ bg: 'lzt.surface', color: 'lzt.fg', p: 'lzt.lg', rounded: 'lzt.panel', fontSize: 'lzt.sm', minH: 'lzt.control-md' })
+```
+
+テーマの切り替えには、一部だけのテーマも含めて追従する。アプリが色を変えるときは、`:root` か、`data-lzt-theme` の付いた要素で指定する。Panda は値をその要素で写すので、ほかの要素で指定しても、`lzt.*` には反映されない(部品には反映される)。
 
 ## light / dark
 

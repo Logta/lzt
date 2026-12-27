@@ -105,6 +105,11 @@
       "import": "./dist/wc/tokens.js"
     },
     "./tokens.css": "./dist/wc/tokens.css",
+    "./tailwind.css": "./dist/wc/tailwind.css",
+    "./panda-preset": {
+      "types": "./dist/wc/panda-preset.d.ts",
+      "import": "./dist/wc/panda-preset.js"
+    },
     "./bundle": "./dist/bundle/lzt-components.iife.js",
     "./bundle/es": "./dist/bundle/lzt-components.js"
   },
@@ -158,6 +163,7 @@
     "react": "catalog:",
     "react-dom": "catalog:",
     "storybook": "^11.1.0",
+    "tailwindcss": "^4.3.5",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plugin-dts": "^5.1.2",

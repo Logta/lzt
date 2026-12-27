@@ -683,7 +683,7 @@ slider.format = value => `${(value * 100).toFixed(1)}%` // 0.95 を 95.0% と見
 
 色を変えた場合、コントラストはアプリ側で確認してください。ホバー時の色は指定した色に文字色(`fg`)を混ぜて作るので、ホバー時の比も確認してください。トークンの一覧と、組み合わせる文字色・背景色は [デザイントークン](docs/design/tokens.md) にあります。
 
-アプリの画面でも同じ値を使うには、`@logta/lzt/tokens.css` を読み込みます。余白や角丸も `var(--lzt-space-lg)` のように参照できます。TypeScript からは `@logta/lzt/tokens` で名前と値を読めます。
+アプリの画面でも同じ値を使うには、`@logta/lzt/tokens.css` を読み込みます。余白や角丸も `var(--lzt-space-lg)` のように参照できます。TypeScript からは `@logta/lzt/tokens` で名前と値を読めます。Tailwind v4 には `@logta/lzt/tailwind.css`、Panda CSS には `@logta/lzt/panda-preset` があります([使い方](docs/design/tokens.md#tailwind-v4-で使う))。
 
 ## アーキテクチャ
 
