@@ -205,4 +205,4 @@ Button の既定は `variant="outline" tone="neutral"` にする。何も指定�
 
 `button-click` のように部品が出すイベントは、使われているかを部品から判断できないので、警告は出さず、2 だけを行う。
 
-版の付け方そのものは [#52](https://github.com/Logta/lzt/issues/52) と [#70](https://github.com/Logta/lzt/issues/70) で決める。
+版の付け方は [ADR 0002](../adr/0002-distribution.md#版の付け方) にある。
