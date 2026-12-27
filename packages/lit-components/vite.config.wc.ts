@@ -12,8 +12,10 @@ export default defineConfig({
     {
       name: 'lzt-tokens-css',
       generateBundle() {
-        const source = readFileSync(resolve(__dirname, 'src/styles/tokens.css'), 'utf8')
-        this.emitFile({ type: 'asset', fileName: 'tokens.css', source })
+        for (const fileName of ['tokens.css', 'tailwind.css']) {
+          const source = readFileSync(resolve(__dirname, 'src/styles', fileName), 'utf8')
+          this.emitFile({ type: 'asset', fileName, source })
+        }
       }
     },
     dts({
@@ -37,7 +39,8 @@ export default defineConfig({
         slider: resolve(__dirname, 'src/slider/slider.ts'),
         dialog: resolve(__dirname, 'src/dialog/dialog.ts'),
         tooltip: resolve(__dirname, 'src/tooltip/tooltip.ts'),
-        tokens: resolve(__dirname, 'src/tokens.ts')
+        tokens: resolve(__dirname, 'src/tokens.ts'),
+        'panda-preset': resolve(__dirname, 'src/panda-preset.ts')
       },
       formats: ['es']
     },

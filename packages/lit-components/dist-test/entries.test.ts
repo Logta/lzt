@@ -203,6 +203,13 @@ describe('built package', () => {
     expect(css).toContain(`${tokens.color.accent.name}: ${tokens.color.accent.light};`)
   })
 
+  it('provides the tokens for Tailwind and Panda', async () => {
+    const { default: css } = await import('@logta/lzt/tailwind.css?raw')
+    expect(css).toContain('--color-lzt-accent: var(--lzt-color-accent);')
+    const { default: preset } = await import('@logta/lzt/panda-preset')
+    expect(preset.theme.extend.semanticTokens.colors.lzt.accent.value.base).toBe('var(--lzt-color-accent)')
+  })
+
   it('switches the theme for a part of the page', async () => {
     await import('@logta/lzt/wc/button')
     document.body.innerHTML = ['light', 'dark'].map(theme =>

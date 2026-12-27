@@ -1,0 +1,19 @@
+import { describe, expect, it } from 'vitest'
+import preset from './panda-preset'
+import { tokens } from './tokens'
+
+const { semanticTokens } = preset.theme.extend
+
+describe('panda-preset', () => {
+  it('has every public token under lzt, which refers to its variable', () => {
+    const values = Object.values(semanticTokens).flatMap(({ lzt }) => Object.values(lzt) as { value: { base: string } }[])
+    const names = Object.values(tokens).flatMap(group => Object.values(group).map(token => token.name as string))
+    expect(values.map(({ value }) => value.base.match(/^var\((--lzt-[\w-]+)/)?.[1]).sort()).toEqual(names.sort())
+  })
+
+  // Panda copies the value into a variable at the root, which would keep the color of the page
+  it('declares the colors again where a theme or the colors of the app begin', () => {
+    expect(preset.conditions.extend.lztTheme).toBe('[data-lzt-theme] &')
+    for (const { value } of Object.values(semanticTokens.colors.lzt)) expect(value._lztTheme).toBe(value.base)
+  })
+})

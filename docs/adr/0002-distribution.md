@@ -59,7 +59,7 @@ npm に出した版は、72時間を過ぎると条件付きでしか取り消�
 | `./tokens`、`./tokens.css` | トークン(TypeScript、CSS) | ある |
 | `./bundle`、`./bundle/es` | 全部品の単体のバンドル(Go のテンプレートなど) | ある |
 | `./solid/…` | Solid の型 | [#69](https://github.com/Logta/lzt/issues/69) |
-| `./panda-preset`、`./tailwind.css` | スタイルの仕組み向けのトークン | [#61](https://github.com/Logta/lzt/issues/61) |
+| `./panda-preset`、`./tailwind.css` | スタイルの仕組み向けのトークン([使い方](../design/tokens.md#tailwind-v4-で使う)) | ある |
 
 - issue の案にあった `.` は作らない。読み込んだ時点でタグを登録するので、使わない部品までアプリに残る
 - React 版・Solid 版を別のパッケージに分けない。要素の定義が同じで、版を揃える手間だけが増える。使わない入口はアプリのバンドルに入らない
