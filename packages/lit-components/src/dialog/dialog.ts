@@ -46,7 +46,8 @@ export class Dialog extends BaseElement {
 
   private opener: HTMLElement | null = null
 
-  private resizeObserver = new ResizeObserver(() => this.checkScrollable())
+  // jsdom has none, and apps test their screens there
+  private resizeObserver = globalThis.ResizeObserver && new ResizeObserver(() => this.checkScrollable())
 
   /** 開いているか。閉じるとすぐに、開いた元の要素へフォーカスが戻る */
   @property({ type: Boolean })
@@ -57,7 +58,7 @@ export class Dialog extends BaseElement {
   set open(open: boolean) {
     this.isOpen = !!open
     // Not later with the rendering, so that the app can move the focus elsewhere right away
-    if (!this.isOpen) this.dialog?.close()
+    if (!this.isOpen) this.dialog?.close?.()
   }
 
   private get dialog() {
@@ -76,7 +77,7 @@ export class Dialog extends BaseElement {
 
   disconnectedCallback() {
     super.disconnectedCallback()
-    this.resizeObserver.disconnect()
+    this.resizeObserver?.disconnect()
     if (!this.dialog?.open) return
     this.dialog.close()
     // The browser gives the focus back only while the dialog is in the page
@@ -93,9 +94,9 @@ export class Dialog extends BaseElement {
   }
 
   private observeSize() {
-    this.resizeObserver.disconnect()
-    this.resizeObserver.observe(this.body)
-    this.resizeObserver.observe(this.body.firstElementChild!)
+    this.resizeObserver?.disconnect()
+    this.resizeObserver?.observe(this.body)
+    this.resizeObserver?.observe(this.body.firstElementChild!)
     this.checkScrollable()
   }
 

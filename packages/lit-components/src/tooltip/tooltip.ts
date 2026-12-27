@@ -90,7 +90,7 @@ export class Tooltip extends BaseElement {
     if (!this.assigned('slot[name=content]').some(element => element.textContent?.trim())) return
     // The element may have replaced its description since
     void this.describe()
-    tip.showPopover()
+    tip.showPopover?.()
     addEventListener('keydown', this.handleKeydown, true)
     addEventListener('pointerdown', this.handlePress, true)
     if (CSS.supports('position-area: top')) return

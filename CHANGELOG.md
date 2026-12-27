@@ -2,6 +2,17 @@
 
 `@logta/lzt` の、使う側に影響する変更を書く。版の付け方は [ADR 0002](docs/adr/0002-distribution.md#版の付け方) にある。0.x の間は、壊れる変更で真ん中の数字を上げる。
 
+## 0.1.0-beta.2 (2026-12-27)
+
+### 見た目が変わるもの
+
+- Button が、アプリの決めた幅いっぱいに広がるようになった([#115](https://github.com/Logta/lzt/issues/115))。**グリッドの中や、縦に並べる flex の中では、指定しなくても広がる。** 文字の幅のままにするには、`justify-self: start` か `align-self: start` を付ける
+
+### 直したもの
+
+- jsdom のテストで、React のラッパーの props が部品に届かず、入力部品と Dialog が例外になっていた([#114](https://github.com/Logta/lzt/issues/114))。書き方は [README](https://github.com/Logta/lzt/blob/main/README.md#jsdom-でテストする) にある
+- 一緒に配っている Lit などの著作権表示が抜けていた。`dist/*/third-party-licenses.md` に入れた
+
 ## 0.1.0-beta.1 (2026-12-27)
 
 最初の試用版。npm にはまだ公開していない。

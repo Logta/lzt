@@ -33,6 +33,16 @@ try {
     if (!files.includes('LICENSE') || !existsSync(file) || read('LICENSE') !== readFileSync(file, 'utf8')) problems.push(`LICENSE が ${file} と違う`)
   }
 
+  // 一緒に入れたコードの著作権表示。どのビルドにも Lit の一部が入る
+  for (const [build, bundled] of [['wc', '@lit/reactive-element'], ['react', '@lit/react'], ['bundle', '@zag-js/combobox']]) {
+    const file = `dist/${build}/third-party-licenses.md`
+    if (!files.includes(file) || !read(file).includes(`## ${bundled} `)) problems.push(`${file} に ${bundled} の著作権表示が無い`)
+  }
+
+  // 型だけが、依存に無いパッケージを指していても、アプリでは黙って any になる
+  const strays = files.filter(file => file.endsWith('.d.ts') && read(file).includes('@lit/react'))
+  if (strays.length) problems.push(`依存に無い @lit/react を型が指している: ${strays.join(', ')}`)
+
   const extra = files.filter(file => !file.startsWith('dist/') && !['package.json', 'LICENSE', 'README.md'].includes(file))
   const maps = files.filter(file => file.endsWith('.map'))
   if (extra.length) problems.push(`配らないファイルがある: ${extra.slice(0, 5).join(', ')} など${extra.length}件`)

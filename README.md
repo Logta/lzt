@@ -290,7 +290,7 @@ Goデモアプリケーションは http://localhost:8080 でアクセスでき�
 npm にはまだ公開していません。[Releases](https://github.com/Logta/lzt/releases) にあるファイルの URL を指定します。トークンの設定は要りません。
 
 ```bash
-pnpm add https://github.com/Logta/lzt/releases/download/v0.1.0-beta.1/logta-lzt-0.1.0-beta.1.tgz
+pnpm add https://github.com/Logta/lzt/releases/download/v0.1.0-beta.2/logta-lzt-0.1.0-beta.2.tgz
 ```
 
 `npm install` と `bun add` でも同じです。版を上げるときは、URL の版を書き換えて、もう一度実行します。変わったことは [変更履歴](CHANGELOG.md) にあります。
@@ -325,7 +325,7 @@ pnpm add https://github.com/Logta/lzt/releases/download/v0.1.0-beta.1/logta-lzt-
 
 ### 2. React (Reactラッパーを使用)
 
-`react`(18 または 19)を、アプリ側でインストールしてください。`@lit/react` は一緒に入ります。CI で確かめているのは React 19 だけです。React 17 以前のアプリでは、`wc` の入口だけを使う場合も、npm では `--legacy-peer-deps` を付けないとインストールできません。
+`react`(18 または 19)を、アプリ側でインストールしてください。CI で確かめているのは React 19 だけです。React 17 以前のアプリでは、`wc` の入口だけを使う場合も、npm では `--legacy-peer-deps` を付けないとインストールできません。
 
 ```tsx
 import { Button } from '@logta/lzt/react/button';
@@ -367,6 +367,31 @@ import type { Button as ButtonElement } from '@logta/lzt/wc/button';
 
 const ref = useRef<ButtonElement>(null);
 ```
+
+#### jsdom でテストする
+
+Vitest や Jest と Testing Library の、普段の設定で動きます。部品の中身は Shadow DOM にあるので、書き方が2つ変わります。
+
+- `getByRole` は中のボタンや入力欄を見つけられません。文言か要素の名前で部品を探し、値の入力は中の `#control` に送ります
+- 部品の描画は非同期です。中身を見る前に `updateComplete` を待ちます
+
+```tsx
+render(<TextField label="宛先" onInput={onInput} />)
+const field = document.querySelector('lzt-text-field')!
+await act(async () => { await field.updateComplete })
+fireEvent.input(field.shadowRoot!.querySelector('#control')!, { target: { value: '田中' } })
+
+fireEvent.click(screen.getByText('保存')) // Button は、文言を押せば届く
+```
+
+jsdom は `<dialog>` を開けません。`Dialog` を開くテストでは、準備用のファイルで補います。
+
+```ts
+HTMLDialogElement.prototype.showModal = function () { this.open = true }
+HTMLDialogElement.prototype.close = function () { this.open = false }
+```
+
+jsdom には、入力の検証・フォームへの値の受け渡し・一覧の位置もありません。これらは、Vitest の browser mode や Playwright など、実際のブラウザで確かめてください。
 
 ### 3. React (Web Componentsを直接使用)
 

@@ -159,7 +159,7 @@ export class Combobox extends ListControlElement {
   }
 
   private syncPopup() {
-    if (this.isConnected && this.popup.matches(':popover-open') !== this.open) this.popup.togglePopover(this.open)
+    if (this.isConnected && this.popup.matches(':popover-open') !== this.open) this.popup.togglePopover?.(this.open)
   }
 
   protected updated(changed: PropertyValues<this>) {
