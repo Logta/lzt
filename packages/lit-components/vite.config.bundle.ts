@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite'
 import tailwindcss from '@tailwindcss/vite'
 import { resolve } from 'path'
+import { cssTarget } from './css-target'
 
 /**
  * Golang (SSR)向けバンドルビルド設定
@@ -10,8 +11,7 @@ import { resolve } from 'path'
 export default defineConfig({
   plugins: [tailwindcss()],
   build: {
-    // light-dark() が変換されると、アプリの color-scheme に従えなくなる
-    cssTarget: ['chrome123', 'edge123', 'firefox120', 'safari17.5'],
+    cssTarget,
     outDir: 'dist/bundle',
     lib: {
       entry: resolve(__dirname, 'src/index.ts'),

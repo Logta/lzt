@@ -131,7 +131,7 @@ WCAG 2.2 AA を満たすため、次の色を変える。ほかの色の組み�
 - **部品への埋め込み:** `BaseElement` の共通スタイルに含める。`:host` に値を持つため、アプリが `:root` で変えても部品には影響しない。`lzt-button { --lzt-space-4: ... }` のような直接の上書きは防げないため、対象外の使い方として文書に書く
 - **色の既定値:** `:host` には定義せず、`@theme inline reference` に `var(--lzt-color-primary, #2563eb)` の形で書く。`:host` に置くと、アプリが `:root` などで変えた値が届かなくなる。dark を持つ色は `light-dark(light の値, dark の値)` にする
 - **色は `tokens.css` に入れない:** Vite の既定のビルドは `light-dark()` を別の書き方に変換する。色を配ると、アプリ側のビルドで変換され、部品の背景が透明になることを試作で確認した。部品と同じ色を画面でも使いたいアプリは、`--lzt-color-*` を自分で定義し、部品と画面の両方に効かせる
-- **ビルドの対象:** 同じ変換を防ぐため、4つの Vite の設定で `build.cssTarget` を `chrome123`・`edge123`・`firefox120`・`safari17.5` にする。これが対応ブラウザの下限になるため、README に書く
+- **ビルドの対象:** 同じ変換を防ぐため、4つの Vite の設定と Storybook で `build.cssTarget` を `chrome123`・`edge123`・`firefox120`・`safari17.5` にする。これが対応ブラウザの下限になるため、README に書く
 - **Tailwind の既定の色:** 無効にする。アプリの `--color-*` は部品に影響しなくなる
 - **動き:** ボタンの `transition-all` を背景色と拡大縮小だけに絞り、フォーカス枠をすぐに出す
 - **配布:** `package.json` の `exports` に `./tokens.css` を足し、アプリが自分の画面の余白を揃えるときに参照できるようにする

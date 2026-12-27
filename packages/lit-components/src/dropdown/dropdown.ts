@@ -23,7 +23,7 @@ const contentClasses =
   'border-border bg-surface shadow-lg'
 
 const itemClasses =
-  'cursor-pointer px-control-x-md py-2 transition-[background-color] focus-visible:outline-2 ' +
+  'cursor-pointer px-control-x-md py-2 text-control-md leading-control transition-[background-color] focus-visible:outline-2 ' +
   'focus-visible:-outline-offset-2 focus-visible:outline-focus'
 
 // 開閉・選択で変わるクラスは、同じプロパティを取り合わないよう片方だけを付ける

@@ -470,6 +470,23 @@ export class MyComponent extends BaseElement {
 }
 ```
 
+dark でも色を変えるときは、dark 用の範囲で値を定義し直します。
+
+```css
+:root {
+  color-scheme: light dark;
+  --lzt-color-surface: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --lzt-color-surface: #18181b;
+  }
+}
+```
+
+`--lzt-color-surface: light-dark(#ffffff, #18181b)` のようには書かないでください。アプリのビルド(Vite の既定の設定など)が `light-dark()` を変換し、部品の背景が透明になることがあります。使う場合は、アプリの Vite の設定で `build.cssTarget` を [対応ブラウザ](#対応ブラウザ) の版以上にします。
+
 既定の色の組み合わせは WCAG 2.2 AA を満たします。色を変えたときは、文字と背景のコントラストをアプリ側で確かめてください。
 
 | `--lzt-color-` に続く名前 | light | dark |
