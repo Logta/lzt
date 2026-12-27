@@ -34,10 +34,22 @@ describe('lzt-card', () => {
     expect(shown()).toEqual([true, false])
   })
 
-  it('leaves no margin around the heading, unless the app sets one', async () => {
-    const card = await mount('<lzt-card><h3 slot="header">見出し</h3>x</lzt-card>')
-    expect(getComputedStyle(card.querySelector('h3')!).marginTop).toBe('0px')
-    expect(getComputedStyle(card).margin).toBe('0px')
+  it.each([
+    ['no styles', ''],
+    ['the reset of Tailwind', '@layer base { h2, h6 { font-size: inherit; font-weight: inherit } }'],
+    ['styles for its own headings', 'h2, h6 { margin: 7px; font-size: 30px; font-weight: 400; line-height: 3 }']
+  ])('gives the heading of any level the same look in an app with %s', async (_, styles) => {
+    const page = await mount(`<div><style>${styles}</style>
+      <lzt-card><h2 slot="header">見出し</h2>x</lzt-card><lzt-card><h6 slot="header">見出し</h6>x</lzt-card>
+    </div>`)
+    for (const heading of page.querySelectorAll('h2, h6')) {
+      const { marginTop, fontSize, fontWeight, lineHeight } = getComputedStyle(heading)
+      expect({ marginTop, fontSize, fontWeight, lineHeight }).toEqual({ marginTop: '0px', fontSize: '18px', fontWeight: '700', lineHeight: '27px' })
+    }
+  })
+
+  it('has no margin of its own', async () => {
+    expect(getComputedStyle(await mount('<lzt-card>x</lzt-card>')).margin).toBe('0px')
   })
 
   it('clips the content to its corners only without padding', async () => {
