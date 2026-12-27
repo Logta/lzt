@@ -28,6 +28,8 @@ try {
     if (!files.includes(target.replace(/^\.\//, ''))) problems.push(`exports の指すファイルが無い: ${target}`)
   }
 
+  if (!files.includes('README.md')) problems.push('README.md が無い。npm のページが空になる')
+
   // リポジトリのルートの本文と、パッケージのディレクトリの写しが食い違っていないか
   for (const file of [resolve(root, 'LICENSE'), resolve(root, '../../LICENSE')]) {
     if (!files.includes('LICENSE') || !existsSync(file) || read('LICENSE') !== readFileSync(file, 'utf8')) problems.push(`LICENSE が ${file} と違う`)

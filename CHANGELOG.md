@@ -2,6 +2,21 @@
 
 `@logta/lzt` の、使う側に影響する変更を書く。版の付け方は [ADR 0002](docs/adr/0002-distribution.md#版の付け方) にある。0.x の間は、壊れる変更で真ん中の数字を上げる。
 
+## 0.1.0-beta.3 (2026-12-27)
+
+### 見た目が変わるもの
+
+- Badge の `neutral`(`tone` の指定なし)に、抜けていた枠線が出るようになり、幅と高さが2px 大きくなった([#119](https://github.com/Logta/lzt/issues/119))。枠線を出さないには、`--lzt-color-border` を `transparent` にする
+
+### 直したもの
+
+- Button に付けた `aria-pressed`・`aria-expanded`・`aria-haspopup` が、中のボタンに渡らず、読み上げに伝わらなかった([#118](https://github.com/Logta/lzt/issues/118))
+- happy-dom のテストで、Button と入力部品が例外になっていた([#120](https://github.com/Logta/lzt/issues/120))
+
+### 加えたもの
+
+- 今の部品から置き換えるための[移行ガイド](https://github.com/Logta/lzt/blob/main/docs/migration.md)
+
 ## 0.1.0-beta.2 (2026-12-27)
 
 ### 見た目が変わるもの

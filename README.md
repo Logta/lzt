@@ -292,7 +292,7 @@ Goデモアプリケーションは http://localhost:8080 でアクセスでき�
 npm にはまだ公開していません。[Releases](https://github.com/Logta/lzt/releases) にあるファイルの URL を指定します。トークンの設定は要りません。
 
 ```bash
-pnpm add https://github.com/Logta/lzt/releases/download/v0.1.0-beta.2/logta-lzt-0.1.0-beta.2.tgz
+pnpm add https://github.com/Logta/lzt/releases/download/v0.1.0-beta.3/logta-lzt-0.1.0-beta.3.tgz
 ```
 
 `npm install` と `bun add` でも同じです。版を上げるときは、URL の版を書き換えて、もう一度実行します。変わったことは [変更履歴](CHANGELOG.md) にあります。

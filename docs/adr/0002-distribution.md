@@ -76,7 +76,7 @@ npm に出した版は、72時間を過ぎると条件付きでしか取り消�
 
 `^0.1.0` は `0.2.0` を含まないので、利用側が知らないうちに壊れる変更を受け取ることはない。変更は CHANGELOG に書き、壊れる変更には移行の手順を付ける。
 
-公開は、`v0.1.0` のようなタグを push したときに GitHub Actions から行う。今は GitHub Releases に置くところまでを自動にしている([手順](../release.md))。npm への公開は、同じ仕組みに足す。`pnpm pack` で作ったファイルを公開する。パッケージのディレクトリで `npm publish` をそのまま使うと、`LICENSE` が抜け、`devDependencies` に `catalog:` が残る。npm の [trusted publishing](https://docs.npmjs.com/trusted-publishers) を使い、npm のトークンをリポジトリに置かない。設定はパッケージの設定画面で行うので、最初の1回は所有者が手元から公開する見込み。
+公開は、`v0.1.0` のようなタグを push したときに GitHub Actions から行う。GitHub Releases に置いた後、同じファイルを npm にも公開する([手順](../release.md))。npm の側は、所有者が最初の1回を公開して設定を終えるまで、動かないようにしてある。`pnpm pack` で作ったファイルを公開する。パッケージのディレクトリで `npm publish` をそのまま使うと、`LICENSE` が抜け、`devDependencies` に `catalog:` が残る。npm の [trusted publishing](https://docs.npmjs.com/trusted-publishers) を使い、npm のトークンをリポジトリに置かない。設定はパッケージの設定画面で行うので、最初の1回は所有者が手元から公開する見込み。
 
 ## ライセンス
 
@@ -124,4 +124,3 @@ pnpm 12 は、公開から1日未満の版を既定で入れない。すぐに�
 
 - npm への実際の公開と、trusted publishing の設定
 - trusted publishing を、最初の公開から使えるか(文書に記述が見つからない)
-- 非公開の Solid アプリでの取り込み
