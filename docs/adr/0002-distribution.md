@@ -76,7 +76,7 @@ npm に出した版は、72時間を過ぎると条件付きでしか取り消�
 
 `^0.1.0` は `0.2.0` を含まないので、利用側が知らないうちに壊れる変更を受け取ることはない。変更は CHANGELOG に書き、壊れる変更には移行の手順を付ける。
 
-公開は、`v0.1.0` のようなタグを push したときに GitHub Actions から行う。npm の [trusted publishing](https://docs.npmjs.com/trusted-publishers) を使い、npm のトークンをリポジトリに置かない。設定はパッケージの設定画面で行うので、最初の1回は所有者が手元から公開する見込み。
+公開は、`v0.1.0` のようなタグを push したときに GitHub Actions から行う。`pnpm pack` で作ったファイルを公開する。パッケージのディレクトリで `npm publish` をそのまま使うと、`LICENSE` が抜け、`devDependencies` に `catalog:` が残る。npm の [trusted publishing](https://docs.npmjs.com/trusted-publishers) を使い、npm のトークンをリポジトリに置かない。設定はパッケージの設定画面で行うので、最初の1回は所有者が手元から公開する見込み。
 
 ## ライセンス
 
@@ -86,7 +86,7 @@ npm に出した版は、72時間を過ぎると条件付きでしか取り消�
 - 再配布するときは、同じライセンスを引き継ぐ
 - OSI の定義するオープンソースではなく、SPDX の一覧にも無い。`package.json` の `license` は、npm の独自ライセンス用の書き方の `SEE LICENSE IN LICENSE` にする。ライセンスを自動で調べる道具では、未知のものとして扱われることがある
 - 発行元は、GPL / AGPL のコードとは組み合わせられないとしている
-- リポジトリの `LICENSE` は、公開するパッケージにも入る
+- 公開するパッケージにも `LICENSE` の本文を入れる。リポジトリのルートにあるので、`pnpm pack` では入るが、`npm pack` では入らない(どちらも作って確かめた)
 
 ## 依存の置き場所
 
@@ -108,6 +108,7 @@ npm に出した版は、72時間を過ぎると条件付きでしか取り消�
 - `private` でないことと、`repository`・`publishConfig.access: public` を `package.json` に書く
 - 存在しない `custom-elements.json` を指す `customElements` を消すか、ファイルを作る
 - 配る中身から `src` を外す。`tokens.css` は `dist` に置く
+- `LICENSE` をパッケージのディレクトリに含める。公開の前に、作ったファイルに `LICENSE` があることを CI で確かめる
 
 pnpm 12 は、公開から1日未満の版を既定で入れない。すぐに試す利用側では、`minimumReleaseAgeExclude` に `@logta/lzt` を加える。
 
