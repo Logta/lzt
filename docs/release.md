@@ -29,8 +29,10 @@ npm の [trusted publishing](https://docs.npmjs.com/trusted-publishers/) を使�
    npm publish https://github.com/Logta/lzt/releases/download/v0.1.0/logta-lzt-0.1.0.tgz --access public
    ```
 
-3. npm のパッケージの設定で、Trusted Publisher に GitHub Actions を加える。持ち主は `Logta`、リポジトリは `lzt`、ワークフローは `release.yml`
+3. npm のパッケージの設定で、Trusted Publisher に GitHub Actions を加える。持ち主は `Logta`、リポジトリは `lzt`、ワークフローは `release.yml`(パスは付けない)。Allowed actions で `npm publish` を許可する。既定では、確認待ちに置く `npm stage publish` しかできない
 4. GitHub のリポジトリの設定(Secrets and variables → Actions → Variables)に、`NPM_PUBLISH` を `true` で加える
+
+**3 は、次の版のタグを push する直前に行う。** 登録してから2日以内に最初の公開が成功しないと、期限が切れる。切れたら、消して登録し直す。設定の間違いは、公開するときまで分からない。
 
 次のタグから、npm にも自動で公開される。`-` を含む版には `beta` のタグが付くので、`pnpm add @logta/lzt` では入らない。最初に公開した版だけは、npm が必ず `latest` にする。**最初の公開には、`-` を含まない版を使う。**
 
