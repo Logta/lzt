@@ -739,4 +739,4 @@ function App() {
 
 ## ライセンス
 
-MIT
+[MIT](LICENSE)

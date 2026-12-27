@@ -78,6 +78,10 @@ npm に出した版は、72時間を過ぎると条件付きでしか取り消�
 
 公開は、`v0.1.0` のようなタグを push したときに GitHub Actions から行う。npm の [trusted publishing](https://docs.npmjs.com/trusted-publishers) を使い、npm のトークンをリポジトリに置かない。設定はパッケージの設定画面で行うので、最初の1回は所有者が手元から公開する見込み。
 
+## ライセンス
+
+MIT にする(2026-12-27、所有者が決定)。リポジトリの `LICENSE` は、公開するパッケージにも入る。
+
 ## 依存の置き場所
 
 | パッケージ | 置き場所 | 理由 |
@@ -95,10 +99,9 @@ npm に出した版は、72時間を過ぎると条件付きでしか取り消�
 
 - 名前を `@logta/lzt` に変える(入口・README・React のデモ・React 向けのビルド設定)
 - `@lit/react` を `dependencies` に移す
-- `private` でないことと、`repository`・`license`・`publishConfig.access: public` を `package.json` に書く
+- `private` でないことと、`repository`・`publishConfig.access: public` を `package.json` に書く
 - 存在しない `custom-elements.json` を指す `customElements` を消すか、ファイルを作る
 - 配る中身から `src` を外す。`tokens.css` は `dist` に置く
-- **ライセンスを決める。** 今は `LICENSE` が無く、公開しても、ほかの人は使ってよいかを判断できない
 
 pnpm 12 は、公開から1日未満の版を既定で入れない。すぐに試す利用側では、`minimumReleaseAgeExclude` に `@logta/lzt` を加える。
 
