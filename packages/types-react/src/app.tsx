@@ -1,0 +1,58 @@
+// `tsc` だけで確かめる。ラッパーの props は手で書いているので、部品のプロパティに足したものの書き忘れを見つける
+import { Badge, type BadgeProps } from '@logta/lzt/react/badge'
+import { Button, type ButtonProps } from '@logta/lzt/react/button'
+import { Card, type CardProps } from '@logta/lzt/react/card'
+import { Combobox, type ComboboxProps } from '@logta/lzt/react/combobox'
+import { Dialog, type DialogProps } from '@logta/lzt/react/dialog'
+import { Option, type OptionProps } from '@logta/lzt/react/option'
+import { Select, type SelectProps } from '@logta/lzt/react/select'
+import { Slider, type SliderProps } from '@logta/lzt/react/slider'
+import { Switch, type SwitchProps } from '@logta/lzt/react/switch'
+import { TextField, type TextFieldProps } from '@logta/lzt/react/text-field'
+import { Textarea, type TextareaProps } from '@logta/lzt/react/textarea'
+import { Tooltip, type TooltipProps } from '@logta/lzt/react/tooltip'
+import { useRef, useState } from 'react'
+import type { Button as ButtonElement } from '@logta/lzt/wc/button'
+import type { Elements, PropName } from '../../lit-components/src/solid/props'
+
+interface Wrappers {
+  'lzt-badge': BadgeProps
+  'lzt-button': ButtonProps
+  'lzt-card': CardProps
+  'lzt-combobox': ComboboxProps
+  'lzt-dialog': DialogProps
+  'lzt-option': OptionProps
+  'lzt-select': SelectProps
+  'lzt-slider': SliderProps
+  'lzt-switch': SwitchProps
+  'lzt-text-field': TextFieldProps
+  'lzt-textarea': TextareaProps
+  'lzt-tooltip': TooltipProps
+}
+type Missing = { [Tag in keyof Elements]: Exclude<PropName<Elements[Tag]>, keyof Wrappers[Tag]> }
+
+// Slider には必ず値があるので、required は出していない。ほかに抜けがあると、ここが型エラーになる
+type Expected = { [Tag in keyof Elements]: Tag extends 'lzt-slider' ? 'required' : never }
+export const complete: [Missing] extends [Expected] ? [Expected] extends [Missing] ? true : never : never = true
+
+export function Works() {
+  const button = useRef<ButtonElement>(null)
+  const [text, setText] = useState('')
+  const [open, setOpen] = useState(false)
+  return <>
+    <Button ref={button} variant="solid" className="wide" id="save" aria-label="x" title="x" form="f" slot="footer" onClick={event => event.currentTarget.loading}>x</Button>
+    <TextField name="to" value={text} readOnly maxLength={5} onInput={event => setText(event.currentTarget.value)} onChange={event => setText(event.currentTarget.value)} />
+    <Textarea rows={5} /><Slider value={5} format={value => value.toFixed(1)} /><Switch checked onChange={event => event.currentTarget.checked} />
+    <Select options={[{ value: '1', label: 'x' }]} open={open} onOpenChange={event => setOpen(event.detail.open)} />
+    <Combobox><Option value="1">x</Option></Combobox>
+    <Dialog open={open} closedBy="any" onOpenChange={event => setOpen(event.currentTarget.open)}>x</Dialog>
+    <Card padding="none"><Tooltip><Badge tone="warning">x</Badge></Tooltip></Card>
+  </>
+}
+
+export const fails = <>
+  {/* @ts-expect-error 値の書き間違い */}
+  <Button variant="sold">x</Button>
+  {/* @ts-expect-error Badge だけの値 */}
+  <Button tone="warning">x</Button>
+</>

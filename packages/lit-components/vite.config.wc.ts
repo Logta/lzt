@@ -18,6 +18,16 @@ export default defineConfig({
         }
       }
     },
+    {
+      // 手で書いた型。dts はまとめるときに declare module を落とすので、そのまま写す
+      name: 'lzt-solid-types',
+      generateBundle() {
+        for (const name of ['props.d.ts', 'v1.d.ts', 'v2.d.ts']) {
+          const source = readFileSync(resolve(__dirname, 'src/solid', name), 'utf8')
+          this.emitFile({ type: 'asset', fileName: `solid/${name}`, source })
+        }
+      }
+    },
     dts({
       insertTypesEntry: true,
       rollupTypes: true,

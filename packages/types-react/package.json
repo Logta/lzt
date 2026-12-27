@@ -1,0 +1,15 @@
+{
+  "name": "@lzt/types-react",
+  "version": "0.0.1",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "check": "tsc"
+  },
+  "devDependencies": {
+    "@logta/lzt": "workspace:*",
+    "@types/react": "^19.3.4",
+    "react": "catalog:",
+    "typescript": "catalog:"
+  }
+}

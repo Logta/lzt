@@ -58,7 +58,7 @@ npm に出した版は、72時間を過ぎると条件付きでしか取り消�
 | `./react/部品名` | React のラッパー | ある |
 | `./tokens`、`./tokens.css` | トークン(TypeScript、CSS) | ある |
 | `./bundle`、`./bundle/es` | 全部品の単体のバンドル(Go のテンプレートなど) | ある |
-| `./solid/…` | Solid の型 | [#69](https://github.com/Logta/lzt/issues/69) |
+| `./solid/v1`、`./solid/v2` | Solid 1.9 と 2 の型([ADR 0004](0004-framework-types.md)) | ある |
 | `./panda-preset`、`./tailwind.css` | スタイルの仕組み向けのトークン([使い方](../design/tokens.md#tailwind-v4-で使う)) | ある |
 
 - issue の案にあった `.` は作らない。読み込んだ時点でタグを登録するので、使わない部品までアプリに残る

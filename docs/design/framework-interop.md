@@ -94,7 +94,9 @@
 
 ## TypeScript の型
 
-ライブラリは JSX の型を配布していないので、宣言が無いと3つの版すべてで型エラーになります。
+検証した時点では、ライブラリは JSX の型を配っていなかった。今は Solid 向けの型と React のラッパーがある([ADR 0004](../adr/0004-framework-types.md))。以下は、そのときの記録。
+
+宣言が無いと3つの版すべてで型エラーになります。
 
 ```
 Property 'lzt-button' does not exist on type 'JSX.IntrinsicElements'.
@@ -164,7 +166,7 @@ declare module 'react' {
 
 - `onChange`(Solid 1.9 の `on:change` も)はネイティブの `change` の型なので、`CustomEvent` を受ける関数を渡すと型エラーになります。
 - ハイフンを含む属性名は、TypeScript が検査しません。Solid 2 の `on:button-click` は型検査を通っても、ビルドで失敗します。
-- React のラッパーの `Button` に `className` を渡すと型エラーになります。
+- React のラッパーの `Button` に `className` を渡すと型エラーになります([#69](https://github.com/Logta/lzt/issues/69) で修正済み)。
 
 ## ライブラリ側で見つかった不具合
 
