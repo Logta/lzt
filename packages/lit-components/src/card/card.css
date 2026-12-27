@@ -70,9 +70,13 @@ footer[hidden] {
   display: none;
 }
 
-/* アプリの CSS の指定があれば、そちらが優先される */
+/*
+ * slot に入れた要素には、アプリの CSS が詳細度によらず優先される。
+ * Tailwind などのリセットで見出しが本文と同じ見た目にならないように、!important で部品が決める
+ */
 ::slotted([slot='header']) {
-  margin: 0;
-  font-size: var(--_text-lg);
-  line-height: 1.5;
+  margin: 0 !important;
+  font-size: var(--_text-lg) !important;
+  font-weight: 700 !important;
+  line-height: 1.5 !important;
 }
