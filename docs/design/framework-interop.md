@@ -168,6 +168,8 @@ declare module 'react' {
 
 ## ライブラリ側で見つかった不具合
 
+どちらも修正済み。検証した時点の記録で、まとめた入口の `/wc` は、その後に無くした。
+
 - `@logta/lzt/wc` と `@logta/lzt/react/*` を両方 import すると、要素の二重登録で例外になります([#78](https://github.com/Logta/lzt/issues/78))。この検証の React アプリは、`react` の入口だけを使っています。[#83](https://github.com/Logta/lzt/pull/83) で修正済みです。
 - `options` 属性が JSON の配列でないと、`lzt-dropdown` が描画されません([#79](https://github.com/Logta/lzt/issues/79))。[#82](https://github.com/Logta/lzt/pull/82) で修正済みです。
 

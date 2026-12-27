@@ -285,7 +285,7 @@ Goデモアプリケーションは http://localhost:8080 でアクセスでき�
 
 ## 使用方法
 
-アプリでは、使う部品だけを `@logta/lzt/wc/部品名` か `@logta/lzt/react/部品名` から読み込みます。すべてをまとめて読み込む入口はありません。読み込んだ時点でタグを登録するので、まとめた入口では、使わない部品までアプリに残るためです。部品名は `button` / `text-field` / `textarea` / `select` / `combobox` / `option` / `switch` / `slider` / `dialog` / `tooltip` / `dropdown`(非推奨)です。
+アプリでは、使う部品だけを `@logta/lzt/wc/部品名` か `@logta/lzt/react/部品名` から読み込みます。すべてをまとめて読み込む入口はありません。読み込んだ時点でタグを登録するので、まとめた入口では、使わない部品までアプリに残るためです。部品名は `button` / `text-field` / `textarea` / `select` / `combobox` / `option` / `switch` / `slider` / `dialog` / `tooltip` / `badge` / `card` / `dropdown`(非推奨)です。
 
 読み込みを忘れた `<lzt-*>` は、エラーを出さずに中身だけが表示されます。`lzt-option` は、`wc/select` か `wc/combobox` を読み込めば使えます。
 
@@ -586,6 +586,53 @@ confirm.addEventListener('openchange', event => {
 ポインターを乗せるか、キーボードでフォーカスすると出ます。Escape か、要素を押すと消えます。説明は、読み上げソフトにも伝わります。
 
 **タッチ操作では出ません。** 読めないと困る内容は、画面に直接書いてください。リンクやボタンも入れられません。アイコンだけのボタンの名前は、Tooltip ではなく `aria-label` で付けます。
+
+### Badge
+
+状態や分類を示す、短い文字です。
+
+```html
+<lzt-badge tone="success">支払い済み</lzt-badge>
+```
+
+- `tone`: `'neutral' | 'accent' | 'danger' | 'success' | 'warning'` (デフォルト: `'neutral'`)
+- `prefix` の slot: 文字の前のアイコン
+
+色だけでは伝わらない人がいるので、必ず文字を入れてください。押せる部品ではありません。
+
+### Card
+
+関係のある内容を、1つのまとまりに見せる面です。
+
+```html
+<lzt-card>
+  <h3 slot="header">みどり印刷</h3>
+  未払いの請求書が2件あります。
+  <lzt-button slot="footer" size="sm">請求書を見る</lzt-button>
+</lzt-card>
+```
+
+- `padding`: `'none' | 'sm' | 'md' | 'lg'` (デフォルト: `'md'`) - 本文の内側の余白。`none` は、画像や図を端まで見せるときに使う
+- `header` / `footer` の slot: 見出しと、下に並べるボタン。無ければ場所も取らない。見出しは、画面に合う段階の `<h2>`〜`<h6>` を入れる
+
+Card は、読み上げに意味を伝えません。一覧にするときは、`<li>` などで外側を包みます。カードのどこを押しても開けるようにするには、見出しのリンクをアプリの CSS で広げます。カード全体を `<a>` や `<button>` で包むと、中にほかのボタンを置けず、読み上げも長くなります。
+
+```html
+<ul>
+  <li>
+    <lzt-card>
+      <h3 slot="header"><a class="cover" href="/invoices/1">INV-001</a></h3>
+      みどり印刷
+      <lzt-button class="above" slot="footer" size="sm">INV-001 を複製</lzt-button>
+    </lzt-card>
+  </li>
+</ul>
+
+<style>
+  .cover::after { content: ''; position: absolute; inset: 0; }
+  .above { position: relative; } /* 広げたリンクより手前に出す */
+</style>
+```
 
 ### Dropdown(非推奨)
 

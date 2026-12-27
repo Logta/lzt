@@ -23,7 +23,7 @@ describe('built package', () => {
     const expected: Record<string, string[]> = {
       button: ['Button'], dropdown: ['Dropdown', 'DropdownItem'], 'text-field': ['TextField'], textarea: ['Textarea'],
       select: ['Select'], combobox: ['Combobox'], option: ['Option'], switch: ['Switch'], slider: ['Slider'],
-      dialog: ['Dialog'], tooltip: ['Tooltip']
+      dialog: ['Dialog'], tooltip: ['Tooltip'], badge: ['Badge'], card: ['Card']
     }
     const all = { wc: wcEntries, react: reactEntries }
     for (const [kind, entries] of Object.entries(all)) {
@@ -201,6 +201,23 @@ describe('built package', () => {
     const { tokens } = await import('@logta/lzt/tokens')
     const { default: css } = await import('@logta/lzt/tokens.css?inline')
     expect(css).toContain(`${tokens.color.accent.name}: ${tokens.color.accent.light};`)
+  })
+
+  it('renders the badge and the card from React', async () => {
+    const { Badge } = await import('@logta/lzt/react/badge')
+    const { Card } = await import('@logta/lzt/react/card')
+    const container = document.body.appendChild(document.createElement('div'))
+    const root = createRoot(container)
+    flushSync(() => root.render(createElement(Card, { padding: 'none', className: 'wide' },
+      createElement('h3', { slot: 'header' }, 'x'), createElement(Badge, { tone: 'warning' }, 'FPS: ', 60))))
+    await new Promise(resolve => setTimeout(resolve, 50))
+    const card = container.querySelector<HTMLElement>('lzt-card.wide')!
+    expect(card.shadowRoot!.querySelector('header')!.hidden).toBe(false)
+    expect(card.shadowRoot!.querySelector('footer')!.hidden).toBe(true)
+    expect(card.shadowRoot!.querySelector('#card')!.className).toBe('none')
+    expect(card.querySelector('lzt-badge')!.shadowRoot!.querySelector('span')!.className).toBe('warning')
+    root.unmount()
+    container.remove()
   })
 
   it('provides the tokens for Tailwind and Panda', async () => {

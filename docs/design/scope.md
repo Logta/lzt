@@ -22,9 +22,9 @@ lzt に何を入れ、何を入れないかと、どの環境で動かすかを�
 | 部品 | アプリ数 | 判断 | 今の状態 |
 | --- | --- | --- | --- |
 | Button | 6 | 入れる | ある |
-| Badge / Chip | 5 | 入れる | [#64](https://github.com/Logta/lzt/issues/64) |
+| Badge / Chip | 5 | 入れる | Badge がある。押せる Chip は、必要になったら決める |
 | Slider | 4 | 入れる | ある |
-| Card | 4 | 入れる | [#64](https://github.com/Logta/lzt/issues/64) |
+| Card | 4 | 入れる | ある |
 | TextField / Textarea | 3 | 入れる | ある |
 | Select | 2 | 入れる | ある |
 | Switch | 2 | 入れる | ある |

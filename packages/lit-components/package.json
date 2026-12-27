@@ -56,6 +56,14 @@
       "types": "./dist/wc/tooltip.d.ts",
       "import": "./dist/wc/tooltip.js"
     },
+    "./wc/badge": {
+      "types": "./dist/wc/badge.d.ts",
+      "import": "./dist/wc/badge.js"
+    },
+    "./wc/card": {
+      "types": "./dist/wc/card.d.ts",
+      "import": "./dist/wc/card.js"
+    },
     "./react/button": {
       "types": "./dist/react/button.d.ts",
       "import": "./dist/react/button.js"
@@ -99,6 +107,14 @@
     "./react/tooltip": {
       "types": "./dist/react/tooltip.d.ts",
       "import": "./dist/react/tooltip.js"
+    },
+    "./react/badge": {
+      "types": "./dist/react/badge.d.ts",
+      "import": "./dist/react/badge.js"
+    },
+    "./react/card": {
+      "types": "./dist/react/card.d.ts",
+      "import": "./dist/react/card.js"
     },
     "./tokens": {
       "types": "./dist/wc/tokens.d.ts",

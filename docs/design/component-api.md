@@ -29,8 +29,9 @@ select.addEventListener('change', event => { console.log(event.currentTarget.val
 | 名前 | 意味 | 値 | 既定 |
 | --- | --- | --- | --- |
 | `variant` | 形 | `solid` / `outline` / `ghost` | 部品ごとに決める |
-| `tone` | 意味 | `neutral` / `accent` / `danger` / `success` | `neutral` |
+| `tone` | 意味 | `neutral` / `accent` / `danger` / `success`。Badge だけ `warning` もある | `neutral` |
 | `size` | 大きさ | `sm` / `md` / `lg` | `md` |
+| `padding` | 中身の余白(Card) | `none` / `sm` / `md` / `lg` | `md` |
 | `disabled` | 操作できない | 真偽値 | `false` |
 | `loading` | 処理中 | 真偽値 | `false` |
 | `invalid` | 入力に誤りがある | 真偽値 | `false` |
@@ -144,7 +145,8 @@ Button の既定は `variant="outline" tone="neutral"` にする。何も指定�
 | (既定) | 中身。ボタンの文言など |
 | `prefix` / `suffix` | 文字の前後のアイコンや単位 |
 | `content` | Tooltip の文言 |
-| `footer` | Dialog の下に並べるボタン |
+| `header` | Card の見出し。要素の段階(`<h2>` など)はアプリが選ぶ |
+| `footer` | Dialog と Card の下に並べるボタン |
 | `label` / `help` / `error` | 同じ名前の属性では足りないとき(リンクや強調を含む場合)に使う。両方あれば slot を優先する |
 
 - `::part()` は原則として公開しない。色と書体のトークンでは足りない例が出たら、個別に検討する

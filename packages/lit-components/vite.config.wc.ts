@@ -39,6 +39,8 @@ export default defineConfig({
         slider: resolve(__dirname, 'src/slider/slider.ts'),
         dialog: resolve(__dirname, 'src/dialog/dialog.ts'),
         tooltip: resolve(__dirname, 'src/tooltip/tooltip.ts'),
+        badge: resolve(__dirname, 'src/badge/badge.ts'),
+        card: resolve(__dirname, 'src/card/card.ts'),
         tokens: resolve(__dirname, 'src/tokens.ts'),
         'panda-preset': resolve(__dirname, 'src/panda-preset.ts')
       },

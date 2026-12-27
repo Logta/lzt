@@ -43,9 +43,18 @@ lzt は Lit の Web Components で、部品の中身は Shadow DOM にある。�
 
 - 部品は外側に margin を持たない
 - Badge は、色だけで意味を伝えない。必ず文字を入れる
-- 一覧に多く並ぶので、数百個を並べたときの描画の時間を、[#64](https://github.com/Logta/lzt/issues/64) で測る
+- カード全体を押せるようにする機能は、部品に持たせない。見出しのリンクを、アプリの CSS で広げる([書き方](../../README.md#card))
 
-属性と slot、カード全体を押せるようにするときの書き方は、[#64](https://github.com/Logta/lzt/issues/64) で決める。
+一覧に多く並ぶので、まとめて挿入してからレイアウトが終わるまでの時間を測った([#64](https://github.com/Logta/lzt/issues/64))。20回の中央値で、Apple M3 Pro での値。遅い端末では確かめていない。
+
+| | Chromium 159 | Firefox 159 |
+| --- | --- | --- |
+| Badge 500個 | 5.5ms | 12ms |
+| 同じ数の `<span>` | 1.6ms | 2ms |
+| Card 300個(見出しとボタンの場所つき) | 6ms | 16ms |
+| 同じ数の `<div>` | 2ms | 3ms |
+
+素の要素の3〜6倍かかるが、数百個なら1〜2フレームに収まる。
 
 ## Shadow DOM のために、アプリからできなくなること
 
