@@ -739,4 +739,4 @@ function App() {
 
 ## ライセンス
 
-MIT
+[MITNC-1.1(MIT + No Capture License)](LICENSE)。MIT に近い条件で、商用を含めて使えます。ただし、ライセンスの定める AI 企業などには許諾しません。OSI の定義するオープンソースではありません。
