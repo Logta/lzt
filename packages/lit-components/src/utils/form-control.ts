@@ -95,8 +95,14 @@ export abstract class FormControlElement extends BaseElement {
     return this.renderRoot?.querySelector<NativeControl>('#control') ?? null
   }
 
-  get form() {
+  /** 属しているフォーム。フォームの外に置くときは、フォームの id を入れる。ネイティブと違い、`form` 属性に書き込む */
+  get form(): HTMLFormElement | null {
     return this.internals.form
+  }
+  // React and Solid 1.9 assign to it, which would throw without a setter
+  set form(id: string | null | undefined) {
+    if (id == null) this.removeAttribute('form')
+    else this.setAttribute('form', id)
   }
 
   get validity() {

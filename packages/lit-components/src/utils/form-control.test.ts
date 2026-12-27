@@ -210,6 +210,18 @@ describe.each(controls)('$tag', ({ tag, filled, initial, first, none, content: o
       expect(inner(without.host).hasAttribute('aria-invalid')).toBe(false)
     })
 
+    // React assigns the props that the element has a property for
+    it('can be put into a form outside of it by the property form, as by the attribute', async () => {
+      const page = await mount(`<div><form id="one"></form><form id="two"></form><${tag} name="x" form="one">${options}</${tag}></div>`)
+      const [one, two] = page.querySelectorAll('form')
+      const host = page.querySelector<Control>(tag)!
+      expect(host.form).toBe(one)
+      host.form = 'two'
+      expect([host.form, host.getAttribute('form')]).toEqual([two, 'two'])
+      host.form = undefined
+      expect([host.form, host.hasAttribute('form')]).toEqual([null, false])
+    })
+
     it('is left out while disabled by itself or a fieldset, and comes back', async () => {
       const { form, host, data } = await inForm(initial, markup => `<fieldset disabled>${markup}</fieldset>`)
       expect([data(), inner(host).disabled]).toEqual([null, true])
