@@ -175,10 +175,11 @@ export abstract class FormControlElement extends BaseElement {
   protected syncValue() {
     const control = this.control
     if (control) this.writeControl()
-    this.internals.setFormValue(this.formValue, this.formState)
+    // jsdom has no form methods in ElementInternals, and apps test their screens there
+    this.internals.setFormValue?.(this.formValue, this.formState)
     if (!control) return
     const { flags, message } = this.checkValue(control)
-    this.internals.setValidity(flags, message, control)
+    this.internals.setValidity?.(flags, message, control)
     const error = this.internals.willValidate ? this.internals.validationMessage : ''
     if (error === this.ownError) return
     this.ownError = error
@@ -197,7 +198,7 @@ export abstract class FormControlElement extends BaseElement {
   }
 
   private readOuterLabel() {
-    return [...this.internals.labels].map(label => labelText(label, this)).filter(Boolean).join(' ')
+    return [...this.internals.labels ?? []].map(label => labelText(label, this)).filter(Boolean).join(' ')
   }
 
   private updateOuterLabel = () => {

@@ -1,0 +1,20 @@
+{
+  "name": "@lzt/test-jsdom",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "scripts": {
+    "check": "vitest run"
+  },
+  "dependencies": {
+    "@logta/lzt": "workspace:*",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@testing-library/react": "16.3.3",
+    "@vitejs/plugin-react": "^6.4.0",
+    "jsdom": "31.0.1",
+    "vitest": "catalog:"
+  }
+}

@@ -70,7 +70,8 @@ export class Select extends ListControlElement {
     const list = this.list
     if (!this.isConnected || list.matches(':popover-open') === this.open) return
     if (this.open) {
-      list.showPopover()
+      // jsdom has no popovers, and apps test their screens there
+      list.showPopover?.()
       this.followControl(true)
     } else {
       list.hidePopover()

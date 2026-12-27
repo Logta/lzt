@@ -14,7 +14,7 @@
 2. 名前は **`@logta/lzt`** にする。前の `@lzt/lit-components` は使わない
 3. 1つのパッケージにまとめ、部品と版ごとの入口をサブパスで分ける。全部をまとめた入口は作らない
 4. 版は semver に従う。0.x の間は、壊れる変更で minor を、それ以外で patch を上げる
-5. `lit`・Zag.js・`@lit/react` は `dependencies`、`react` は任意の `peerDependencies` にする
+5. `lit`・Zag.js は `dependencies`、`@lit/react` はビルドに含め、`react` は任意の `peerDependencies` にする
 
 ## 配布方法
 
@@ -94,17 +94,19 @@ npm に出した版は、72時間を過ぎると条件付きでしか取り消�
 | --- | --- | --- |
 | `lit` | `dependencies` | 利用側は Lit を意識しない。`^3` の範囲なので、アプリに Lit があっても1つにまとまりやすい |
 | `@zag-js/*` | `dependencies` | Combobox の内部の部品。使わないアプリのバンドルには入らない |
-| `@lit/react` | `dependencies` | 任意の `peerDependencies` にすると、入れ忘れたときに、`"createComponent" is not exported` というわかりにくいエラーでビルドに失敗する(Vite 8 で確認) |
+| `@lit/react` | ビルドに含める(`devDependencies`) | 依存のままだと、Node.js では props を部品に渡さない版が選ばれ、jsdom で画面をテストするアプリで、部品が既定値のまま描画される([#114](https://github.com/Logta/lzt/issues/114))。0.1.0-beta.1 では `dependencies` だった |
 | `react` | 任意の `peerDependencies`(18 か 19) | アプリと同じ1つの React を使う必要がある。React を使わないアプリでは要らない |
 
-`@lit/react` を移すと、React を使わないアプリの `node_modules` にも、これと `@types/react` が入る。`react` は入らず、バンドルの大きさも変わらない(Slider だけのアプリで、どちらも gzip 11.2KB)。名前と依存を変えた版は、pnpm・npm・bun で入れて、React のアプリをビルドできた。
+`@lit/react` を含めても、アプリに入る大きさは変わらない。`@lit-labs/ssr-react` を使った、サーバーでの部品の中身の描画はできなくなる(もともと対応していない)。
+
+ビルドに含めた Lit や Zag.js の著作権表示は、`dist/*/third-party-licenses.md` に残す。圧縮するとコードからは消えるため。
 
 ## 影響
 
 採用に合わせて、次を行った。
 
 - 名前を `@logta/lzt` に変えた(入口・README・React のデモ・React 向けのビルド設定)
-- `@lit/react` を `dependencies` に移した
+- `@lit/react` を `dependencies` に移した(後に、ビルドに含めるように変えた)
 - `repository` と `publishConfig.access: public` を `package.json` に書いた
 - 存在しない `custom-elements.json` を指していた `customElements` を消した
 - 配る中身から `src` と、それを指す `.map` を外した。`tokens.css` は `dist` に置く

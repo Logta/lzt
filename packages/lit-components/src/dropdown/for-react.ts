@@ -36,4 +36,6 @@ export const DropdownItem = createComponent({
   tagName: 'lzt-dropdown-item',
   elementClass: DropdownItemElement,
   react: React
-})
+}) as unknown as React.ForwardRefExoticComponent<
+  DropdownItemProps & React.RefAttributes<DropdownItemElement>
+>

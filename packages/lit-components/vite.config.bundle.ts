@@ -10,6 +10,8 @@ export default defineConfig({
   // ライブラリのビルドでは置き換えられずに残り、ブラウザで例外になる
   define: { 'process.env.NODE_ENV': JSON.stringify('production') },
   build: {
+    // 一緒に入れた Lit などの著作権表示。圧縮で消えるので、別のファイルに残す
+    license: { fileName: 'third-party-licenses.md' },
     outDir: 'dist/bundle',
     lib: {
       entry: resolve(__dirname, 'src/index.ts'),

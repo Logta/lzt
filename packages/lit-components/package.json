@@ -1,6 +1,6 @@
 {
   "name": "@logta/lzt",
-  "version": "0.1.0-beta.1",
+  "version": "0.1.0-beta.2",
   "license": "SEE LICENSE IN LICENSE",
   "repository": {
     "type": "git",
@@ -156,7 +156,6 @@
     "check:package": "node scripts/check-package.mjs"
   },
   "dependencies": {
-    "@lit/react": "^1.0.8",
     "@zag-js/combobox": "^1.49.5",
     "@zag-js/vanilla": "^1.49.5",
     "lit": "^3.3.3"
@@ -179,6 +178,7 @@
   },
   "devDependencies": {
     "@chromatic-com/storybook": "^5.6.2",
+    "@lit/react": "^1.0.8",
     "@storybook/addon-docs": "^11.1.0",
     "@storybook/addon-links": "^11.1.0",
     "@storybook/addon-themes": "^11.1.0",

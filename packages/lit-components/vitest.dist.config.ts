@@ -5,7 +5,7 @@ import { defineConfig } from 'vitest/config'
 export default defineConfig({
   // pnpm test と同時に実行しても、依存の事前バンドルを上書きし合わないように分ける
   cacheDir: 'node_modules/.vite-dist',
-  optimizeDeps: { include: ['react', 'react-dom', 'react-dom/client', '@lit/react', 'lit', 'lit/decorators.js'] },
+  optimizeDeps: { include: ['react', 'react-dom', 'react-dom/client', 'lit', 'lit/decorators.js'] },
   test: {
     include: ['dist-test/**/*.test.ts'],
     browser: {

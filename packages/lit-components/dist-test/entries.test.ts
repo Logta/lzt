@@ -263,7 +263,7 @@ describe('built package', () => {
       .flatMap(code => [...code.matchAll(/(?:from|import)\s*["']([^"'.][^"']*)["']/g)].map(match => match[1]))
     const packages = specifiers.map(name => name.split('/').slice(0, name.startsWith('@') ? 2 : 1).join('/'))
 
-    expect(packages).toContain('@lit/react')
+    expect(packages).toContain('react')
     expect([...new Set(packages)].filter(name => !declared.includes(name))).toEqual([])
   })
 })

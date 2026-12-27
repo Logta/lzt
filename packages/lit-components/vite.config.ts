@@ -11,6 +11,8 @@ export default defineConfig({
     })
   ],
   build: {
+    // 一緒に入れた Lit などの著作権表示。圧縮で消えるので、別のファイルに残す
+    license: { fileName: 'third-party-licenses.md' },
     lib: {
       entry: {
         index: resolve(__dirname, 'src/index.ts'),

@@ -37,6 +37,8 @@ export default defineConfig({
     })
   ],
   build: {
+    // 一緒に入れた Lit などの著作権表示。圧縮で消えるので、別のファイルに残す
+    license: { fileName: 'third-party-licenses.md' },
     outDir: 'dist/react',
     lib: {
       entry: {
@@ -57,7 +59,8 @@ export default defineConfig({
       formats: ['es']
     },
     rollupOptions: {
-      external: ['lit', 'react', '@lit/react'],
+      // @lit/react は一緒に入れる。Node.js では props を渡さない版が選ばれ、jsdom でのアプリのテストで部品が既定値のままになる
+      external: ['lit', 'react'],
       output: {
         preserveModules: false,
         entryFileNames: '[name].js'
