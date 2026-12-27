@@ -480,7 +480,7 @@ function App() {
 - `placeholder`: `string` - 未選択のときの表示
 - `options`: `{ value: string; label: string; disabled?: boolean }[]` - 選択肢を配列で指定する。属性では渡せない。1件以上あるときは、子の `lzt-option` より優先される
 - `open`: `boolean` - 一覧が開いているか
-- `name`、`label` / `help` / `error`、`required` / `disabled` / `invalid`、`size` は、[TextField などと共通](#textfieldtextareaswitch)
+- `name`、`label` / `help` / `error`、`required` / `disabled` / `invalid`、`size` は、[TextField などと共通](#textfieldtextareaswitchslider)
 
 `lzt-option` は `value` と `disabled` を持ちます。`value` が無ければ、文言が値になります。未選択に戻せるようにするには、`value=""` の選択肢を置きます。
 
