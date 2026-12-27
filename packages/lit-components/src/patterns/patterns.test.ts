@@ -116,7 +116,7 @@ describe('patterns', () => {
     const root = await show(destructive.Confirm)
     await userEvent.click(button('INV-002 を削除'))
     await expect.poll(focused).toBe('キャンセル')
-    expect(await axeViolations(root.querySelector('dialog')!)).toEqual([])
+    expect(await axeViolations(root.querySelector('lzt-dialog')!)).toEqual([])
     await userEvent.keyboard('{Escape}')
     await expect.poll(focused).toBe('INV-002 を削除')
     expect(root.querySelectorAll('li')).toHaveLength(3)

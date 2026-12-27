@@ -1,0 +1,140 @@
+/* Dialog styles */
+
+:host {
+  display: contents;
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+/* 置いた場所の文字の指定(折り返しや揃え)を引き継がない */
+dialog {
+  width: min(32rem, 100vw - 2 * var(--_space-lg));
+  max-width: none;
+  max-height: calc(100vh - 2 * var(--_space-lg));
+  max-height: calc(100dvh - 2 * var(--_space-lg));
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--_color-border);
+  border-radius: var(--_radius-panel);
+  background-color: var(--_color-bg);
+  box-shadow: var(--_shadow-panel);
+  color: var(--_color-fg);
+  font-size: var(--_text-md);
+  font-weight: normal;
+  line-height: 1.5;
+  text-align: start;
+  white-space: normal;
+}
+
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+dialog.sm {
+  width: min(24rem, 100vw - 2 * var(--_space-lg));
+}
+
+dialog.lg {
+  width: min(48rem, 100vw - 2 * var(--_space-lg));
+}
+
+dialog::backdrop {
+  background-color: rgb(0 0 0 / 0.5);
+}
+
+#body:focus-visible {
+  outline: 2px solid var(--_color-focus);
+  outline-offset: -2px;
+}
+
+header {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  gap: var(--_space-sm);
+  padding: var(--_space-lg) var(--_space-lg) 0;
+}
+
+header button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--_control-sm);
+  height: var(--_control-sm);
+  /* 記号の右端を、本文の右端に寄せる */
+  margin-inline-end: calc(-1 * var(--_space-xs));
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--_radius-ui);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+header button:hover {
+  background-color: var(--_color-item-hover);
+}
+
+header button:focus-visible {
+  outline: 2px solid var(--_color-focus);
+  outline-offset: 2px;
+}
+
+header button[aria-disabled='true'] {
+  background: none;
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+header svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--_text-xl);
+  overflow-wrap: anywhere;
+}
+
+#body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: var(--_space-lg);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+
+footer {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--_space-sm);
+  padding: var(--_space-md) var(--_space-lg);
+  border-top: 1px solid var(--_color-border);
+}
+
+footer[hidden] {
+  display: none;
+}
+
+/* 拡大したときなど、本文だけをスクロールさせると読める高さが残らない */
+@media (max-height: 24rem) {
+  dialog {
+    overflow-y: auto;
+  }
+
+  #body {
+    flex: none;
+    overflow-y: visible;
+  }
+}

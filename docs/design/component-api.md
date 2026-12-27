@@ -36,6 +36,7 @@ select.addEventListener('change', event => { console.log(event.currentTarget.val
 | `invalid` | 入力に誤りがある | 真偽値 | `false` |
 | `required` | 入力が必須 | 真偽値 | `false` |
 | `open` | 開いている | 真偽値 | `false` |
+| `closedby` | 利用者が閉じられる方法(HTML の `<dialog>` と同じ) | `closerequest` / `any` / `none` | `closerequest` |
 | `name` / `value` | フォームでの名前と値 | 文字列 | 空文字列 |
 | `label` / `help` / `error` | 入力部品の見出し・補足・エラー文 | 文字列 | 空文字列 |
 | `placeholder` | 未入力・未選択のときの表示 | 文字列 | 空文字列 |
@@ -142,6 +143,8 @@ Button の既定は `variant="outline" tone="neutral"` にする。何も指定�
 | --- | --- |
 | (既定) | 中身。ボタンの文言など |
 | `prefix` / `suffix` | 文字の前後のアイコンや単位 |
+| `content` | Tooltip の文言 |
+| `footer` | Dialog の下に並べるボタン |
 | `label` / `help` / `error` | 同じ名前の属性では足りないとき(リンクや強調を含む場合)に使う。両方あれば slot を優先する |
 
 - `::part()` は原則として公開しない。色と書体のトークンでは足りない例が出たら、個別に検討する

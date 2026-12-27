@@ -279,7 +279,7 @@ Goデモアプリケーションは http://localhost:8080 でアクセスでき�
 
 ## 使用方法
 
-アプリでは、使う部品だけを `@lzt/lit-components/wc/部品名` か `@lzt/lit-components/react/部品名` から読み込みます。すべてをまとめて読み込む入口はありません。読み込んだ時点でタグを登録するので、まとめた入口では、使わない部品までアプリに残るためです。部品名は `button` / `text-field` / `textarea` / `select` / `combobox` / `option` / `switch` / `dropdown`(非推奨)です。
+アプリでは、使う部品だけを `@lzt/lit-components/wc/部品名` か `@lzt/lit-components/react/部品名` から読み込みます。すべてをまとめて読み込む入口はありません。読み込んだ時点でタグを登録するので、まとめた入口では、使わない部品までアプリに残るためです。部品名は `button` / `text-field` / `textarea` / `select` / `combobox` / `option` / `switch` / `dialog` / `tooltip` / `dropdown`(非推奨)です。
 
 読み込みを忘れた `<lzt-*>` は、エラーを出さずに中身だけが表示されます。`lzt-option` は、`wc/select` か `wc/combobox` を読み込めば使えます。
 
@@ -521,6 +521,65 @@ function App() {
 - 閉じているとき: `Enter` で、TextField と同じように外側のフォームを送信する
 
 Combobox は [Zag.js](https://zagjs.com/) を使っています。部品ごとに読み込むアプリには、Combobox を使うときだけ入ります。単体のバンドルには、いつも入っています。
+
+### Dialog
+
+後ろの画面を操作させずに、確認や短い入力をしてもらう部品です。どんなときに使うかは [画面の出し方](docs/design/patterns/surfaces.md) と [破壊的な操作](docs/design/patterns/destructive.md) にあります。
+
+```html
+<lzt-dialog id="confirm" label="INV-002 を削除しますか?">
+  みどり印刷への請求書(48,500円)を削除します。元に戻せません。
+  <lzt-button slot="footer">キャンセル</lzt-button>
+  <lzt-button slot="footer" variant="solid" tone="danger">請求書を削除</lzt-button>
+</lzt-dialog>
+```
+
+```js
+confirm.open = true
+confirm.addEventListener('openchange', event => {
+  if (event.target === confirm) { /* 利用者が「×」や Escape で閉じた */ }
+})
+```
+
+**プロパティ:**
+
+- `open`: `boolean` - 開いているか。`false` にするとすぐに閉じ、開いた元の要素へフォーカスが戻る
+- `label`: `string` - 見出し。必ず付ける
+- `size`: `'sm' | 'md' | 'lg'` - 幅。24 / 32 / 48rem で、狭い画面では画面に収まる (デフォルト: `'md'`)
+- `closedby`(プロパティは `closedBy`): `'closerequest' | 'any' | 'none'` - 利用者が閉じられる方法 (デフォルト: `'closerequest'`)
+  - `closerequest`: 右上の「×」、Escape、スマートフォンの戻る操作
+  - `any`: それに加えて、背景を押したとき。書きかけの入力があるときは使わない
+  - `none`: 利用者は閉じられない。処理を実行している間だけ使う
+
+**slot:**
+
+- (既定): 本文。長いときは、本文だけがスクロールする
+- `label`: 見出しに強調などを含むとき
+- `footer`: 下に並べるボタン
+
+**イベント:**
+
+- `openchange`: 利用者の操作で閉じた後に発火。`event.detail.open`。アプリが `open` を変えたときは出ない。中の Select の開閉も届くので、`event.target` で見分ける
+
+開いたときのフォーカスは、`autofocus` の付いた要素、本文の最初の操作、`footer` の最初の操作の順に探し、どれも無ければ「×」に移ります。本文のフォームを `footer` のボタンから送信するには、ボタンに `type="submit" form="フォームの id"` を付けます。`<form method="dialog">` では閉じません。
+
+### Tooltip
+
+ボタンなどに、短い説明を添える部品です。
+
+```html
+<lzt-tooltip>
+  <lzt-button>下書きを保存</lzt-button>
+  <span slot="content">取引先には、まだ送りません</span>
+</lzt-tooltip>
+```
+
+- (既定の slot): 説明を付ける要素を1つ入れる。フォーカスの当たる要素にする
+- `content` の slot: 説明の文言。`<span slot="content">` のように、要素で包む。包まずに書いた文字は、Tooltip ではなく画面に出る。文言が空なら、Tooltip は出ない
+
+ポインターを乗せるか、キーボードでフォーカスすると出ます。Escape か、要素を押すと消えます。説明は、読み上げソフトにも伝わります。
+
+**タッチ操作では出ません。** 読めないと困る内容は、画面に直接書いてください。リンクやボタンも入れられません。アイコンだけのボタンの名前は、Tooltip ではなく `aria-label` で付けます。
 
 ### Dropdown(非推奨)
 

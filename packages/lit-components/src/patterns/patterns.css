@@ -95,17 +95,6 @@
   color: var(--lzt-color-success);
 }
 
-.pattern dialog {
-  box-sizing: border-box;
-  width: min(28rem, calc(100% - 2 * var(--lzt-space-lg)));
-  padding: var(--lzt-space-lg);
-  border: 1px solid var(--lzt-color-border);
-  border-radius: var(--lzt-radius-panel);
-  background: var(--lzt-color-bg);
-  color: var(--lzt-color-fg);
-  box-shadow: var(--lzt-shadow-panel);
-}
-
 .pattern dl {
   display: grid;
   grid-template-columns: auto 1fr;

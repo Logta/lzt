@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/web-components'
 import { html, nothing } from 'lit'
 import '../button/button'
+import '../dialog/dialog'
 import { example, invoices, wait, type Invoice } from './example'
 
 const meta: Meta = { title: 'Patterns/破壊的な操作' }
@@ -45,20 +46,20 @@ export const Undo: Story = {
   }
 }
 
-/** 取り消せない操作だけ確認する。ネイティブの dialog は、Dialog(#68)ができたら置き換える */
+/** 取り消せない操作だけ確認する */
 export const Confirm: Story = {
   render: () => {
     const root = example({ items: invoices, target: null as Invoice | null, deleting: false }, ({ items, target, deleting }, set) => {
-      const dialog = () => root.querySelector('dialog')!
+      const dialog = () => root.querySelector('lzt-dialog')!
       const open = (item: Invoice) => {
         set({ target: item })
-        dialog().showModal()
+        dialog().open = true
       }
       const remove = async () => {
         set({ deleting: true })
         await wait()
         const index = items.indexOf(target!)
-        dialog().close()
+        dialog().open = false
         set({ items: items.filter(item => item !== target), deleting: false })
         // 開いたボタンは行ごと消えたので、隣の行へ移す。無ければ見出しへ
         const buttons = [...root.querySelectorAll<HTMLElement>('li lzt-button')]
@@ -72,20 +73,11 @@ export const Confirm: Story = {
             <lzt-button size="sm" variant="outline" tone="danger" aria-label="${item.id} を削除" @click=${() => open(item)}>削除</lzt-button>
           `)}
         </div>
-        <dialog
-          aria-labelledby="confirm-title"
-          aria-describedby="confirm-text"
-          @cancel=${(event: Event) => deleting && event.preventDefault()}
-        >
-          <div class="stack">
-            <h2 id="confirm-title">${target?.id} を削除しますか?</h2>
-            <p id="confirm-text">${target?.to}への請求書(${target?.amount})を削除します。元に戻せません。</p>
-            <div class="actions">
-              <lzt-button autofocus ?disabled=${deleting} @click=${() => dialog().close()}>キャンセル</lzt-button>
-              <lzt-button variant="solid" tone="danger" ?loading=${deleting} @click=${remove}>請求書を削除</lzt-button>
-            </div>
-          </div>
-        </dialog>`
+        <lzt-dialog label="${target?.id} を削除しますか?" closedby="${deleting ? 'none' : 'closerequest'}">
+          ${target?.to}への請求書(${target?.amount})を削除します。元に戻せません。
+          <lzt-button slot="footer" ?disabled=${deleting} @click=${() => { dialog().open = false }}>キャンセル</lzt-button>
+          <lzt-button slot="footer" variant="solid" tone="danger" ?loading=${deleting} @click=${remove}>請求書を削除</lzt-button>
+        </lzt-dialog>`
     })
     return root
   }
