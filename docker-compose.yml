@@ -23,13 +23,14 @@ services:
       dockerfile: Dockerfile
     container_name: lzt-react-demo
     ports:
-      - "5173:5173"
+      # 開発サーバーとデモは、このマシンからだけ開けるようにする
+      - "127.0.0.1:5173:5173"
     volumes:
       - .:/app
       - /app/node_modules
       - /app/packages/lit-components/node_modules
       - /app/packages/react-demo/node_modules
-    command: pnpm dev:react -- --host 0.0.0.0
+    command: pnpm dev:react --host 0.0.0.0
     environment:
       - NODE_ENV=development
     stdin_open: true
@@ -68,7 +69,7 @@ services:
       dockerfile: Dockerfile.go
     container_name: lzt-demo-go
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     volumes:
       # builderが書き出したバンドルを配信する
       - ./demo-go/static:/app/static:ro

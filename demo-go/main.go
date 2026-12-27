@@ -1,38 +1,39 @@
 package main
 
 import (
+	"bytes"
+	"cmp"
 	"html/template"
 	"log"
 	"net/http"
-	"path/filepath"
+	"os"
+	"time"
 )
 
 func main() {
-	// 静的ファイルの配信設定
-	staticDir := filepath.Join(".", "static")
-	fs := http.FileServer(http.Dir(staticDir))
-	http.Handle("/static/", http.StripPrefix("/static/", fs))
+	server := newServer(os.Getenv("ADDR"))
+	log.Printf("Server starting on http://%s", server.Addr)
+	log.Fatal(server.ListenAndServe())
+}
 
-	// ルートハンドラー
-	http.HandleFunc("/", indexHandler)
+// newServer は、addr を省くと、このマシンからだけ開けるようにする。
+func newServer(addr string) *http.Server {
+	mux := http.NewServeMux()
+	mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
+	mux.HandleFunc("/", indexHandler)
 
-	// サーバー起動
-	port := ":8080"
-	log.Printf("Server starting on http://localhost%s", port)
-	if err := http.ListenAndServe(port, nil); err != nil {
-		log.Fatal(err)
+	return &http.Server{
+		Addr:    cmp.Or(addr, "127.0.0.1:8080"),
+		Handler: mux,
+		// 既定では無制限なので、遅い接続に占有される
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       10 * time.Second,
+		WriteTimeout:      30 * time.Second,
+		IdleTimeout:       time.Minute,
 	}
 }
 
 func indexHandler(w http.ResponseWriter, r *http.Request) {
-	// テンプレートのパース
-	tmpl, err := template.ParseFiles("templates/index.html")
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-		return
-	}
-
-	// データの準備
 	data := struct {
 		Title   string
 		Message string
@@ -41,9 +42,26 @@ func indexHandler(w http.ResponseWriter, r *http.Request) {
 		Message: "Golang + Web Components Demo",
 	}
 
-	// テンプレートの実行
-	if err := tmpl.Execute(w, data); err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+	tmpl, err := template.ParseFiles("templates/index.html")
+	if err != nil {
+		serverError(w, err)
 		return
 	}
+
+	// 途中で失敗したときに、書きかけのページを返さない
+	var page bytes.Buffer
+	if err := tmpl.Execute(&page, data); err != nil {
+		serverError(w, err)
+		return
+	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	if _, err := page.WriteTo(w); err != nil {
+		log.Print(err)
+	}
+}
+
+// serverError は、詳細をログだけに残す。
+func serverError(w http.ResponseWriter, err error) {
+	log.Print(err)
+	http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 }
