@@ -239,7 +239,7 @@ Expected: 5種類の色・ホバー・フォーカス・無効の表示、dropdo
 
 **Interfaces:**
 - Consumes: タスク1の `pnpm test`
-- Produces: `--lzt-color-*` 23個。Tailwind では `--color-` に同じ名前で登録し、`bg-accent`・`text-on-accent` のように使う
+- Produces: `--lzt-color-*` 23個。Tailwind では `--color-` に同じ名前で登録し、`bg-primary`・`text-on-primary` のように使う
 
 - [ ] **Step 1: 検査を書く** — `test/colors.test.mjs`
 
@@ -266,13 +266,13 @@ const contrast = (a, b) => {
   return (hi + 0.05) / (lo + 0.05)
 }
 
-const fills = ['accent', 'neutral', 'neutral-strong', 'success', 'danger']
+const fills = ['primary', 'neutral', 'neutral-strong', 'success', 'danger']
 const textPairs = [
   ...fills.flatMap(f => [[`on-${f}`, f], [`on-${f}`, `${f}-hover`]]),
   ['text', 'surface'], ['text', 'surface-hover'], ['text-selected', 'surface-selected']
 ]
 const linePairs = [
-  ...['border', 'border-hover', 'accent'].map(c => [c, 'surface']),
+  ...['border', 'border-hover', 'primary'].map(c => [c, 'surface']),
   ...['surface', 'surface-hover', 'surface-selected'].map(s => ['focus', s])
 ]
 
@@ -308,7 +308,7 @@ Expected: `colors.test.mjs` が失敗する
 「部品の色の既定値」の `@theme reference` を消し、`@theme inline reference` に `--color-*: initial;` と23個を書く。値は設計書の表から取る。形は次の2通りだけ。
 
 ```css
---color-accent: var(--lzt-color-accent, #2563eb);
+--color-primary: var(--lzt-color-primary, #2563eb);
 --color-surface: var(--lzt-color-surface, light-dark(#ffffff, #111827));
 ```
 
@@ -325,7 +325,7 @@ cssTarget: ['chrome123', 'edge123', 'firefox120', 'safari17.5'],
 | --- | --- |
 | `baseClasses` の `transition-all` | `transition-[background-color,scale]` |
 | `baseClasses` の `focus:outline-none focus:ring-3` | `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus` |
-| `variantClasses` | `bg-X text-on-X enabled:hover:bg-X-hover`。X は default が `neutral`、primary が `accent`、secondary が `neutral-strong`、success と danger は同じ名前。`ring-*` は消す |
+| `variantClasses` | `bg-X text-on-X enabled:hover:bg-X-hover`。X は default が `neutral`、secondary が `neutral-strong`、primary・success・danger は同じ名前。`ring-*` は消す |
 
 クラス名は変数でつながず、省略せずに書く。Tailwind が検出できなくなるため。
 
@@ -336,7 +336,7 @@ cssTarget: ['chrome123', 'edge123', 'firefox120', 'safari17.5'],
 | `triggerClasses` | `bg-white` | `bg-surface text-text` |
 | `triggerClasses` | `transition-[border-color,box-shadow]` | `transition-[border-color]` |
 | `triggerClasses` | `focus:outline-none focus:ring-3 focus:ring-blue-500` | ボタンと同じ `focus-visible:` の3つ |
-| `triggerStateClasses` | 開いているとき `border-blue-500` | `border-accent` |
+| `triggerStateClasses` | 開いているとき `border-blue-500` | `border-primary` |
 | `triggerStateClasses` | 閉じているとき | `border-border hover:border-border-hover` |
 | `contentClasses` | `border-gray-300 bg-white` | `border-border bg-surface` |
 | `itemClasses` | `outline-blue-500` | `outline-focus` |
@@ -359,7 +359,7 @@ Expected: すべて成功する
 | 囲む `div` に `color-scheme: dark` | `rgb(55, 65, 81)` |
 | `light dark` で、OS の設定が dark | `rgb(55, 65, 81)` |
 
-囲む `div` に `--lzt-color-accent: #7c3aed` を書くと、その中の primary だけが `rgb(124, 58, 237)` になる。`:root` に `--color-accent: red` を書いても変わらない。
+囲む `div` に `--lzt-color-primary: #7c3aed` を書くと、その中の primary だけが `rgb(124, 58, 237)` になる。`:root` に `--color-primary: red` を書いても変わらない。
 
 - [ ] **Step 9: 目視する**
 

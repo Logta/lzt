@@ -66,7 +66,7 @@ padding・gap・margin で共有する。今の部品で使う値だけを置き
 
 | 用途 | `--lzt-color-` に続く名前と既定値 |
 | --- | --- |
-| 主な操作 | `accent` `#2563eb` / `accent-hover` `#1d4ed8` / `on-accent` `#ffffff` |
+| 主な操作 | `primary` `#2563eb` / `primary-hover` `#1d4ed8` / `on-primary` `#ffffff` |
 | 控えめ(`default`) | `neutral` `#e5e7eb` / `neutral-hover` `#d1d5db` / `on-neutral` `#1f2937` |
 | 濃い控えめ(`secondary`) | `neutral-strong` `#4b5563` / `neutral-strong-hover` `#374151` / `on-neutral-strong` `#ffffff` |
 | 成功 | `success` `#15803d` / `success-hover` `#166534` / `on-success` `#ffffff` |
@@ -129,7 +129,7 @@ WCAG 2.2 AA を満たすため、次の色を変える。ほかの色の組み�
 
 - **定義:** `src/styles/tokens.css` を新しく作り、`:root, :host { ... }` に寸法のトークンを書く。文書に読み込めば `:root`、部品に埋め込めば `:host` に効くので、値の定義は1か所で済む
 - **部品への埋め込み:** `BaseElement` の共通スタイルに含める。`:host` に値を持つため、アプリが `:root` で変えても部品には影響しない。`lzt-button { --lzt-space-4: ... }` のような直接の上書きは防げないため、対象外の使い方として文書に書く
-- **色の既定値:** `:host` には定義せず、`@theme inline reference` に `var(--lzt-color-accent, #2563eb)` の形で書く。`:host` に置くと、アプリが `:root` などで変えた値が届かなくなる。dark を持つ色は `light-dark(light の値, dark の値)` にする
+- **色の既定値:** `:host` には定義せず、`@theme inline reference` に `var(--lzt-color-primary, #2563eb)` の形で書く。`:host` に置くと、アプリが `:root` などで変えた値が届かなくなる。dark を持つ色は `light-dark(light の値, dark の値)` にする
 - **色は `tokens.css` に入れない:** Vite の既定のビルドは `light-dark()` を別の書き方に変換する。色を配ると、アプリ側のビルドで変換され、部品の背景が透明になることを試作で確認した。部品と同じ色を画面でも使いたいアプリは、`--lzt-color-*` を自分で定義し、部品と画面の両方に効かせる
 - **ビルドの対象:** 同じ変換を防ぐため、4つの Vite の設定で `build.cssTarget` を `chrome123`・`edge123`・`firefox120`・`safari17.5` にする。これが対応ブラウザの下限になるため、README に書く
 - **Tailwind の既定の色:** 無効にする。アプリの `--color-*` は部品に影響しなくなる
