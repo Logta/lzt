@@ -1,14 +1,14 @@
 import { css, html, unsafeCSS, type PropertyValues } from 'lit'
 import { customElement } from 'lit/decorators.js'
-import { ListControlElement, type LztOptionData } from '../utils/list-control.js'
+import { ListControlElement, type OptionData } from '../utils/list-control.js'
 import styles from './select.css?inline'
 
-export type { LztOptionData } from '../utils/list-control.js'
+export type { OptionData } from '../utils/list-control.js'
 
 const gap = 4
 
 @customElement('lzt-select')
-export class LztSelect extends ListControlElement {
+export class Select extends ListControlElement {
   static styles = [...ListControlElement.styles, css`${unsafeCSS(styles)}`]
 
   private typed = ''
@@ -113,7 +113,7 @@ export class LztSelect extends ListControlElement {
     else this.show()
   }
 
-  private choose(item: LztOptionData) {
+  private choose(item: OptionData) {
     if (item.disabled) return
     this.setByUser(item.value)
     this.hide()
@@ -240,6 +240,6 @@ export class LztSelect extends ListControlElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'lzt-select': LztSelect
+    'lzt-select': Select
   }
 }

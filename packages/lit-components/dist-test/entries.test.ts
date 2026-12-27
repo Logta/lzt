@@ -5,54 +5,67 @@ import { createRoot } from 'react-dom/client'
 import { describe, expect, it } from 'vitest'
 import manifest from '../package.json'
 
+const wcEntries = import.meta.glob<object>('../dist/wc/*.js')
+const reactEntries = import.meta.glob<object>('../dist/react/*.js')
 const reactOutputs = import.meta.glob<string>('../dist/react/*.js', { query: '?raw', import: 'default', eager: true })
 
 describe('built package', () => {
-  it('loads the react and wc entries together, with one definition per element', async () => {
-    const reactButton = await import('@lzt/lit-components/react/button')
-    const wc = await import('@lzt/lit-components/wc')
-    const react = await import('@lzt/lit-components/react')
-    const reactDropdown = await import('@lzt/lit-components/react/dropdown')
-    const wcButton = await import('@lzt/lit-components/wc/button')
+  it('has one entry per component, and none that loads all of them', () => {
+    const entries = Object.keys(manifest.exports)
+    expect(entries.filter(name => ['.', './wc', './react'].includes(name))).toEqual([])
+    const names = (kind: string) => entries.filter(name => name.startsWith(`./${kind}/`)).map(name => name.split('/')[2])
+    expect(names('wc')).toContain('button')
+    expect(names('react')).toEqual(names('wc'))
+    expect(manifest).not.toHaveProperty('main')
+  })
 
-    expect(customElements.get('lzt-button')).toBe(wc.LztButton)
-    expect(customElements.get('lzt-dropdown')).toBe(wc.LztDropdown)
-    expect(react.LztButton).toBe(wc.LztButton)
-    expect(react.LztDropdownItem).toBe(wc.LztDropdownItem)
-    expect(wcButton.LztButton).toBe(wc.LztButton)
-    expect((await import('@lzt/lit-components/wc/text-field')).LztTextField).toBe(wc.LztTextField)
-    expect((await import('@lzt/lit-components/wc/textarea')).LztTextarea).toBe(wc.LztTextarea)
-    expect((await import('@lzt/lit-components/wc/switch')).LztSwitch).toBe(wc.LztSwitch)
-    expect((await import('@lzt/lit-components/wc/select')).LztSelect).toBe(wc.LztSelect)
-    expect((await import('@lzt/lit-components/wc/option')).LztOption).toBe(wc.LztOption)
-    expect(react.LztSelect).toBe(wc.LztSelect)
-    expect((await import('@lzt/lit-components/wc/combobox')).LztCombobox).toBe(wc.LztCombobox)
-    expect(react.LztCombobox).toBe(wc.LztCombobox)
+  it('names the components the same for both, without a prefix or suffix', async () => {
+    const expected: Record<string, string[]> = {
+      button: ['Button'], dropdown: ['Dropdown', 'DropdownItem'], 'text-field': ['TextField'], textarea: ['Textarea'],
+      select: ['Select'], combobox: ['Combobox'], option: ['Option'], switch: ['Switch']
+    }
+    const all = { wc: wcEntries, react: reactEntries }
+    for (const [kind, entries] of Object.entries(all)) {
+      const names = Object.keys(manifest.exports).filter(name => name.startsWith(`./${kind}/`)).map(name => name.split('/')[2])
+      const found = await Promise.all(names.map(async name => [name, Object.keys(await entries[`../dist/${kind}/${name}.js`]()).sort()]))
+      expect([kind, Object.fromEntries(found)]).toEqual([kind, expected])
+    }
+  })
+
+  it('loads the react and wc entries together, with one definition per element', async () => {
+    const react = await import('@lzt/lit-components/react/button')
+    const reactDropdown = await import('@lzt/lit-components/react/dropdown')
+    const { Button } = await import('@lzt/lit-components/wc/button')
+    const { Dropdown } = await import('@lzt/lit-components/wc/dropdown')
+
+    expect(customElements.get('lzt-button')).toBe(Button)
+    expect(customElements.get('lzt-dropdown')).toBe(Dropdown)
 
     const root = createRoot(document.body.appendChild(document.createElement('div')))
     flushSync(() => root.render(createElement('div', null,
-      createElement(reactButton.LztButtonReact, { variant: 'solid', tone: 'accent' }, 'x'),
-      createElement(reactDropdown.LztDropdownReact, { label: 'pick' })
+      createElement(react.Button, { variant: 'solid', tone: 'accent' }, 'x'),
+      createElement(reactDropdown.Dropdown, { label: 'pick' })
     )))
-    expect(document.querySelector('lzt-button')).toBeInstanceOf(wc.LztButton)
-    expect(document.querySelector('lzt-dropdown')).toBeInstanceOf(wc.LztDropdown)
+    expect(document.querySelector('lzt-button')).toBeInstanceOf(Button)
+    expect(document.querySelector('lzt-dropdown')).toBeInstanceOf(Dropdown)
     root.unmount()
   })
 
   it('gives React the value of a text field in onInput and onChange, and its name to the form', async () => {
-    const { LztTextFieldReact } = await import('@lzt/lit-components/react/text-field')
-    const { LztSwitchReact, LztTextareaReact } = await import('@lzt/lit-components/react')
+    const { TextField } = await import('@lzt/lit-components/react/text-field')
+    const { Textarea } = await import('@lzt/lit-components/react/textarea')
+    const { Switch } = await import('@lzt/lit-components/react/switch')
     const seen: string[] = []
     const container = document.body.appendChild(document.createElement('form'))
     const root = createRoot(container)
     flushSync(() => root.render([
-      createElement(LztTextFieldReact, {
+      createElement(TextField, {
         key: 't', name: 'title', label: 'Title', value: 'a', className: 'wide',
         onInput: event => seen.push(`input ${event.currentTarget.value}`),
         onChange: event => seen.push(`change ${event.currentTarget.value}`)
       }),
-      createElement(LztTextareaReact, { key: 'a', name: 'body', value: 'b' }),
-      createElement(LztSwitchReact, { key: 's', name: 'on', checked: true })
+      createElement(Textarea, { key: 'a', name: 'body', value: 'b' }),
+      createElement(Switch, { key: 's', name: 'on', checked: true })
     ]))
     const field = container.querySelector('lzt-text-field')!
     await field.updateComplete
@@ -70,18 +83,18 @@ describe('built package', () => {
   })
 
   it('gives React the value and the open state of a select, with options as children or as a property', async () => {
-    const { LztSelectReact } = await import('@lzt/lit-components/react/select')
-    const { LztOptionReact } = await import('@lzt/lit-components/react/option')
+    const { Select } = await import('@lzt/lit-components/react/select')
+    const { Option } = await import('@lzt/lit-components/react/option')
     const seen: unknown[] = []
     const container = document.body.appendChild(document.createElement('form'))
     const root = createRoot(container)
     flushSync(() => root.render([
-      createElement(LztSelectReact, {
+      createElement(Select, {
         key: 'c', name: 'children', label: 'Children', value: 'b',
         onChange: event => seen.push(event.currentTarget.value),
         onOpenChange: event => seen.push(event.detail.open)
-      }, createElement(LztOptionReact, { value: 'a' }, 'A'), createElement(LztOptionReact, { value: 'b' }, 'B')),
-      createElement(LztSelectReact, { key: 'p', name: 'property', value: 'c', options: [{ value: 'c', label: 'C' }] })
+      }, createElement(Option, { value: 'a' }, 'A'), createElement(Option, { value: 'b' }, 'B')),
+      createElement(Select, { key: 'p', name: 'property', value: 'c', options: [{ value: 'c', label: 'C' }] })
     ]))
     await new Promise(resolve => setTimeout(resolve))
     const [children, property] = container.querySelectorAll('lzt-select')
@@ -96,11 +109,11 @@ describe('built package', () => {
   })
 
   it('gives React the value of a combobox, with options as a property', async () => {
-    const { LztComboboxReact } = await import('@lzt/lit-components/react/combobox')
+    const { Combobox } = await import('@lzt/lit-components/react/combobox')
     const seen: unknown[] = []
     const container = document.body.appendChild(document.createElement('form'))
     const root = createRoot(container)
-    flushSync(() => root.render(createElement(LztComboboxReact, {
+    flushSync(() => root.render(createElement(Combobox, {
       name: 'x', label: 'X', value: 'a', options: [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }],
       onChange: event => seen.push(event.currentTarget.value)
     })))
@@ -141,7 +154,7 @@ describe('built package', () => {
   })
 
   it('switches the theme for a part of the page', async () => {
-    await import('@lzt/lit-components/wc')
+    await import('@lzt/lit-components/wc/button')
     document.body.innerHTML = ['light', 'dark'].map(theme =>
       `<div data-lzt-theme="${theme}"><lzt-button variant="solid" tone="accent">x</lzt-button></div>`).join('')
     const buttons = [...document.querySelectorAll('lzt-button')]

@@ -279,6 +279,10 @@ Goデモアプリケーションは http://localhost:8080 でアクセスでき�
 
 ## 使用方法
 
+アプリでは、使う部品だけを `@lzt/lit-components/wc/部品名` か `@lzt/lit-components/react/部品名` から読み込みます。すべてをまとめて読み込む入口はありません。読み込んだ時点でタグを登録するので、まとめた入口では、使わない部品までアプリに残るためです。部品名は `button` / `text-field` / `textarea` / `select` / `combobox` / `option` / `switch` / `dropdown`(非推奨)です。
+
+読み込みを忘れた `<lzt-*>` は、エラーを出さずに中身だけが表示されます。`lzt-option` は、`wc/select` か `wc/combobox` を読み込めば使えます。
+
 ### 1. Vanilla JavaScript / HTML (Web Components)
 
 ```html
@@ -286,7 +290,8 @@ Goデモアプリケーションは http://localhost:8080 でアクセスでき�
 <html>
   <head>
     <script type="module">
-      import '@lzt/lit-components/wc';
+      import '@lzt/lit-components/wc/button';
+      import '@lzt/lit-components/wc/select';
     </script>
   </head>
   <body>
@@ -305,7 +310,9 @@ Goデモアプリケーションは http://localhost:8080 でアクセスでき�
 `react`(18 または 19)と `@lit/react` を、アプリ側でインストールしてください。CI で確かめているのは React 19 だけです。React 17 以前のアプリでは、`wc` の入口だけを使う場合も、npm では `--legacy-peer-deps` を付けないとインストールできません。
 
 ```tsx
-import { LztButtonReact, LztSelectReact, LztOptionReact } from '@lzt/lit-components/react';
+import { Button } from '@lzt/lit-components/react/button';
+import { Option } from '@lzt/lit-components/react/option';
+import { Select } from '@lzt/lit-components/react/select';
 
 function App() {
   const handleClick = () => {
@@ -314,31 +321,40 @@ function App() {
 
   return (
     <div>
-      <LztButtonReact
+      <Button
         variant="solid"
         tone="accent"
         onClick={handleClick}
       >
         Click me
-      </LztButtonReact>
+      </Button>
 
-      <LztSelectReact
+      <Select
         label="Option"
         placeholder="Select an option"
         onChange={event => console.log('Selected:', event.currentTarget.value)}
       >
-        <LztOptionReact value="1">Option 1</LztOptionReact>
-        <LztOptionReact value="2">Option 2</LztOptionReact>
-      </LztSelectReact>
+        <Option value="1">Option 1</Option>
+        <Option value="2">Option 2</Option>
+      </Select>
     </div>
   );
 }
 ```
 
+`ref` の型には、要素のクラスを使います。ラッパーと同じ名前なので、別名を付けて読み込みます。
+
+```tsx
+import type { Button as ButtonElement } from '@lzt/lit-components/wc/button';
+
+const ref = useRef<ButtonElement>(null);
+```
+
 ### 3. React (Web Componentsを直接使用)
 
 ```tsx
-import '@lzt/lit-components/wc';
+import '@lzt/lit-components/wc/button';
+import '@lzt/lit-components/wc/select';
 
 function App() {
   return (
@@ -504,7 +520,7 @@ function App() {
 - 開いているとき: `↓` / `↑` / `Home` / `End` で移動し、`Enter` で選ぶ。`Escape` / `Tab` で選ばずに閉じる
 - 閉じているとき: `Enter` で、TextField と同じように外側のフォームを送信する
 
-Combobox は [Zag.js](https://zagjs.com/) を使っています。`@lzt/lit-components/wc` はすべての部品を読み込むので、使わないアプリは `@lzt/lit-components/wc/button` のように部品ごとの入口を使うと、含まずに済みます。
+Combobox は [Zag.js](https://zagjs.com/) を使っています。部品ごとに読み込むアプリには、Combobox を使うときだけ入ります。単体のバンドルには、いつも入っています。
 
 ### Dropdown(非推奨)
 
@@ -614,7 +630,7 @@ export class MyComponent extends BaseElement {
 Reactアプリケーションで使用する場合は、以下のようにインポートします：
 
 ```tsx
-import '@lzt/lit-components'
+import '@lzt/lit-components/wc/button'
 
 function App() {
   const handleClick = () => {

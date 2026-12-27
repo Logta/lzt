@@ -1,10 +1,10 @@
 import React from 'react'
 import { createComponent } from '@lit/react'
-import { LztTextField, type LztTextFieldType } from './text-field.js'
+import { TextField as TextFieldElement, type TextFieldType } from './text-field.js'
 
-type LztTextFieldEvent = Event & { currentTarget: LztTextField }
+type TextFieldEvent = Event & { currentTarget: TextFieldElement }
 
-export interface LztTextFieldProps extends Omit<React.HTMLAttributes<LztTextField>, 'onInput' | 'onChange'> {
+export interface TextFieldProps extends Omit<React.HTMLAttributes<TextFieldElement>, 'onInput' | 'onChange'> {
   name?: string
   label?: string
   help?: string
@@ -19,19 +19,19 @@ export interface LztTextFieldProps extends Omit<React.HTMLAttributes<LztTextFiel
   minLength?: number
   maxLength?: number
   autocomplete?: string
-  type?: LztTextFieldType
+  type?: TextFieldType
   min?: string | number
   max?: string | number
   step?: string | number
   pattern?: string
-  onInput?: (event: LztTextFieldEvent) => void
+  onInput?: (event: TextFieldEvent) => void
   /** ネイティブの change と同じく、値が確定したときに呼ばれる。React の onChange のように入力のたびではない */
-  onChange?: (event: LztTextFieldEvent) => void
+  onChange?: (event: TextFieldEvent) => void
 }
 
-const LztTextFieldReactBase = createComponent({
+const TextFieldBase = createComponent({
   tagName: 'lzt-text-field',
-  elementClass: LztTextField,
+  elementClass: TextFieldElement,
   react: React,
   events: {
     onInput: 'input',
@@ -40,6 +40,6 @@ const LztTextFieldReactBase = createComponent({
 })
 
 // Type assertion to give the events the type of the element
-export const LztTextFieldReact = LztTextFieldReactBase as unknown as React.ForwardRefExoticComponent<
-  LztTextFieldProps & React.RefAttributes<LztTextField>
+export const TextField = TextFieldBase as unknown as React.ForwardRefExoticComponent<
+  TextFieldProps & React.RefAttributes<TextFieldElement>
 >

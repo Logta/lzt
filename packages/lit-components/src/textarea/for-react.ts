@@ -1,10 +1,10 @@
 import React from 'react'
 import { createComponent } from '@lit/react'
-import { LztTextarea } from './textarea.js'
+import { Textarea as TextareaElement } from './textarea.js'
 
-type LztTextareaEvent = Event & { currentTarget: LztTextarea }
+type TextareaEvent = Event & { currentTarget: TextareaElement }
 
-export interface LztTextareaProps extends Omit<React.HTMLAttributes<LztTextarea>, 'onInput' | 'onChange'> {
+export interface TextareaProps extends Omit<React.HTMLAttributes<TextareaElement>, 'onInput' | 'onChange'> {
   name?: string
   label?: string
   help?: string
@@ -20,14 +20,14 @@ export interface LztTextareaProps extends Omit<React.HTMLAttributes<LztTextarea>
   maxLength?: number
   autocomplete?: string
   rows?: number
-  onInput?: (event: LztTextareaEvent) => void
+  onInput?: (event: TextareaEvent) => void
   /** ネイティブの change と同じく、値が確定したときに呼ばれる。React の onChange のように入力のたびではない */
-  onChange?: (event: LztTextareaEvent) => void
+  onChange?: (event: TextareaEvent) => void
 }
 
-const LztTextareaReactBase = createComponent({
+const TextareaBase = createComponent({
   tagName: 'lzt-textarea',
-  elementClass: LztTextarea,
+  elementClass: TextareaElement,
   react: React,
   events: {
     onInput: 'input',
@@ -36,6 +36,6 @@ const LztTextareaReactBase = createComponent({
 })
 
 // Type assertion to give the events the type of the element
-export const LztTextareaReact = LztTextareaReactBase as unknown as React.ForwardRefExoticComponent<
-  LztTextareaProps & React.RefAttributes<LztTextarea>
+export const Textarea = TextareaBase as unknown as React.ForwardRefExoticComponent<
+  TextareaProps & React.RefAttributes<TextareaElement>
 >

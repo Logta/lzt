@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { LztButtonReact } from '@lzt/lit-components/react/button'
-import { LztOptionReact } from '@lzt/lit-components/react/option'
-import { LztSelectReact } from '@lzt/lit-components/react/select'
+import { Button } from '@lzt/lit-components/react/button'
+import { Option } from '@lzt/lit-components/react/option'
+import { Select } from '@lzt/lit-components/react/select'
 import styles from './App.module.css'
 
 function App() {
@@ -29,21 +29,21 @@ function App() {
               Clicks: <span className={styles.valueHighlight}>{buttonClicks}</span>
             </p>
             <div className={styles.buttonGroup}>
-              <LztButtonReact variant="solid" tone="accent" onClick={handleButtonClick}>
+              <Button variant="solid" tone="accent" onClick={handleButtonClick}>
                 Primary Button
-              </LztButtonReact>
-              <LztButtonReact onClick={handleButtonClick}>
+              </Button>
+              <Button onClick={handleButtonClick}>
                 Default Button
-              </LztButtonReact>
-              <LztButtonReact variant="ghost" onClick={handleButtonClick}>
+              </Button>
+              <Button variant="ghost" onClick={handleButtonClick}>
                 Ghost Button
-              </LztButtonReact>
-              <LztButtonReact variant="outline" tone="danger" onClick={handleButtonClick}>
+              </Button>
+              <Button variant="outline" tone="danger" onClick={handleButtonClick}>
                 Danger Button
-              </LztButtonReact>
-              <LztButtonReact disabled>
+              </Button>
+              <Button disabled>
                 Disabled Button
-              </LztButtonReact>
+              </Button>
             </div>
           </section>
 
@@ -58,24 +58,24 @@ function App() {
                 {selectedValue || 'None'}
               </span>
             </p>
-            <LztSelectReact
+            <Select
               label="Option"
               placeholder="Select an option"
               onChange={event => setSelectedValue(event.currentTarget.value)}
             >
-              <LztOptionReact value="option1">
+              <Option value="option1">
                 Option 1
-              </LztOptionReact>
-              <LztOptionReact value="option2">
+              </Option>
+              <Option value="option2">
                 Option 2
-              </LztOptionReact>
-              <LztOptionReact value="option3">
+              </Option>
+              <Option value="option3">
                 Option 3
-              </LztOptionReact>
-              <LztOptionReact value="option4">
+              </Option>
+              <Option value="option4">
                 Option 4
-              </LztOptionReact>
-            </LztSelectReact>
+              </Option>
+            </Select>
           </section>
 
           {/* Info Section */}

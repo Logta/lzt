@@ -1,10 +1,10 @@
 import React from 'react'
 import { createComponent } from '@lit/react'
-import { LztSwitch } from './switch.js'
+import { Switch as SwitchElement } from './switch.js'
 
-type LztSwitchEvent = Event & { currentTarget: LztSwitch }
+type SwitchEvent = Event & { currentTarget: SwitchElement }
 
-export interface LztSwitchProps extends Omit<React.HTMLAttributes<LztSwitch>, 'onInput' | 'onChange'> {
+export interface SwitchProps extends Omit<React.HTMLAttributes<SwitchElement>, 'onInput' | 'onChange'> {
   name?: string
   label?: string
   help?: string
@@ -15,14 +15,14 @@ export interface LztSwitchProps extends Omit<React.HTMLAttributes<LztSwitch>, 'o
   size?: 'sm' | 'md' | 'lg'
   checked?: boolean
   value?: string
-  onInput?: (event: LztSwitchEvent) => void
+  onInput?: (event: SwitchEvent) => void
   /** ネイティブの change と同じく、値が確定したときに呼ばれる。React の onChange のように入力のたびではない */
-  onChange?: (event: LztSwitchEvent) => void
+  onChange?: (event: SwitchEvent) => void
 }
 
-const LztSwitchReactBase = createComponent({
+const SwitchBase = createComponent({
   tagName: 'lzt-switch',
-  elementClass: LztSwitch,
+  elementClass: SwitchElement,
   react: React,
   events: {
     onInput: 'input',
@@ -31,6 +31,6 @@ const LztSwitchReactBase = createComponent({
 })
 
 // Type assertion to give the events the type of the element
-export const LztSwitchReact = LztSwitchReactBase as unknown as React.ForwardRefExoticComponent<
-  LztSwitchProps & React.RefAttributes<LztSwitch>
+export const Switch = SwitchBase as unknown as React.ForwardRefExoticComponent<
+  SwitchProps & React.RefAttributes<SwitchElement>
 >

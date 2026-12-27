@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { axeViolations, mount, settle } from '../test/utils'
 import './dropdown'
-import type { LztDropdown, LztDropdownItem } from './dropdown'
+import type { Dropdown, DropdownItem } from './dropdown'
 
 const markup = (attributes = '') => `
   <lzt-dropdown label="pick" ${attributes}>
@@ -11,14 +11,14 @@ const markup = (attributes = '') => `
     <lzt-dropdown-item value="z">Z</lzt-dropdown-item>
   </lzt-dropdown>`
 
-const render = (attributes = '') => mount<LztDropdown>(markup(attributes))
-const trigger = (el: LztDropdown) => el.shadowRoot!.querySelector<HTMLButtonElement>('.dropdown-trigger')!
-const label = (el: LztDropdown) => trigger(el).querySelector('.dropdown-trigger-label')!.textContent
-const options = (el: LztDropdown) => [...el.shadowRoot!.querySelectorAll<HTMLElement>('[role="option"]')]
-const focused = (el: LztDropdown) => (el.shadowRoot!.activeElement as HTMLElement | null) ?? null
-const item = (el: LztDropdown, index: number) => el.children[index] as LztDropdownItem
+const render = (attributes = '') => mount<Dropdown>(markup(attributes))
+const trigger = (el: Dropdown) => el.shadowRoot!.querySelector<HTMLButtonElement>('.dropdown-trigger')!
+const label = (el: Dropdown) => trigger(el).querySelector('.dropdown-trigger-label')!.textContent
+const options = (el: Dropdown) => [...el.shadowRoot!.querySelectorAll<HTMLElement>('[role="option"]')]
+const focused = (el: Dropdown) => (el.shadowRoot!.activeElement as HTMLElement | null) ?? null
+const item = (el: Dropdown, index: number) => el.children[index] as DropdownItem
 
-async function open(el: LztDropdown) {
+async function open(el: Dropdown) {
   trigger(el).click()
   await settle()
 }
@@ -93,7 +93,7 @@ describe('lzt-dropdown', () => {
   describe('when options is not an array', () => {
     // Solid 2 passes values as attributes by default, which gives options="[object Object]"
     it.each(['[object Object]', '{"a":1}', '"abc"', 'null', ''])('shows the child items (attribute %j)', async value => {
-      const el = await mount<LztDropdown>(markup(`options='${value}' value="y"`))
+      const el = await mount<Dropdown>(markup(`options='${value}' value="y"`))
       expect(label(el)).toBe('Y')
       await open(el)
       expect(options(el).map(option => option.dataset.value)).toEqual(['x', 'y', 'z'])
@@ -118,8 +118,8 @@ describe('lzt-dropdown', () => {
 
   describe('when an item value changes later', () => {
     const ways = {
-      property: (target: LztDropdownItem, value: string) => { target.value = value },
-      attribute: (target: LztDropdownItem, value: string) => target.setAttribute('value', value)
+      property: (target: DropdownItem, value: string) => { target.value = value },
+      attribute: (target: DropdownItem, value: string) => target.setAttribute('value', value)
     }
 
     it.each(Object.entries(ways))('updates the open list (%s)', async (_name, change) => {

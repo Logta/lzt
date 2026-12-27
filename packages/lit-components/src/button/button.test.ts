@@ -2,21 +2,21 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cdp, userEvent } from 'vitest/browser'
 import { axeViolations, mount, pointerAway, settle } from '../test/utils'
 import './button'
-import type { LztButton } from './button'
+import type { Button } from './button'
 
-const inner = (host: LztButton) => host.shadowRoot!.querySelector('button')!
+const inner = (host: Button) => host.shadowRoot!.querySelector('button')!
 const variants = ['solid', 'outline', 'ghost'] as const
 const tones = ['neutral', 'accent', 'danger', 'success'] as const
 const combinations = variants.flatMap(variant => tones.map(tone => ({ variant, tone })))
 
 /** What the variant, tone and size decide about the visible button. */
-function look(host: LztButton) {
+function look(host: Button) {
   const button = inner(host)
   button.style.transition = 'none'
   const { backgroundColor, color, borderTopColor, minHeight, fontSize, paddingLeft } = getComputedStyle(button)
   return { backgroundColor, color, borderTopColor, minHeight, fontSize, paddingLeft }
 }
-const lookOf = async (attributes: string) => look(await mount<LztButton>(`<lzt-button ${attributes}>x</lzt-button>`))
+const lookOf = async (attributes: string) => look(await mount<Button>(`<lzt-button ${attributes}>x</lzt-button>`))
 
 beforeEach(pointerAway)
 afterEach(() => vi.restoreAllMocks())
@@ -35,7 +35,7 @@ describe('lzt-button', () => {
     // Not a name of ours, but every object has it
     expect(await lookOf('variant="toString" tone="constructor" size="valueOf"')).toEqual(standard)
 
-    const button = await mount<LztButton>('<lzt-button variant="solid" tone="danger" size="lg">x</lzt-button>')
+    const button = await mount<Button>('<lzt-button variant="solid" tone="danger" size="lg">x</lzt-button>')
     Object.assign(button, { variant: undefined, tone: undefined, size: undefined })
     await settle()
     expect(look(button)).toEqual(standard)
@@ -43,20 +43,20 @@ describe('lzt-button', () => {
 
   it.each([['sm', 32, '14px'], ['md', 40, '16px'], ['lg', 48, '18px']])('has the height and text of size %s', async (size, height, text) => {
     for (const variant of variants) {
-      const button = await mount<LztButton>(`<lzt-button variant="${variant}" size="${size}">x</lzt-button>`)
+      const button = await mount<Button>(`<lzt-button variant="${variant}" size="${size}">x</lzt-button>`)
       expect(inner(button).getBoundingClientRect().height).toBe(height)
       expect(look(button).fontSize).toBe(text)
     }
   })
 
   it('grows instead of cutting off text that wraps', async () => {
-    const button = await mount<LztButton>('<lzt-button style="width: 80px">several words that wrap</lzt-button>')
+    const button = await mount<Button>('<lzt-button style="width: 80px">several words that wrap</lzt-button>')
     expect(inner(button).scrollHeight).toBeLessThanOrEqual(inner(button).getBoundingClientRect().height)
     expect(inner(button).getBoundingClientRect().height).toBeGreaterThan(40)
   })
 
   it('puts prefix and suffix around the text', async () => {
-    const button = await mount<LztButton>(
+    const button = await mount<Button>(
       '<lzt-button><i slot="suffix">after</i><span>text</span><i slot="prefix">before</i></lzt-button>'
     )
     const left = (selector: string) => button.querySelector(selector)!.getBoundingClientRect().left
@@ -65,7 +65,7 @@ describe('lzt-button', () => {
   })
 
   it('is square and centered with only an icon', async () => {
-    const button = await mount<LztButton>('<lzt-button aria-label="Close"><svg slot="prefix" aria-hidden="true"></svg></lzt-button>')
+    const button = await mount<Button>('<lzt-button aria-label="Close"><svg slot="prefix" aria-hidden="true"></svg></lzt-button>')
     const box = inner(button).getBoundingClientRect()
     const icon = button.querySelector('svg')!.getBoundingClientRect()
     expect([box.width, box.height]).toEqual([40, 40])
@@ -73,7 +73,7 @@ describe('lzt-button', () => {
   })
 
   it('dispatches a native click', async () => {
-    const button = await mount<LztButton>('<lzt-button>x</lzt-button>')
+    const button = await mount<Button>('<lzt-button>x</lzt-button>')
     const onClick = vi.fn()
     button.addEventListener('click', onClick)
     await userEvent.click(button)
@@ -81,7 +81,7 @@ describe('lzt-button', () => {
   })
 
   it('is clicked when it is held down at its edge', async () => {
-    const button = await mount<LztButton>('<lzt-button size="lg">a rather long label for a button</lzt-button>')
+    const button = await mount<Button>('<lzt-button size="lg">a rather long label for a button</lzt-button>')
     const onClick = vi.fn()
     button.addEventListener('click', onClick)
     await userEvent.click(button, { position: { x: 1, y: 24 }, delay: 300 })
@@ -89,7 +89,7 @@ describe('lzt-button', () => {
   })
 
   it('dispatches button-click with the original event', async () => {
-    const button = await mount<LztButton>('<lzt-button>x</lzt-button>')
+    const button = await mount<Button>('<lzt-button>x</lzt-button>')
     const onClick = vi.fn()
     button.addEventListener('button-click', event => onClick((event as CustomEvent).detail.originalEvent.type))
     inner(button).click()
@@ -97,7 +97,7 @@ describe('lzt-button', () => {
   })
 
   it('activates with Enter and Space', async () => {
-    const button = await mount<LztButton>('<lzt-button>x</lzt-button>')
+    const button = await mount<Button>('<lzt-button>x</lzt-button>')
     const onClick = vi.fn()
     button.addEventListener('click', onClick)
     button.focus()
@@ -108,7 +108,7 @@ describe('lzt-button', () => {
   })
 
   it('does nothing while disabled', async () => {
-    const button = await mount<LztButton>('<lzt-button disabled>x</lzt-button>')
+    const button = await mount<Button>('<lzt-button disabled>x</lzt-button>')
     const onClick = vi.fn()
     button.addEventListener('click', onClick)
     button.addEventListener('button-click', onClick)
@@ -128,7 +128,7 @@ describe('lzt-button', () => {
   })
 
   it.each(combinations)('has no accessibility violations at rest, hovered and focused: $variant $tone', async ({ variant, tone }) => {
-    const button = await mount<LztButton>(`<lzt-button variant="${variant}" tone="${tone}">Label</lzt-button>`)
+    const button = await mount<Button>(`<lzt-button variant="${variant}" tone="${tone}">Label</lzt-button>`)
     inner(button).style.transition = 'none'
     expect(await axeViolations(button)).toEqual([])
     await userEvent.hover(button)
@@ -151,7 +151,7 @@ describe('lzt-button focus and name', () => {
   })
 
   it('draws an outline for the keyboard, and none for the mouse', async () => {
-    const button = await mount<LztButton>('<lzt-button>x</lzt-button>')
+    const button = await mount<Button>('<lzt-button>x</lzt-button>')
     await userEvent.click(button)
     expect(button.shadowRoot!.activeElement).toBe(inner(button))
     expect(getComputedStyle(inner(button)).outlineStyle).toBe('none')
@@ -164,7 +164,7 @@ describe('lzt-button focus and name', () => {
   })
 
   it('passes the aria-label of the host on to the native button', async () => {
-    const button = await mount<LztButton>('<lzt-button aria-label="Close"><svg slot="prefix" aria-hidden="true"></svg></lzt-button>')
+    const button = await mount<Button>('<lzt-button aria-label="Close"><svg slot="prefix" aria-hidden="true"></svg></lzt-button>')
     expect(inner(button).getAttribute('aria-label')).toBe('Close')
     expect(await axeViolations(button)).toEqual([])
     button.ariaLabel = 'Dismiss'
@@ -178,7 +178,7 @@ describe('lzt-button focus and name', () => {
 
 describe('lzt-button while loading', () => {
   it('does nothing when it is activated', async () => {
-    const button = await mount<LztButton>('<lzt-button loading>x</lzt-button>')
+    const button = await mount<Button>('<lzt-button loading>x</lzt-button>')
     const onClick = vi.fn()
     button.addEventListener('click', onClick)
     button.addEventListener('button-click', onClick)
@@ -191,7 +191,7 @@ describe('lzt-button while loading', () => {
   })
 
   it('keeps the focus, says that it is busy and shows a spinner in place of the prefix', async () => {
-    const button = await mount<LztButton>('<lzt-button><i slot="prefix">i</i>Save</lzt-button>')
+    const button = await mount<Button>('<lzt-button><i slot="prefix">i</i>Save</lzt-button>')
     const icon = button.querySelector('i')!
     expect(inner(button).hasAttribute('aria-busy')).toBe(false)
     expect(inner(button).querySelector('.spinner')).toBeNull()
@@ -226,7 +226,7 @@ describe('lzt-button with display settings of the system', () => {
   afterEach(() => emulate([]))
 
   it('stops the spinner with reduced motion', async () => {
-    const button = await mount<LztButton>('<lzt-button loading>x</lzt-button>')
+    const button = await mount<Button>('<lzt-button loading>x</lzt-button>')
     const animation = () => getComputedStyle(inner(button).querySelector('.spinner')!).animationName
     expect(animation()).not.toBe('none')
     await emulate([{ name: 'prefers-reduced-motion', value: 'reduce' }])
@@ -235,7 +235,7 @@ describe('lzt-button with display settings of the system', () => {
 
   it.each(variants)('keeps a visible border and focus outline with forced colors: %s', async variant => {
     await emulate([{ name: 'forced-colors', value: 'active' }])
-    const button = await mount<LztButton>(`<lzt-button variant="${variant}">x</lzt-button>`)
+    const button = await mount<Button>(`<lzt-button variant="${variant}">x</lzt-button>`)
     await userEvent.keyboard('{Tab}')
     const { borderTopWidth, borderTopColor, backgroundColor, outlineStyle } = getComputedStyle(inner(button))
     expect(borderTopWidth).toBe('1px')
@@ -276,13 +276,13 @@ describe('lzt-button deprecated names', () => {
 
   it('label is shown while the content is empty, and is reported once', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    const slotOf = (button: LztButton) => inner(button).querySelector<HTMLSlotElement>('slot:not([name])')!
-    const text = (button: LztButton) => slotOf(button).assignedNodes({ flatten: true }).map(node => node.textContent).join('').trim()
-    expect(text(await mount<LztButton>('<lzt-button></lzt-button>'))).toBe('')
-    expect(text(await mount<LztButton>('<lzt-button>Send</lzt-button>'))).toBe('Send')
+    const slotOf = (button: Button) => inner(button).querySelector<HTMLSlotElement>('slot:not([name])')!
+    const text = (button: Button) => slotOf(button).assignedNodes({ flatten: true }).map(node => node.textContent).join('').trim()
+    expect(text(await mount<Button>('<lzt-button></lzt-button>'))).toBe('')
+    expect(text(await mount<Button>('<lzt-button>Send</lzt-button>'))).toBe('Send')
     expect(warn).not.toHaveBeenCalled()
-    expect(text(await mount<LztButton>('<lzt-button label="Save"></lzt-button>'))).toBe('Save')
-    expect(text(await mount<LztButton>('<lzt-button label="Save">Send</lzt-button>'))).toBe('Send')
+    expect(text(await mount<Button>('<lzt-button label="Save"></lzt-button>'))).toBe('Save')
+    expect(text(await mount<Button>('<lzt-button label="Save">Send</lzt-button>'))).toBe('Send')
     expect(warn).toHaveBeenCalledOnce()
   })
 })
@@ -296,7 +296,7 @@ describe('lzt-button in a form', () => {
     const button = form.querySelector('lzt-button')!
     return { form, input, button, onSubmit }
   }
-  const click = async (button: LztButton) => {
+  const click = async (button: Button) => {
     inner(button).click()
     await settle()
   }
@@ -327,9 +327,9 @@ describe('lzt-button in a form', () => {
   })
 
   it.each([
-    ['the inner button', (button: LztButton) => inner(button).click()],
-    ['click() on the element', (button: LztButton) => button.click()],
-    ['its label', (button: LztButton) => userEvent.click(button.closest('label')!.querySelector('span')!)]
+    ['the inner button', (button: Button) => inner(button).click()],
+    ['click() on the element', (button: Button) => button.click()],
+    ['its label', (button: Button) => userEvent.click(button.closest('label')!.querySelector('span')!)]
   ])('dispatches button-click together with the submission: %s', async (_name, activate) => {
     const { input, button, onSubmit } = await formWith(
       '<label><span>label</span><lzt-button type="submit">x</lzt-button></label>'

@@ -1,15 +1,15 @@
 import React from 'react'
 import { createComponent } from '@lit/react'
-import { LztButton } from './button.js'
+import { Button as ButtonElement } from './button.js'
 
-export interface LztButtonProps {
-  variant?: LztButton['variant']
-  tone?: LztButton['tone']
-  size?: LztButton['size']
+export interface ButtonProps {
+  variant?: ButtonElement['variant']
+  tone?: ButtonElement['tone']
+  size?: ButtonElement['size']
   disabled?: boolean
   loading?: boolean
-  type?: LztButton['type']
-  onClick?: React.MouseEventHandler<LztButton>
+  type?: ButtonElement['type']
+  onClick?: React.MouseEventHandler<ButtonElement>
   /** @deprecated 文言は子要素に書く */
   label?: string
   /** @deprecated `onClick` を使う */
@@ -17,9 +17,9 @@ export interface LztButtonProps {
   children?: React.ReactNode
 }
 
-const LztButtonReactBase = createComponent({
+const ButtonBase = createComponent({
   tagName: 'lzt-button',
-  elementClass: LztButton,
+  elementClass: ButtonElement,
   react: React,
   events: {
     onButtonClick: 'button-click'
@@ -27,6 +27,6 @@ const LztButtonReactBase = createComponent({
 })
 
 // Type assertion to override @lit/react's Event type with CustomEvent
-export const LztButtonReact = LztButtonReactBase as React.ForwardRefExoticComponent<
-  LztButtonProps & React.RefAttributes<LztButton>
+export const Button = ButtonBase as React.ForwardRefExoticComponent<
+  ButtonProps & React.RefAttributes<ButtonElement>
 >

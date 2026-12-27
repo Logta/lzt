@@ -3,13 +3,13 @@ import { userEvent } from 'vitest/browser'
 import { mount, settle } from '../test/utils'
 import '../button/button'
 import './text-field'
-import type { LztTextField } from './text-field'
+import type { TextField } from './text-field'
 
 const inner = (host: Element) => host.shadowRoot!.querySelector<HTMLInputElement>('#control')!
 
 describe('lzt-text-field', () => {
   it('passes the native attributes on', async () => {
-    const field = await mount<LztTextField>(`<lzt-text-field type="number" placeholder="p" min="1" max="9" step="2" minlength="3"
+    const field = await mount<TextField>(`<lzt-text-field type="number" placeholder="p" min="1" max="9" step="2" minlength="3"
       maxlength="4" pattern="a+" autocomplete="email" inputmode="numeric" readonly></lzt-text-field>`)
     const { type, placeholder, min, max, step, minLength, maxLength, pattern, inputMode, readOnly } = inner(field)
     expect({ type, placeholder, min, max, step, minLength, maxLength, pattern, inputMode, readOnly }).toEqual({
@@ -31,7 +31,7 @@ describe('lzt-text-field', () => {
     ['type="email"', 'nope', 'typeMismatch'], ['pattern="[0-9]+"', 'abc', 'patternMismatch'],
     ['type="number" max="5"', '9', 'rangeOverflow'], ['minlength="3"', 'a', 'tooShort']
   ] as const)('checks %s, and shows the error on change', async (attributes, text, flag) => {
-    const field = await mount<LztTextField>(`<lzt-text-field label="x" ${attributes}></lzt-text-field>`)
+    const field = await mount<TextField>(`<lzt-text-field label="x" ${attributes}></lzt-text-field>`)
     inner(field).focus()
     await userEvent.keyboard(text)
     await settle()
@@ -54,7 +54,7 @@ describe('lzt-text-field', () => {
   })
 
   it('keeps an unfinished number while the app sets the value it was given', async () => {
-    const field = await mount<LztTextField>('<lzt-text-field type="number"></lzt-text-field>')
+    const field = await mount<TextField>('<lzt-text-field type="number"></lzt-text-field>')
     field.addEventListener('input', () => { field.value = field.value + '' })
     inner(field).focus()
     await userEvent.keyboard('-5')
@@ -62,7 +62,7 @@ describe('lzt-text-field', () => {
   })
 
   it('puts prefix and suffix around the input, and focuses it from them', async () => {
-    const field = await mount<LztTextField>('<lzt-text-field label="x"><i slot="suffix">円</i><i slot="prefix">¥</i></lzt-text-field>')
+    const field = await mount<TextField>('<lzt-text-field label="x"><i slot="suffix">円</i><i slot="prefix">¥</i></lzt-text-field>')
     const left = (element: Element) => element.getBoundingClientRect().left
     const [suffix, prefix] = field.children
     expect(left(prefix)).toBeLessThan(left(inner(field)))
@@ -150,7 +150,7 @@ describe('lzt-text-field: Enter', () => {
   })
 
   it('does nothing without a form', async () => {
-    const field = await mount<LztTextField>('<lzt-text-field label="x"></lzt-text-field>')
+    const field = await mount<TextField>('<lzt-text-field label="x"></lzt-text-field>')
     const onError = vi.fn()
     addEventListener('error', onError, { once: true })
     field.focus()

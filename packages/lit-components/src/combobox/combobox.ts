@@ -2,10 +2,10 @@ import * as combobox from '@zag-js/combobox'
 import { VanillaMachine, normalizeProps, spreadProps } from '@zag-js/vanilla'
 import { css, html, nothing, unsafeCSS, type PropertyValues } from 'lit'
 import { customElement, property } from 'lit/decorators.js'
-import { ListControlElement, type LztOptionData } from '../utils/list-control.js'
+import { ListControlElement, type OptionData } from '../utils/list-control.js'
 import styles from './combobox.css?inline'
 
-export type { LztOptionData } from '../utils/list-control.js'
+export type { OptionData } from '../utils/list-control.js'
 
 const machineId = 'lzt'
 
@@ -13,7 +13,7 @@ const machineId = 'lzt'
 const fold = (text: string) => text.normalize('NFKC').trim().toLowerCase()
   .replace(/[ァ-ヶ]/g, kana => String.fromCharCode(kana.charCodeAt(0) - 0x60))
 
-const createCollection = (items: LztOptionData[]) => combobox.collection({
+const createCollection = (items: OptionData[]) => combobox.collection({
   items,
   itemToValue: item => item.value,
   itemToString: item => item.label,
@@ -27,7 +27,7 @@ const createMachine = (props: () => Partial<combobox.Props>) => new VanillaMachi
  * form and the texts stay with the element. Nothing of Zag.js is part of the public API.
  */
 @customElement('lzt-combobox')
-export class LztCombobox extends ListControlElement {
+export class Combobox extends ListControlElement {
   static styles = [...ListControlElement.styles, css`${unsafeCSS(styles)}`]
 
   @property({ type: Boolean, attribute: 'readonly' })
@@ -242,6 +242,6 @@ export class LztCombobox extends ListControlElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'lzt-combobox': LztCombobox
+    'lzt-combobox': Combobox
   }
 }

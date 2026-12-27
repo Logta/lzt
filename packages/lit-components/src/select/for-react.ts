@@ -1,10 +1,10 @@
 import React from 'react'
 import { createComponent } from '@lit/react'
-import { LztSelect, type LztOptionData } from './select.js'
+import { Select as SelectElement, type OptionData } from './select.js'
 
-type LztSelectEvent = Event & { currentTarget: LztSelect }
+type SelectEvent = Event & { currentTarget: SelectElement }
 
-export interface LztSelectProps extends Omit<React.HTMLAttributes<LztSelect>, 'onInput' | 'onChange'> {
+export interface SelectProps extends Omit<React.HTMLAttributes<SelectElement>, 'onInput' | 'onChange'> {
   name?: string
   label?: string
   help?: string
@@ -15,18 +15,18 @@ export interface LztSelectProps extends Omit<React.HTMLAttributes<LztSelect>, 'o
   size?: 'sm' | 'md' | 'lg'
   value?: string
   placeholder?: string
-  options?: LztOptionData[]
+  options?: OptionData[]
   open?: boolean
-  onInput?: (event: LztSelectEvent) => void
+  onInput?: (event: SelectEvent) => void
   /** ネイティブの change と同じく、選んだときに呼ばれる */
-  onChange?: (event: LztSelectEvent) => void
+  onChange?: (event: SelectEvent) => void
   /** 利用者の操作で一覧が開閉した後に呼ばれる */
-  onOpenChange?: (event: CustomEvent<{ open: boolean }> & { currentTarget: LztSelect }) => void
+  onOpenChange?: (event: CustomEvent<{ open: boolean }> & { currentTarget: SelectElement }) => void
 }
 
-const LztSelectReactBase = createComponent({
+const SelectBase = createComponent({
   tagName: 'lzt-select',
-  elementClass: LztSelect,
+  elementClass: SelectElement,
   react: React,
   events: {
     onInput: 'input',
@@ -36,6 +36,6 @@ const LztSelectReactBase = createComponent({
 })
 
 // Type assertion to give the events the type of the element
-export const LztSelectReact = LztSelectReactBase as unknown as React.ForwardRefExoticComponent<
-  LztSelectProps & React.RefAttributes<LztSelect>
+export const Select = SelectBase as unknown as React.ForwardRefExoticComponent<
+  SelectProps & React.RefAttributes<SelectElement>
 >

@@ -1,14 +1,14 @@
 import React from 'react'
 import { createComponent } from '@lit/react'
-import { LztOption } from './option.js'
+import { Option as OptionElement } from './option.js'
 
-export interface LztOptionProps extends React.HTMLAttributes<LztOption> {
+export interface OptionProps extends React.HTMLAttributes<OptionElement> {
   value?: string
   disabled?: boolean
 }
 
-export const LztOptionReact = createComponent({
+export const Option = createComponent({
   tagName: 'lzt-option',
-  elementClass: LztOption,
+  elementClass: OptionElement,
   react: React
-}) as unknown as React.ForwardRefExoticComponent<LztOptionProps & React.RefAttributes<LztOption>>
+}) as unknown as React.ForwardRefExoticComponent<OptionProps & React.RefAttributes<OptionElement>>
