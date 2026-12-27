@@ -1,8 +1,8 @@
-# ADR 0001: 部品の振る舞いは、ネイティブの要素と小さな自前の処理で作る
+# ADR 0001: 部品の振る舞いは、ネイティブの要素を基本にし、Combobox には Zag.js を使う
 
 - 状態: 提案([#51](https://github.com/Logta/lzt/issues/51))。PR のマージで採用とする
 - 日付: 2026-12-27
-- 対象: M4 の部品
+- 対象: M4 の部品と Combobox
 
 ## 決めること
 
@@ -12,7 +12,8 @@
 
 1. ネイティブの要素で足りる部品は、それを Shadow DOM の中に置く
 2. 足りない部品は、`popover` と CSS の anchor positioning に、小さな自前の処理を足して作る
-3. **M4 では Zag.js を使わない。** ネイティブに土台が無い複雑な部品を足すときに、部品ごとに見直す
+3. **Combobox は [Zag.js](https://zagjs.com/) で作る。** 入力・絞り込み・候補の強調・読み上げが絡み、自前では処理も確認も大きくなる
+4. ほかに状態の多い部品を足すときは、部品ごとに Zag.js を候補に入れて決める
 
 | 部品 | 土台 | 自前で書くもの |
 | --- | --- | --- |
@@ -23,11 +24,12 @@
 | Dialog | `<dialog>` の `showModal()` | 見出しの関連付け、背景を押したときの扱い |
 | Tooltip | `popover="manual"`、anchor positioning | 出すきっかけと消すきっかけ、説明としての関連付け |
 | Select | `<button>`、`popover`、anchor positioning | `listbox` / `option` の role、キーボード操作、文字での移動、フォーム連携 |
+| Combobox | `<input>`、`popover`、Zag.js(`@zag-js/combobox`、`@zag-js/vanilla`) | 候補の絞り込み、フォーム連携、Lit とのつなぎ |
 | Badge、Card | 振る舞いは無い | 提供の形は [#50](https://github.com/Logta/lzt/issues/50) で決める |
 
 ## 比べた案
 
-判断が分かれるのは Select なので、Lit で3通りを試作し、Chromium 159 と Firefox 159 で同じ操作をした。
+Select は判断が分かれるので、Lit で3通りを試作し、Chromium 159 と Firefox 159 で同じ操作をした。
 
 | | A: ネイティブの `<select>` | B: `popover` と自前の処理 | C: Zag.js 1.49.5 |
 | --- | --- | --- | --- |
@@ -39,15 +41,15 @@
 | 開いた状態での axe の違反 | 無し | 無し | 無し |
 | 一覧の見た目 | OS とブラウザごとに違う | 揃う | 揃う |
 
-### A を選ばない理由
+### Select で A を選ばない理由
 
 最も小さく、スマートフォンでは OS の選択画面を使える。ただし、一覧の見た目を揃えられない。「どのアプリでも部品が同じ形で揃う」に反する。
 
 一覧にも CSS を当てられる `appearance: base-select` は、Chrome 135 と Safari 27 からで、Firefox では設定で有効にしないと使えない。**すべての主要ブラウザで使えるようになったら、A に置き換えられるかを見直す。**
 
-### C を選ばない理由
+### Select で C を選ばない理由
 
-Lit から動かせることは確かめた。`getRootNode` に Shadow DOM の根を渡し、状態が変わるたびに属性を写せば動く。それでも使わないのは、次のため。
+Lit から動かせることは確かめた。`getRootNode` に Shadow DOM の根を渡し、状態が変わるたびに属性を写せば動く。それでも Select に使わないのは、次のため。
 
 - 決めた操作は、B の小さな処理で満たせた
 - 大きさの差が、部品全体に対して大きい。Tooltip だけでも、Lit だけのときから 20.6KB 増える
@@ -74,13 +76,15 @@ Lit から動かせることは確かめた。`getRootNode` に Shadow DOM の�
 
 ## 影響
 
-- 実行時の依存は `lit` だけのまま
+- 実行時の依存に、Combobox のための Zag.js が加わる。使わないアプリは、部品ごとの入口(`@lzt/lit-components/wc/select` など)から読み込めば含まずに済む
+- Zag.js を使う部品でも、`<input>` などの要素・フォーム連携・見た目は、ほかの部品と同じ土台に載せる。Zag.js の名前や型は公開しない
 - キーボード操作と ARIA の正しさは、ライブラリが自分で保証する。Select と Tooltip は、[確認項目](../design/accessibility.md#確認項目)のテストが無ければ公開しない
 - つまみが2つの Slider は、ネイティブに無い。要るとわかったら([#65](https://github.com/Logta/lzt/issues/65))、この ADR を見直す
 
 ## 見直すとき
 
-- Combobox、複数選択、日付の選択のように、状態の多い部品を足すとき。Zag.js を候補に入れる
+- 複数選択や日付の選択のように、状態の多い部品を足すとき。Zag.js を候補に入れる
+- Zag.js の更新が止まるか、Shadow DOM で動かなくなったとき
 - Select や Tooltip の自前の処理が、実機やスクリーンリーダーの不具合で膨らんできたとき
 - `appearance: base-select` を、主要ブラウザのすべてで使えるようになったとき
 
