@@ -1,4 +1,4 @@
-/* 生成物。tokens/tokens.json を変えて `pnpm --filter lit-components tokens` を実行する。 */
+/* 生成物。tokens/tokens.json を変えて `pnpm --filter @logta/lzt tokens` を実行する。 */
 
 /*
  * 部品の CSS は、ここにある --_ で始まる名前だけを参照する。部品が使う名前だけを出力している。

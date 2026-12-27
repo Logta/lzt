@@ -105,8 +105,8 @@ Property 'lzt-button' does not exist on type 'JSX.IntrinsicElements'.
 ```ts
 // Solid 1.9
 import type { JSX } from 'solid-js'
-import type { Button } from '@lzt/lit-components/wc/button'
-import type { Dropdown } from '@lzt/lit-components/wc/dropdown'
+import type { Button } from '@logta/lzt/wc/button'
+import type { Dropdown } from '@logta/lzt/wc/dropdown'
 
 declare module 'solid-js' {
   namespace JSX {
@@ -168,7 +168,7 @@ declare module 'react' {
 
 ## ライブラリ側で見つかった不具合
 
-- `@lzt/lit-components/wc` と `@lzt/lit-components/react/*` を両方 import すると、要素の二重登録で例外になります([#78](https://github.com/Logta/lzt/issues/78))。この検証の React アプリは、`react` の入口だけを使っています。[#83](https://github.com/Logta/lzt/pull/83) で修正済みです。
+- `@logta/lzt/wc` と `@logta/lzt/react/*` を両方 import すると、要素の二重登録で例外になります([#78](https://github.com/Logta/lzt/issues/78))。この検証の React アプリは、`react` の入口だけを使っています。[#83](https://github.com/Logta/lzt/pull/83) で修正済みです。
 - `options` 属性が JSON の配列でないと、`lzt-dropdown` が描画されません([#79](https://github.com/Logta/lzt/issues/79))。[#82](https://github.com/Logta/lzt/pull/82) で修正済みです。
 
 ## 確かめ方

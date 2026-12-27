@@ -1,6 +1,6 @@
 # ADR 0002: `@logta/lzt` という1つのパッケージで、npm の公開レジストリから配る
 
-- 状態: 提案([#52](https://github.com/Logta/lzt/issues/52))。PR のマージで採用とする
+- 状態: 採用([#52](https://github.com/Logta/lzt/issues/52))
 - 日付: 2026-12-27
 - 対象: 配布方法、パッケージ名、入口、版の付け方、依存の置き場所
 
@@ -11,7 +11,7 @@
 ## 決定
 
 1. npm の公開レジストリで配る
-2. 名前は **`@logta/lzt`** にする。今の `@lzt/lit-components` は使わない
+2. 名前は **`@logta/lzt`** にする。前の `@lzt/lit-components` は使わない
 3. 1つのパッケージにまとめ、部品と版ごとの入口をサブパスで分ける。全部をまとめた入口は作らない
 4. 版は semver に従う。0.x の間は、壊れる変更で minor を、それ以外で patch を上げる
 5. `lit`・Zag.js・`@lit/react` は `dependencies`、`react` は任意の `peerDependencies` にする
@@ -94,21 +94,21 @@ npm に出した版は、72時間を過ぎると条件付きでしか取り消�
 | --- | --- | --- |
 | `lit` | `dependencies` | 利用側は Lit を意識しない。`^3` の範囲なので、アプリに Lit があっても1つにまとまりやすい |
 | `@zag-js/*` | `dependencies` | Combobox の内部の部品。使わないアプリのバンドルには入らない |
-| `@lit/react` | `dependencies` に**変える** | 今は任意の `peerDependencies` で、入れ忘れると、`"createComponent" is not exported` というわかりにくいエラーでビルドに失敗する(Vite 8 で確認) |
+| `@lit/react` | `dependencies` | 任意の `peerDependencies` にすると、入れ忘れたときに、`"createComponent" is not exported` というわかりにくいエラーでビルドに失敗する(Vite 8 で確認) |
 | `react` | 任意の `peerDependencies`(18 か 19) | アプリと同じ1つの React を使う必要がある。React を使わないアプリでは要らない |
 
 `@lit/react` を移すと、React を使わないアプリの `node_modules` にも、これと `@types/react` が入る。`react` は入らず、バンドルの大きさも変わらない(Slider だけのアプリで、どちらも gzip 11.2KB)。名前と依存を変えた版は、pnpm・npm・bun で入れて、React のアプリをビルドできた。
 
 ## 影響
 
-採用したら、[#70](https://github.com/Logta/lzt/issues/70) までに次を行う。
+採用に合わせて、次を行った。
 
-- 名前を `@logta/lzt` に変える(入口・README・React のデモ・React 向けのビルド設定)
-- `@lit/react` を `dependencies` に移す
-- `private` でないことと、`repository`・`publishConfig.access: public` を `package.json` に書く
-- 存在しない `custom-elements.json` を指す `customElements` を消すか、ファイルを作る
-- 配る中身から `src` を外す。`tokens.css` は `dist` に置く
-- `LICENSE` をパッケージのディレクトリに含める。公開の前に、作ったファイルに `LICENSE` があることを CI で確かめる
+- 名前を `@logta/lzt` に変えた(入口・README・React のデモ・React 向けのビルド設定)
+- `@lit/react` を `dependencies` に移した
+- `repository` と `publishConfig.access: public` を `package.json` に書いた
+- 存在しない `custom-elements.json` を指していた `customElements` を消した
+- 配る中身から `src` と、それを指す `.map` を外した。`tokens.css` は `dist` に置く
+- `LICENSE` をパッケージのディレクトリにも置いた。公開する形のファイルを作り、`LICENSE`・入口・中身を CI で確かめる(`check:package`)
 
 pnpm 12 は、公開から1日未満の版を既定で入れない。すぐに試す利用側では、`minimumReleaseAgeExclude` に `@logta/lzt` を加える。
 

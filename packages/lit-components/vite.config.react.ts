@@ -14,7 +14,7 @@ const useWcElements = (): Plugin => ({
   async resolveId(source, importer) {
     const resolved = await this.resolve(source, importer, { skipSelf: true })
     const name = elements.find(element => resolved?.id === resolve(__dirname, `src/${element}/${element}.ts`))
-    if (name) return { id: `@lzt/lit-components/wc/${name}`, external: true }
+    if (name) return { id: `@logta/lzt/wc/${name}`, external: true }
   }
 })
 

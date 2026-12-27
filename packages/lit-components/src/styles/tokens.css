@@ -1,4 +1,4 @@
-/* 生成物。tokens/tokens.json を変えて `pnpm --filter lit-components tokens` を実行する。 */
+/* 生成物。tokens/tokens.json を変えて `pnpm --filter @logta/lzt tokens` を実行する。 */
 
 /* 詳細度を 0 にして、アプリの :root の指定が読み込み順によらず優先されるようにする */
 :where(:root) {

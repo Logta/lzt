@@ -80,7 +80,7 @@ function usedInternalNames() {
   return used
 }
 
-const notice = '生成物。tokens/tokens.json を変えて `pnpm --filter lit-components tokens` を実行する。'
+const notice = '生成物。tokens/tokens.json を変えて `pnpm --filter @logta/lzt tokens` を実行する。'
 
 function publicCss() {
   // inherit は「指定しない」という意味なので、宣言しない
@@ -175,7 +175,7 @@ if (process.argv.includes('--check')) {
     .filter(([file, content]) => !existsSync(resolve(root, file)) || readFileSync(resolve(root, file), 'utf8') !== content)
     .map(([file]) => file)
   if (stale.length > 0) {
-    console.error(`トークンの生成物が最新ではありません: ${stale.join(', ')}\n\`pnpm --filter lit-components tokens\` を実行してください。`)
+    console.error(`トークンの生成物が最新ではありません: ${stale.join(', ')}\n\`pnpm --filter @logta/lzt tokens\` を実行してください。`)
     process.exit(1)
   }
 } else {

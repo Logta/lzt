@@ -40,14 +40,16 @@ jobs:
           cache: false
 
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter lit-components exec playwright install --with-deps --only-shell chromium
+      - run: pnpm --filter @logta/lzt exec playwright install --with-deps --only-shell chromium
 
-      - run: pnpm --filter lit-components tokens:check
+      - run: pnpm --filter @logta/lzt tokens:check
       # The library build runs tsc, so it is also the type check (stories are excluded by tsconfig)
       - run: pnpm build
       - run: pnpm test
       # Loads the built package, e.g. the react and wc entries together
-      - run: pnpm --filter lit-components test:dist
+      - run: pnpm --filter @logta/lzt test:dist
+      # Packs it like a release and checks the license, the exports and the contents
+      - run: pnpm --filter @logta/lzt check:package
       - run: pnpm --filter @lzt/react-demo build
       - run: pnpm build-storybook
       - run: go build ./...

@@ -1,4 +1,4 @@
-// 生成物。tokens/tokens.json を変えて `pnpm --filter lit-components tokens` を実行する。
+// 生成物。tokens/tokens.json を変えて `pnpm --filter @logta/lzt tokens` を実行する。
 
 /** 公開しているトークンの、CSS 変数の名前と既定値。用途は docs/design/tokens.md にある。 */
 export const tokens = {
