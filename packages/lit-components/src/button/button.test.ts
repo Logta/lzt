@@ -189,6 +189,22 @@ describe('lzt-button focus and name', () => {
     await settle()
     expect(inner(button).hasAttribute('aria-label')).toBe(false)
   })
+
+  it.each([
+    ['aria-pressed', 'true', 'false'],
+    ['aria-expanded', 'false', 'true'],
+    ['aria-haspopup', 'listbox', 'dialog']
+  ])('passes %s of the host on to the native button', async (name, before, after) => {
+    const button = await mount<Button>(`<lzt-button ${name}="${before}">x</lzt-button>`)
+    expect(inner(button).getAttribute(name)).toBe(before)
+    expect(await axeViolations(button)).toEqual([])
+    button.setAttribute(name, after)
+    await settle()
+    expect(inner(button).getAttribute(name)).toBe(after)
+    button.removeAttribute(name)
+    await settle()
+    expect(inner(button).hasAttribute(name)).toBe(false)
+  })
 })
 
 describe('lzt-button while loading', () => {

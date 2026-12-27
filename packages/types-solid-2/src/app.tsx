@@ -8,7 +8,7 @@ const [on, setOn] = createSignal(false)
 let field: TextField | undefined
 
 export const works = () => <>
-  <lzt-button variant="solid" tone="accent" size="sm" loading={on()} type="submit" form="f" class="wide" onClick={event => event.currentTarget.loading}>x</lzt-button>
+  <lzt-button variant="solid" tone="accent" size="sm" loading={on()} type="submit" form="f" class="wide" aria-pressed={on() ? 'true' : 'false'} aria-expanded="true" aria-haspopup="listbox" onClick={event => event.currentTarget.loading}>x</lzt-button>
   <lzt-text-field ref={field} name="to" label="x" required value={text()} min="0" max={10} onInput={event => setText(event.currentTarget.value)} onChange={event => setText(event.currentTarget.value)}>
     <span slot="suffix">円</span>
   </lzt-text-field>

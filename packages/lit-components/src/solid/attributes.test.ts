@@ -8,7 +8,7 @@ const elements = Object.values(components) as unknown as { name: string, element
 describe('attributes', () => {
   it('are the names of the properties in lower case, except for lists and functions', () => {
     const odd = elements.flatMap(({ name, elementProperties }) => [...elementProperties]
-      .filter(([, { state, attribute }]) => !state && !['aria-label', 'inputmode'].includes(`${attribute}`))
+      .filter(([, { state, attribute }]) => !state && `${attribute}` !== 'inputmode' && !`${attribute}`.startsWith('aria-'))
       .filter(([property, { attribute = true }]) => attribute !== true && attribute !== property.toLowerCase())
       .map(([property, { attribute }]) => `${name}.${property}: ${attribute}`))
     expect(elements.length).toBeGreaterThan(10)
