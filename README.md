@@ -499,6 +499,7 @@ import '@logta/lzt/wc/text-field'
 - `loading`: `boolean` - 処理中。押しても何も起きないが、フォーカスは失わない (デフォルト: `false`)
 - `type`: `'button' | 'submit' | 'reset'` (デフォルト: `'button'`)
 - `aria-label`: 中のボタンに渡す。アイコンだけのボタンには必ず付ける
+- `aria-pressed` / `aria-expanded` / `aria-haspopup`: 中のボタンに渡す。選んでいる間だけ見た目を変えるボタンと、何かを開閉するボタンに付ける。ほかの `aria-*` は渡らない
 
 **slot:**
 

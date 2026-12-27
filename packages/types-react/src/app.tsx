@@ -40,7 +40,7 @@ export function Works() {
   const [text, setText] = useState('')
   const [open, setOpen] = useState(false)
   return <>
-    <Button ref={button} variant="solid" className="wide" id="save" aria-label="x" title="x" form="f" slot="footer" onClick={event => event.currentTarget.loading}>x</Button>
+    <Button ref={button} variant="solid" className="wide" id="save" aria-label="x" title="x" form="f" slot="footer" aria-pressed={true} aria-expanded="true" aria-haspopup="listbox" onClick={event => event.currentTarget.loading}>x</Button>
     <TextField name="to" form="f" value={text} readOnly maxLength={5} onInput={event => setText(event.currentTarget.value)} onChange={event => setText(event.currentTarget.value)} />
     <Textarea form="f" rows={5} /><Slider form="f" value={5} format={value => value.toFixed(1)} /><Switch form="f" checked onChange={event => event.currentTarget.checked} />
     <Select form="f" options={[{ value: '1', label: 'x' }]} open={open} onOpenChange={event => setOpen(event.detail.open)} />

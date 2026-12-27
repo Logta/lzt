@@ -76,6 +76,15 @@ export class Button extends BaseElement {
   @property({ attribute: 'aria-label' })
   private hostLabel: string | null = null
 
+  @property({ attribute: 'aria-pressed' })
+  private hostPressed: string | null = null
+
+  @property({ attribute: 'aria-expanded' })
+  private hostExpanded: string | null = null
+
+  @property({ attribute: 'aria-haspopup' })
+  private hostHasPopup: string | null = null
+
   @state()
   private iconOnly = false
 
@@ -189,6 +198,9 @@ export class Button extends BaseElement {
         ?disabled="${this.isDisabled}"
         type="${this.type}"
         aria-label="${this.hostLabel || nothing}"
+        aria-pressed="${this.hostPressed ?? nothing}"
+        aria-expanded="${this.hostExpanded ?? nothing}"
+        aria-haspopup="${this.hostHasPopup ?? nothing}"
         aria-busy="${this.loading ? 'true' : nothing}"
         aria-disabled="${this.loading ? 'true' : nothing}"
       >
