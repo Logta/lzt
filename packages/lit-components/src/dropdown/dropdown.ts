@@ -1,18 +1,40 @@
-import { html, css, unsafeCSS, type PropertyValues } from 'lit'
+import { html, css, type PropertyValues } from 'lit'
 import { customElement, property, query, state } from 'lit/decorators.js'
 import { BaseElement } from '../utils/base-element.js'
-import dropdownStyles from './dropdown.css?inline'
 
 interface MenuOption {
   label: string
   value: string
 }
 
+// クラス名は Tailwind がビルド時に検出できるよう、省略せずに書く
+const triggerClasses =
+  'flex min-w-[200px] cursor-pointer items-center justify-between gap-2 rounded-md border ' +
+  'bg-white px-4 py-2 [font-family:inherit] text-[1rem] ' +
+  'transition-[border-color,box-shadow] focus:outline-none focus:ring-3 focus:ring-blue-500'
+
+const arrowClasses =
+  'size-0 border-x-4 border-t-[5px] border-x-transparent border-t-current transition-transform'
+
+const contentClasses =
+  'absolute inset-x-0 top-full z-10 mt-1 max-h-60 overflow-y-auto rounded-md border ' +
+  'border-gray-300 bg-white shadow-lg'
+
+const itemClasses =
+  'cursor-pointer px-4 py-2 transition-[background-color] focus-visible:outline-2 ' +
+  'focus-visible:-outline-offset-2 focus-visible:outline-blue-500'
+
+// 開閉・選択で変わるクラスは、同じプロパティを取り合わないよう片方だけを付ける
+const triggerStateClasses = (open: boolean) =>
+  open ? 'border-blue-500' : 'border-gray-300 hover:border-gray-400 focus:border-transparent'
+
+const itemStateClasses = (selected: boolean) =>
+  selected ? 'bg-blue-50 text-blue-600' : 'text-gray-900 hover:bg-gray-100'
+
 @customElement('lzt-dropdown')
 export class LztDropdown extends BaseElement {
   static styles = [
     ...BaseElement.styles,
-    css`${unsafeCSS(dropdownStyles)}`,
     css`
       :host {
         display: inline-block;
@@ -36,7 +58,7 @@ export class LztDropdown extends BaseElement {
   @state()
   private open = false
 
-  @query('.dropdown-trigger')
+  @query('button')
   private trigger!: HTMLButtonElement
 
   connectedCallback() {
@@ -160,20 +182,20 @@ export class LztDropdown extends BaseElement {
     const displayLabel = options.find(option => option.value === this.value)?.label || this.label
 
     return html`
-      <div class="dropdown-container" @keydown="${this.handleKeydown}">
+      <div class="relative inline-block" @keydown="${this.handleKeydown}">
         <button
-          class="dropdown-trigger ${this.open ? 'open' : ''}"
+          class="${triggerClasses} ${triggerStateClasses(this.open)}"
           @click="${this.toggleDropdown}"
           aria-haspopup="listbox"
           aria-expanded="${this.open}"
         >
-          <span class="dropdown-trigger-label">${displayLabel}</span>
-          <div class="dropdown-arrow ${this.open ? 'open' : ''}"></div>
+          <span class="text-gray-900">${displayLabel}</span>
+          <div class="${arrowClasses} ${this.open ? 'rotate-180' : ''}"></div>
         </button>
 
         ${this.open ? html`
           <div
-            class="dropdown-content"
+            class="${contentClasses}"
             role="listbox"
             aria-label="${this.label}"
           >
@@ -181,7 +203,7 @@ export class LztDropdown extends BaseElement {
               const isSelected = this.value === option.value
               return html`
                 <div
-                  class="dropdown-item ${isSelected ? 'selected' : ''}"
+                  class="${itemClasses} ${itemStateClasses(isSelected)}"
                   role="option"
                   aria-selected="${isSelected}"
                   tabindex="-1"
@@ -203,7 +225,6 @@ export class LztDropdown extends BaseElement {
 export class LztDropdownItem extends BaseElement {
   static styles = [
     ...BaseElement.styles,
-    css`${unsafeCSS(dropdownStyles)}`,
     css`
       :host {
         display: block;
@@ -225,7 +246,7 @@ export class LztDropdownItem extends BaseElement {
 
   render() {
     return html`
-      <div class="dropdown-item ${this.selected ? 'selected' : ''}" role="option">
+      <div class="${itemClasses} ${itemStateClasses(this.selected)}" role="option">
         <slot></slot>
       </div>
     `

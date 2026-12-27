@@ -1,0 +1,35 @@
+/* Shadow DOM に埋め込む Tailwind。preflight(標準リセット)は含めない */
+@layer theme, base, utilities;
+
+/*
+ * inline: 値を直接埋め込み、アプリ側の同名の変数(--spacing など)に影響されないようにする
+ * reference: 変数を :host に定義しない
+ */
+@import "tailwindcss/theme.css" layer(theme) theme(inline reference);
+@import "tailwindcss/utilities.css" layer(utilities) source("../");
+
+/* 部品の色と既定値。アプリは :root などで --lzt-color-* を定義して上書きできる */
+@theme inline reference {
+  --color-gray-100: var(--lzt-color-gray-100, #f3f4f6);
+  --color-gray-200: var(--lzt-color-gray-200, #e5e7eb);
+  --color-gray-300: var(--lzt-color-gray-300, #d1d5db);
+  --color-gray-400: var(--lzt-color-gray-400, #9ca3af);
+  --color-gray-500: var(--lzt-color-gray-500, #6b7280);
+  --color-gray-600: var(--lzt-color-gray-600, #4b5563);
+  --color-gray-700: var(--lzt-color-gray-700, #374151);
+  --color-gray-800: var(--lzt-color-gray-800, #1f2937);
+  --color-gray-900: var(--lzt-color-gray-900, #111827);
+  --color-blue-50: var(--lzt-color-blue-50, #eff6ff);
+  --color-blue-500: var(--lzt-color-blue-500, #3b82f6);
+  --color-blue-600: var(--lzt-color-blue-600, #2563eb);
+  --color-blue-700: var(--lzt-color-blue-700, #1d4ed8);
+  --color-green-500: var(--lzt-color-green-500, #22c55e);
+  --color-green-600: var(--lzt-color-green-600, #16a34a);
+  --color-green-700: var(--lzt-color-green-700, #15803d);
+  --color-red-500: var(--lzt-color-red-500, #ef4444);
+  --color-red-600: var(--lzt-color-red-600, #dc2626);
+  --color-red-700: var(--lzt-color-red-700, #b91c1c);
+  --color-white: var(--lzt-color-white, #ffffff);
+}
+
+@source not "../**/*.stories.ts";

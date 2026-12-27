@@ -1,5 +1,6 @@
 import { LitElement, css, unsafeCSS } from 'lit'
 import baseStyles from '../styles/base.css?inline'
+import { tailwindStyles } from './tailwind.js'
 
 /**
  * Base element for all LZT components
@@ -7,6 +8,7 @@ import baseStyles from '../styles/base.css?inline'
  */
 export class BaseElement extends LitElement {
   static styles = [
-    css`${unsafeCSS(baseStyles)}`
+    css`${unsafeCSS(baseStyles)}`,
+    tailwindStyles
   ]
 }

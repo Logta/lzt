@@ -430,6 +430,17 @@ export class MyComponent extends BaseElement {
 }
 ```
 
+### 色の変更
+
+部品の色は `--lzt-color-*` で上書きできます。変数の一覧と既定値は `packages/lit-components/src/styles/tailwind.css` にあります。
+
+```css
+:root {
+  --lzt-color-blue-600: #7c3aed; /* primary ボタンの背景など */
+  --lzt-color-blue-700: #6d28d9; /* primary ボタンの hover */
+}
+```
+
 ## Reactでの使用
 
 Reactアプリケーションで使用する場合は、以下のようにインポートします：
@@ -457,6 +468,7 @@ function App() {
 - **Lit**: Web Componentsフレームワーク
 - **TypeScript**: 型安全性
 - **CSS Custom Properties**: テーマとスタイリング
+- **Tailwind CSS**: コンポーネントのスタイリング（ビルド時に Shadow DOM へ埋め込む）
 - **Vite**: ビルドツール
 - **pnpm**: パッケージマネージャー
 - **mise**: 開発環境管理ツール

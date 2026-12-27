@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite'
+import tailwindcss from '@tailwindcss/vite'
 import dts from 'vite-plugin-dts'
 import { resolve } from 'path'
 
@@ -8,6 +9,7 @@ import { resolve } from 'path'
  */
 export default defineConfig({
   plugins: [
+    tailwindcss(),
     dts({
       insertTypesEntry: true,
       rollupTypes: true,

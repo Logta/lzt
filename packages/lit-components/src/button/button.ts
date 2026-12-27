@@ -1,13 +1,34 @@
-import { html, css, unsafeCSS } from 'lit'
+import { html, css } from 'lit'
 import { customElement, property } from 'lit/decorators.js'
 import { BaseElement } from '../utils/base-element.js'
-import buttonStyles from './button.css?inline'
+
+type ButtonVariant = 'default' | 'primary' | 'secondary' | 'success' | 'danger'
+type ButtonSize = 'small' | 'medium' | 'large'
+
+// クラス名は Tailwind がビルド時に検出できるよう、省略せずに書く
+const baseClasses =
+  'cursor-pointer rounded-md border-none [font-family:inherit] font-medium leading-normal ' +
+  'transition-all focus:outline-none focus:ring-3 enabled:active:scale-95 ' +
+  'disabled:cursor-not-allowed disabled:opacity-50'
+
+const sizeClasses: Record<ButtonSize, string> = {
+  small: 'px-3 py-1.5 text-sm',
+  medium: 'px-4 py-2 text-base',
+  large: 'px-6 py-3 text-lg'
+}
+
+const variantClasses: Record<ButtonVariant, string> = {
+  default: 'bg-gray-200 text-gray-800 ring-gray-500 enabled:hover:bg-gray-300',
+  primary: 'bg-blue-600 text-white ring-blue-500 enabled:hover:bg-blue-700',
+  secondary: 'bg-gray-600 text-white ring-gray-500 enabled:hover:bg-gray-700',
+  success: 'bg-green-600 text-white ring-green-500 enabled:hover:bg-green-700',
+  danger: 'bg-red-600 text-white ring-red-500 enabled:hover:bg-red-700'
+}
 
 @customElement('lzt-button')
 export class LztButton extends BaseElement {
   static styles = [
     ...BaseElement.styles,
-    css`${unsafeCSS(buttonStyles)}`,
     css`
       :host {
         display: inline-block;
@@ -19,10 +40,10 @@ export class LztButton extends BaseElement {
   label = 'Button'
 
   @property({ type: String })
-  variant: 'default' | 'primary' | 'secondary' | 'success' | 'danger' = 'default'
+  variant: ButtonVariant = 'default'
 
   @property({ type: String })
-  size: 'small' | 'medium' | 'large' = 'medium'
+  size: ButtonSize = 'medium'
 
   @property({ type: Boolean })
   disabled = false
@@ -47,7 +68,8 @@ export class LztButton extends BaseElement {
   }
 
   private getButtonClasses(): string {
-    return `${this.size} ${this.variant}`
+    // HTML の属性からは型に無い値も渡せるため、該当なしは空にする
+    return `${baseClasses} ${sizeClasses[this.size] ?? ''} ${variantClasses[this.variant] ?? ''}`
   }
 
   render() {

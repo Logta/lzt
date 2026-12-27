@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite'
+import tailwindcss from '@tailwindcss/vite'
 import { resolve } from 'path'
 
 /**
@@ -7,6 +8,7 @@ import { resolve } from 'path'
  * html/templateなどのSSRから利用可能
  */
 export default defineConfig({
+  plugins: [tailwindcss()],
   build: {
     outDir: 'dist/bundle',
     lib: {
