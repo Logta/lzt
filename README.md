@@ -378,7 +378,7 @@ function App() {
 
 ## デザイン原則
 
-画面と部品の良し悪しを決める基準は [デザイン原則と設計方針](docs/design/principles.md) にあります。
+画面と部品の良し悪しを決める基準は [デザイン原則と設計方針](docs/design/principles.md) に、フォームや確認の画面など、繰り返す場面の作り方は [画面のパターン](docs/design/patterns/README.md) にあります。
 
 ## コンポーネント
 
