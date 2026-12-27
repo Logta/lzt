@@ -1,0 +1,78 @@
+/* Card styles */
+
+/* position は、アプリがカードの上に重ねる要素と、全体に広げるリンクの基準になる */
+:host {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+#card {
+  --padding: var(--_space-lg);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--_color-border);
+  border-radius: var(--_radius-panel);
+  background-color: var(--_color-surface);
+  color: var(--_color-fg);
+  overflow-wrap: anywhere;
+}
+
+#card.sm {
+  --padding: var(--_space-md);
+}
+
+#card.lg {
+  --padding: var(--_space-2xl);
+}
+
+/* 端まで広げた画像などを、角丸で切る。ほかでは、端に近い部品のフォーカスの表示を切らないように付けない */
+#card.none {
+  overflow: hidden;
+}
+
+header {
+  padding: var(--padding) var(--padding) 0;
+}
+
+#body {
+  flex: 1;
+  min-width: 0;
+  padding: var(--padding);
+}
+
+.none #body {
+  padding: 0;
+}
+
+.none header {
+  padding-bottom: var(--padding);
+}
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--_space-sm);
+  padding: var(--_space-md) var(--padding);
+  border-top: 1px solid var(--_color-border);
+}
+
+header[hidden],
+footer[hidden] {
+  display: none;
+}
+
+/* アプリの CSS の指定があれば、そちらが優先される */
+::slotted([slot='header']) {
+  margin: 0;
+  font-size: var(--_text-lg);
+  line-height: 1.5;
+}

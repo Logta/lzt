@@ -1,0 +1,58 @@
+/* Badge styles */
+
+:host {
+  display: inline-flex;
+  max-width: 100%;
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+/* 文字はどの tone でも fg にする。薄い背景の上でも読め、アプリが色を変えても崩れにくい */
+span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--_space-xxs);
+  min-width: 0;
+  padding: 0 var(--_space-sm);
+  border: 1px solid var(--tone);
+  border-radius: var(--_radius-full);
+  background-color: color-mix(in srgb, var(--tone) 12%, var(--_color-bg));
+  color: var(--_color-fg);
+  font-size: var(--_text-xs);
+  font-weight: 500;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.neutral {
+  border-color: var(--_color-border);
+  background-color: var(--_color-surface-strong);
+}
+
+.accent {
+  --tone: var(--_color-accent);
+}
+
+.danger {
+  --tone: var(--_color-danger);
+}
+
+.success {
+  --tone: var(--_color-success);
+}
+
+.warning {
+  --tone: var(--_color-warning);
+}
+
+::slotted([slot='prefix']) {
+  flex: none;
+}
+
+::slotted(svg) {
+  flex: none;
+  width: 1em;
+  height: 1em;
+}

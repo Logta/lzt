@@ -188,7 +188,7 @@ css({ bg: 'lzt.surface', color: 'lzt.fg', p: 'lzt.lg', rounded: 'lzt.panel', fon
 | トークン | 用途 | light | dark | 今の部品での使い道 |
 | --- | --- | --- | --- | --- |
 | `--lzt-color-bg` | 画面と入力欄の背景 | `#ffffff` | `#111827` | Select・入力欄・`outline` のボタンの背景 |
-| `--lzt-color-surface` | カードなど、一段上の面 | `#f9fafb` | `#1f2937` | まだ無い |
+| `--lzt-color-surface` | カードなど、一段上の面 | `#f9fafb` | `#1f2937` | Card の背景 |
 | `--lzt-color-surface-strong` | 塗った面、ホバーした面 | `#e5e7eb` | `#374151` | `solid` + `neutral` のボタン、`outline` / `ghost` のボタンと Select の項目のホバー(`bg` との中間の色) |
 | `--lzt-color-fg` | 本文の文字 | `#111827` | `#f9fafb` | `neutral` のボタン、入力部品、Select の文字 |
 | `--lzt-color-fg-subtle` | 中くらいの強調の文字 | `#4b5563` | `#d1d5db` | まだ無い |
@@ -202,7 +202,7 @@ css({ bg: 'lzt.surface', color: 'lzt.fg', p: 'lzt.lg', rounded: 'lzt.panel', fon
 | `--lzt-color-on-danger` | `danger` の上の文字 | `#ffffff` | `#111827` | `solid` + `danger` のボタン |
 | `--lzt-color-success` | 成功 | `#15803d` | `#4ade80` | `success` のボタン |
 | `--lzt-color-on-success` | `success` の上の文字 | `#ffffff` | `#111827` | `solid` + `success` のボタン |
-| `--lzt-color-warning` | 注意 | `#b45309` | `#fbbf24` | まだ無い |
+| `--lzt-color-warning` | 注意 | `#b45309` | `#fbbf24` | `warning` の Badge |
 | `--lzt-color-focus` | フォーカスの表示 | `#2563eb` | `#60a5fa` | 部品のフォーカス |
 
 `border` は飾りの線で、コントラストの下限を満たさない。部品の輪郭を見分けるのに枠線が必要な場合は `border-strong` を使う。Select の枠は、設計し直すとき([#66](https://github.com/Logta/lzt/issues/66))に見直す。
@@ -299,6 +299,8 @@ light と dark で同じ値を使う。アプリが値を変えても、部品�
 | `focus` | `accent-soft` | 3 | 4.75 | 5.78 |
 | `border-strong` | `bg` | 3 | 4.83 | 3.67 |
 | `border-strong` | `surface` | 3 | 4.63 | 3.04 |
+
+Badge の背景は、`tone` の色を `bg` に12%混ぜて作り、文字はいつも `fg` にする。`tone` の色の文字では、light で 4.5 に届かない。
 
 `fg-muted` は `surface-strong` の上では使わない(light で 3.9)。フォーカスの表示は、部品の外側に出して、部品の後ろの背景に接するようにする。内側に出す場合は、背景との比が 3:1 以上になるようにする(Select の項目は、ホバーの背景を `surface-strong` と `bg` の中間の色にしている)。
 

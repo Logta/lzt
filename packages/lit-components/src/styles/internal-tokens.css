@@ -11,6 +11,7 @@
 *::before,
 *::after {
   --_color-bg: var(--lzt-color-bg, #ffffff);
+  --_color-surface: var(--lzt-color-surface, #f9fafb);
   --_color-surface-strong: var(--lzt-color-surface-strong, #e5e7eb);
   --_color-fg: var(--lzt-color-fg, #111827);
   --_color-fg-muted: var(--lzt-color-fg-muted, #6b7280);
@@ -23,6 +24,7 @@
   --_color-on-danger: var(--lzt-color-on-danger, #ffffff);
   --_color-success: var(--lzt-color-success, #15803d);
   --_color-on-success: var(--lzt-color-on-success, #ffffff);
+  --_color-warning: var(--lzt-color-warning, #b45309);
   --_color-focus: var(--lzt-color-focus, #2563eb);
   --_mix-surface-strong: color-mix(in srgb, var(--lzt-color-surface-strong), var(--_color-fg) 10%);
   --_color-surface-strong-hover: var(--_mix-surface-strong, #d1d5db);
@@ -62,6 +64,7 @@
   *::before,
   *::after {
     --_color-bg: var(--lzt-color-bg, light-dark(#ffffff, #111827));
+    --_color-surface: var(--lzt-color-surface, light-dark(#f9fafb, #1f2937));
     --_color-surface-strong: var(--lzt-color-surface-strong, light-dark(#e5e7eb, #374151));
     --_color-fg: var(--lzt-color-fg, light-dark(#111827, #f9fafb));
     --_color-fg-muted: var(--lzt-color-fg-muted, light-dark(#6b7280, #9ca3af));
@@ -74,6 +77,7 @@
     --_color-on-danger: var(--lzt-color-on-danger, light-dark(#ffffff, #111827));
     --_color-success: var(--lzt-color-success, light-dark(#15803d, #4ade80));
     --_color-on-success: var(--lzt-color-on-success, light-dark(#ffffff, #111827));
+    --_color-warning: var(--lzt-color-warning, light-dark(#b45309, #fbbf24));
     --_color-focus: var(--lzt-color-focus, light-dark(#2563eb, #60a5fa));
     --_color-surface-strong-hover: var(--_mix-surface-strong, light-dark(#d1d5db, color-mix(in srgb, var(--_color-surface-strong), var(--_color-fg) 10%)));
     --_color-accent-hover: var(--_mix-accent, light-dark(#1d4ed8, color-mix(in srgb, var(--_color-accent), var(--_color-fg) 20%)));
