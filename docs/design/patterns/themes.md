@@ -8,7 +8,7 @@ light と dark の両方の画面を持つアプリ。片方しか無いアプ�
 
 ## 使う部品
 
-`lzt-dropdown`([#66](https://github.com/Logta/lzt/issues/66) の後は `lzt-select`)。
+`lzt-select`。
 
 ## 決まり
 

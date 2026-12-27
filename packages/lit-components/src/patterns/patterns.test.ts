@@ -152,7 +152,7 @@ describe('patterns', () => {
   it('theme setting: switches to a fixed theme and back', async () => {
     const root = await show(layout.ThemeSetting)
     const choose = async (name: string) => {
-      root.querySelector('lzt-dropdown')!.shadowRoot!.querySelector<HTMLElement>('.dropdown-trigger')!.click()
+      await userEvent.click(page.getByRole('combobox', { name: 'テーマ' }))
       await userEvent.click(page.getByRole('option', { name }))
     }
     await choose('ダーク')
