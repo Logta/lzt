@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/web-components'
 import { html, nothing } from 'lit'
 import '../button/button'
-import '../dropdown/dropdown'
+import '../select/select'
 import { example, invoices, type Invoice } from './example'
 
 const meta: Meta = { title: 'Patterns/レスポンシブとダークモード' }
@@ -57,21 +57,19 @@ export const ThemeSetting: Story = {
     const root = example({}, () => html`
       <div class="stack narrow">
         <h2>表示の設定</h2>
-        <div class="bar">
-          <span>テーマ</span>
-          <lzt-dropdown
-            value="system"
-            .options=${[
-              { value: 'system', label: 'OS の設定に合わせる' },
-              { value: 'light', label: 'ライト' },
-              { value: 'dark', label: 'ダーク' }
-            ]}
-            @change=${(event: CustomEvent<{ value: string }>) => {
-              if (event.detail.value === 'system') delete root.dataset.lztTheme
-              else root.dataset.lztTheme = event.detail.value
-            }}
-          ></lzt-dropdown>
-        </div>
+        <lzt-select
+          label="テーマ"
+          value="system"
+          @change=${(event: Event) => {
+            const { value } = event.currentTarget as HTMLElementTagNameMap['lzt-select']
+            if (value === 'system') delete root.dataset.lztTheme
+            else root.dataset.lztTheme = value
+          }}
+        >
+          <lzt-option value="system">OS の設定に合わせる</lzt-option>
+          <lzt-option value="light">ライト</lzt-option>
+          <lzt-option value="dark">ダーク</lzt-option>
+        </lzt-select>
         <div class="actions"><lzt-button variant="solid" tone="accent">請求書を作成</lzt-button></div>
       </div>`)
     return root
