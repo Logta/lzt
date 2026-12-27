@@ -66,6 +66,14 @@ describe('lzt-card', () => {
     expect(first).toBeCloseTo(second)
   })
 
+  it('lets the content reach the bottom of cards with the same height', async () => {
+    const page = await mount(`<div style="display: grid; grid-template-columns: 1fr 1fr; width: 400px">
+      <lzt-card><div style="height: 100%">short</div></lzt-card>
+      <lzt-card><div style="height: 200px">tall</div></lzt-card>
+    </div>`)
+    expect([...page.children].map(card => (card.firstElementChild as HTMLElement).offsetHeight)).toEqual([200, 200])
+  })
+
   it('does not grow wider than its place', async () => {
     const page = await mount(`<div style="width: 200px"><lzt-card><h3 slot="header">${'a'.repeat(80)}</h3>${'b'.repeat(80)}</lzt-card></div>`)
     const card = page.firstElementChild!
