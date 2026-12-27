@@ -26,7 +26,7 @@ const show = async (app: ReactElement) => {
 
 afterEach(cleanup)
 
-describe('an app that is tested with jsdom', () => {
+describe('an app that is tested without a browser', () => {
   it.each([
     ['TextField', <TextField label="名前" value="a" />, 'a'],
     ['Textarea', <Textarea label="名前" value="a" />, 'a'],

@@ -43,7 +43,8 @@ export class Button extends BaseElement {
   // The inner button lives in the shadow root, so the host has to take part in the form itself
   static formAssociated = true
 
-  private internals = this.attachInternals()
+  // happy-dom has none, and apps test their screens there
+  private internals = this.attachInternals?.() ?? {} as ElementInternals
 
   /** @deprecated 文言は中身に書く */
   @property({ type: String })
