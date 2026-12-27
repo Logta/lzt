@@ -22,7 +22,7 @@ describe('built package', () => {
   it('names the components the same for both, without a prefix or suffix', async () => {
     const expected: Record<string, string[]> = {
       button: ['Button'], dropdown: ['Dropdown', 'DropdownItem'], 'text-field': ['TextField'], textarea: ['Textarea'],
-      select: ['Select'], combobox: ['Combobox'], option: ['Option'], switch: ['Switch'],
+      select: ['Select'], combobox: ['Combobox'], option: ['Option'], switch: ['Switch'], slider: ['Slider'],
       dialog: ['Dialog'], tooltip: ['Tooltip']
     }
     const all = { wc: wcEntries, react: reactEntries }
@@ -79,6 +79,31 @@ describe('built package', () => {
     input.dispatchEvent(new Event('input', { bubbles: true, composed: true }))
     input.dispatchEvent(new Event('change', { bubbles: true }))
     expect(seen).toEqual(['input ab', 'change ab'])
+    root.unmount()
+    container.remove()
+  })
+
+  it('gives React the value of a slider while it moves, and keeps to a range set together with it', async () => {
+    const { Slider } = await import('@lzt/lit-components/react/slider')
+    const seen: string[] = []
+    const container = document.body.appendChild(document.createElement('form'))
+    const root = createRoot(container)
+    const show = (value: number, max: number) => flushSync(() => root.render(createElement(Slider, {
+      name: 'x', label: 'X', value, max, format: number => `${number}ms`,
+      onInput: event => seen.push(`input ${event.currentTarget.value}`),
+      onChange: event => seen.push(`change ${event.currentTarget.value}`)
+    })))
+    show(50, 100)
+    const slider = container.querySelector('lzt-slider')!
+    await slider.updateComplete
+    show(1500, 2000)
+    await slider.updateComplete
+    const input = slider.shadowRoot!.querySelector('input')!
+    expect([new FormData(container).get('x'), input.getAttribute('aria-valuetext')]).toEqual(['1500', '1500ms'])
+    input.value = '1600'
+    input.dispatchEvent(new Event('input', { bubbles: true, composed: true }))
+    input.dispatchEvent(new Event('change', { bubbles: true }))
+    expect(seen).toEqual(['input 1600', 'change 1600'])
     root.unmount()
     container.remove()
   })

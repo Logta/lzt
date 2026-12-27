@@ -35,6 +35,10 @@
       "types": "./dist/wc/switch.d.ts",
       "import": "./dist/wc/switch.js"
     },
+    "./wc/slider": {
+      "types": "./dist/wc/slider.d.ts",
+      "import": "./dist/wc/slider.js"
+    },
     "./wc/dialog": {
       "types": "./dist/wc/dialog.d.ts",
       "import": "./dist/wc/dialog.js"
@@ -74,6 +78,10 @@
     "./react/switch": {
       "types": "./dist/react/switch.d.ts",
       "import": "./dist/react/switch.js"
+    },
+    "./react/slider": {
+      "types": "./dist/react/slider.d.ts",
+      "import": "./dist/react/slider.js"
     },
     "./react/dialog": {
       "types": "./dist/react/dialog.d.ts",

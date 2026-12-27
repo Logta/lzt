@@ -8,7 +8,7 @@
 
 ## 使う部品
 
-`lzt-text-field`、`lzt-textarea`、`lzt-switch`、`lzt-select`、`lzt-button type="submit"`。検証の時期とエラー文の出し方は、部品が受け持つ([検証の見せ方](../accessibility.md#検証の見せ方))。
+`lzt-text-field`、`lzt-textarea`、`lzt-switch`、`lzt-slider`、`lzt-select`、`lzt-button type="submit"`。検証の時期とエラー文の出し方は、部品が受け持つ([検証の見せ方](../accessibility.md#検証の見せ方))。
 
 ## 決まり
 
