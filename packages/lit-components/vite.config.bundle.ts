@@ -7,6 +7,8 @@ import { resolve } from 'path'
  * html/templateなどのSSRから利用可能
  */
 export default defineConfig({
+  // ライブラリのビルドでは置き換えられずに残り、ブラウザで例外になる
+  define: { 'process.env.NODE_ENV': JSON.stringify('production') },
   build: {
     outDir: 'dist/bundle',
     lib: {

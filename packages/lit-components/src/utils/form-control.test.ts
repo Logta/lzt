@@ -5,12 +5,14 @@ import '../text-field/text-field'
 import '../textarea/textarea'
 import '../switch/switch'
 import '../select/select'
+import '../combobox/combobox'
+import type { LztCombobox } from '../combobox/combobox'
 import type { LztSelect } from '../select/select'
 import type { LztSwitch } from '../switch/switch'
 import type { LztTextField } from '../text-field/text-field'
 import type { LztTextarea } from '../textarea/textarea'
 
-type Control = LztTextField | LztTextarea | LztSwitch | LztSelect
+type Control = LztTextField | LztTextarea | LztSwitch | LztSelect | LztCombobox
 const inner = (host: Element) => host.shadowRoot!.querySelector<HTMLInputElement | HTMLTextAreaElement>('#control')!
 const part = (host: Element, id: string) => host.shadowRoot!.querySelector<HTMLElement>(id)!
 const described = (host: Element) => (inner(host).getAttribute('aria-describedby') ?? '').split(' ').filter(Boolean)
@@ -38,6 +40,15 @@ const controls = [
   {
     tag: 'lzt-select', ...textControl, fill: pick(1), clear: pick(0),
     content: '<lzt-option value="">None</lzt-option><lzt-option value="a">A</lzt-option><lzt-option value="first">First</lzt-option>'
+  },
+  {
+    tag: 'lzt-combobox', ...textControl, content: '<lzt-option value="a">Aa</lzt-option><lzt-option value="first">First</lzt-option>',
+    fill: async (host: Element) => {
+      await userEvent.fill(inner(host), 'aa')
+      await settle()
+      await userEvent.keyboard('{Enter}')
+      await settle()
+    }
   }
 ] as const
 

@@ -34,6 +34,10 @@
       "types": "./dist/wc/select.d.ts",
       "import": "./dist/wc/select.js"
     },
+    "./wc/combobox": {
+      "types": "./dist/wc/combobox.d.ts",
+      "import": "./dist/wc/combobox.js"
+    },
     "./wc/option": {
       "types": "./dist/wc/option.d.ts",
       "import": "./dist/wc/option.js"
@@ -65,6 +69,10 @@
     "./react/select": {
       "types": "./dist/react/select.d.ts",
       "import": "./dist/react/select.js"
+    },
+    "./react/combobox": {
+      "types": "./dist/react/combobox.d.ts",
+      "import": "./dist/react/combobox.js"
     },
     "./react/option": {
       "types": "./dist/react/option.d.ts",
@@ -104,6 +112,8 @@
     "test:dist": "vitest run --config vitest.dist.config.ts"
   },
   "dependencies": {
+    "@zag-js/combobox": "^1.49.5",
+    "@zag-js/vanilla": "^1.49.5",
     "lit": "^3.3.3"
   },
   "peerDependencies": {

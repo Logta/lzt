@@ -1,0 +1,58 @@
+/* Combobox styles. The place and the width of the list come from Zag.js */
+
+.box {
+  display: flex;
+  align-items: center;
+  gap: var(--_space-sm);
+  cursor: text;
+}
+
+.box > input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: none;
+  color: inherit;
+}
+
+.box > button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font-size: inherit;
+  cursor: pointer;
+}
+
+/* 位置の計算が見る要素と、スクロールする要素を分ける */
+[popover] {
+  max-height: none;
+  padding: 0;
+  overflow: visible;
+}
+
+[role='listbox'] {
+  max-height: 15rem;
+  padding: var(--_space-xxs);
+  overflow-y: auto;
+  outline: none;
+}
+
+[role='option'][data-highlighted] {
+  outline: 2px solid var(--_color-focus);
+  outline-offset: -2px;
+  background-color: var(--_color-item-hover);
+}
+
+.empty {
+  padding: var(--_space-sm) var(--_space-md);
+  color: var(--_color-fg-muted);
+}

@@ -479,6 +479,32 @@ function App() {
 - `Enter` / `Space` / `↓` / `↑`: 開く
 - 開いているとき: `↓` / `↑` / `Home` / `End` と、項目の先頭の文字で移動する。`Enter` / `Space` で選ぶ。`Escape` / `Tab` で選ばずに閉じる
 
+### Combobox
+
+文字を入力して絞り込み、選択肢から1つを選ぶ部品です。選択肢が多いときに使います。10件ほどまでなら [Select](#select) を使います。
+
+```html
+<lzt-combobox name="customer" label="取引先" placeholder="会社名で探す" required>
+  <lzt-option value="aozora">青空商店</lzt-option>
+  <lzt-option value="midori">みどり印刷</lzt-option>
+</lzt-combobox>
+```
+
+プロパティ・選択肢・イベントは [Select](#select) と同じで、`readonly`(プロパティは `readOnly`)が加わります。次の点が違います。
+
+- 入力した文字を含む選択肢だけを出す。全角と半角、大文字と小文字、ひらがなとカタカナは区別しない
+- 一覧に無い文字は値にできない。選ばずに欄を離れるか `Escape` を押すと、選択中の文言に戻る
+- 文字をすべて消すと、未選択に戻る。`input` は消したとき、`change` は欄を離れたときに出る
+- 文字を入力しただけでは `input` は出ない。`value=""` の選択肢は出さない
+
+**キーボード操作:**
+
+- 文字を入力すると開き、最初の候補が強調される。`↓` / `↑` でも開く
+- 開いているとき: `↓` / `↑` / `Home` / `End` で移動し、`Enter` で選ぶ。`Escape` / `Tab` で選ばずに閉じる
+- 閉じているとき: `Enter` で、TextField と同じように外側のフォームを送信する
+
+Combobox は [Zag.js](https://zagjs.com/) を使っています。`@lzt/lit-components/wc` はすべての部品を読み込むので、使わないアプリは `@lzt/lit-components/wc/button` のように部品ごとの入口を使うと、含まずに済みます。
+
 ### Dropdown(非推奨)
 
 `lzt-dropdown` と `lzt-dropdown-item` は、[Select](#select) に移行してください。今までどおり動きますが、使うとコンソールに移行先が1回だけ出ます。

@@ -28,30 +28,7 @@ export class LztTextField extends TextControlElement {
   constructor() {
     super()
     // On the host, so that a keydown listener of the app can cancel it
-    this.addEventListener('keydown', this.handleKeydown)
-  }
-
-  // Enter in a shadow root does not submit the form outside
-  private handleKeydown = (event: KeyboardEvent) => {
-    // Safari has isComposing false for the Enter that ends a conversion, but keyCode 229
-    if (event.isComposing || event.keyCode === 229) return
-    if (event.key !== 'Enter' || event.ctrlKey || event.altKey || event.metaKey) return
-    // Not for a key pressed on something focusable in a slot
-    if (event.composedPath()[0] !== this.control) return
-    setTimeout(() => {
-      if (event.defaultPrevented) return
-      this.handleChange()
-      this.submit()
-    })
-  }
-
-  // Like a native input: through the submit button, which does nothing while it is disabled
-  private submit() {
-    const form = this.form
-    if (!form) return
-    const button = [...form.elements].find(element => (element as HTMLButtonElement).type === 'submit')
-    if (button) (button as HTMLElement).click()
-    else form.requestSubmit()
+    this.addEventListener('keydown', this.submitOnEnter)
   }
 
   protected renderControl() {
