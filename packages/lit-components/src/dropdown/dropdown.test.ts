@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest'
-import { userEvent } from 'vitest/browser'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { cdp, userEvent } from 'vitest/browser'
 import { axeViolations, mount, settle } from '../test/utils'
 import './dropdown'
 import type { Dropdown, DropdownItem } from './dropdown'
@@ -220,6 +220,37 @@ describe('lzt-dropdown', () => {
     options(el)[0].click()
     await settle()
     expect(onSubmit).not.toHaveBeenCalled()
+  })
+
+  it('has the height and text of a medium control, whatever the text of the page', async () => {
+    const el = await render()
+    el.style.cssText = 'font-size: 12px; line-height: 2.5'
+    await open(el)
+    for (const part of [trigger(el), options(el)[0]]) {
+      expect(part.getBoundingClientRect().height).toBe(40)
+      expect(getComputedStyle(part).fontSize).toBe('16px')
+    }
+  })
+
+  it('has a border that stands out from the page', async () => {
+    const el = await render()
+    expect(getComputedStyle(trigger(el)).borderTopColor).toBe('rgb(107, 114, 128)')
+  })
+
+  describe('focus', () => {
+    const emulate = (features: { name: string, value: string }[]) =>
+      (cdp() as unknown as { send(method: string, params: object): Promise<void> }).send('Emulation.setEmulatedMedia', { features })
+    afterEach(() => emulate([]))
+
+    // A box-shadow is not drawn in forced colors
+    it.each(['none', 'active'])('shows the keyboard focus with an outline, forced colors: %s', async value => {
+      await emulate([{ name: 'forced-colors', value }])
+      const el = await render()
+      await userEvent.tab()
+      expect(focused(el)).toBe(trigger(el))
+      const { outlineStyle, outlineWidth, boxShadow } = getComputedStyle(trigger(el))
+      expect([outlineStyle, outlineWidth, boxShadow]).toEqual(['solid', '2px', 'none'])
+    })
   })
 
   it('has no accessibility violations while closed or open', async () => {

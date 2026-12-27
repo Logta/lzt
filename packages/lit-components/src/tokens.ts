@@ -19,7 +19,7 @@ export const tokens = {
     success: { name: '--lzt-color-success', light: '#15803d', dark: '#4ade80' },
     'on-success': { name: '--lzt-color-on-success', light: '#ffffff', dark: '#111827' },
     warning: { name: '--lzt-color-warning', light: '#b45309', dark: '#fbbf24' },
-    focus: { name: '--lzt-color-focus', light: '#3b82f6', dark: '#60a5fa' }
+    focus: { name: '--lzt-color-focus', light: '#2563eb', dark: '#60a5fa' }
   },
   font: {
     body: { name: '--lzt-font-body', value: 'inherit' },
