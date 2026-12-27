@@ -370,7 +370,7 @@ const ref = useRef<ButtonElement>(null);
 
 #### jsdom でテストする
 
-Vitest や Jest と Testing Library の、普段の設定で動きます。部品の中身は Shadow DOM にあるので、書き方が2つ変わります。
+Vitest や Jest と Testing Library の、普段の設定で動きます。happy-dom でも同じです。部品の中身は Shadow DOM にあるので、書き方が2つ変わります。
 
 - `getByRole` は中のボタンや入力欄を見つけられません。文言か要素の名前で部品を探し、値の入力は中の `#control` に送ります
 - 部品の描画は非同期です。中身を見る前に `updateComplete` を待ちます

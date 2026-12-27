@@ -23,7 +23,8 @@ export abstract class FormControlElement extends BaseElement {
   static shadowRootOptions = { ...BaseElement.shadowRootOptions, delegatesFocus: true }
   static formAssociated = true
 
-  protected internals = this.attachInternals()
+  // happy-dom has none, and jsdom only a part of it. Apps test their screens there.
+  protected internals = this.attachInternals?.() ?? {} as ElementInternals
 
   // Reflected, because the browser reads the attribute for the form data
   @property({ reflect: true, useDefault: true })
@@ -97,7 +98,7 @@ export abstract class FormControlElement extends BaseElement {
 
   /** 属しているフォーム。フォームの外に置くときは、フォームの id を入れる。ネイティブと違い、`form` 属性に書き込む */
   get form(): HTMLFormElement | null {
-    return this.internals.form
+    return this.internals.form ?? null
   }
   // React and Solid 1.9 assign to it, which would throw without a setter
   set form(id: string | null | undefined) {
@@ -110,19 +111,19 @@ export abstract class FormControlElement extends BaseElement {
   }
 
   get validationMessage() {
-    return this.internals.validationMessage
+    return this.internals.validationMessage ?? ''
   }
 
   get willValidate() {
-    return this.internals.willValidate
+    return !!this.internals.willValidate
   }
 
   checkValidity() {
-    return this.internals.checkValidity()
+    return this.internals.checkValidity?.() ?? true
   }
 
   reportValidity() {
-    return this.internals.reportValidity()
+    return this.internals.reportValidity?.() ?? true
   }
 
   connectedCallback() {
