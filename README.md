@@ -616,7 +616,7 @@ confirm.addEventListener('openchange', event => {
 
 - `name`: `string` - フォームでの名前
 - `label` / `help` / `error`: `string` - 見出し・補足・エラー文。リンクなどを含めるときは、同じ名前の slot を使う
-- `required` / `disabled` / `invalid`: `boolean` (デフォルト: `false`)。Slider には必ず値があるので、`required` は使わない
+- `required` / `disabled` / `invalid`: `boolean` (デフォルト: `false`)。Slider には必ず値があるので、`required` を付けても何も起きない
 - `size`: `'sm' | 'md' | 'lg'` (デフォルト: `'md'`)
 
 **部品ごとのプロパティ:**

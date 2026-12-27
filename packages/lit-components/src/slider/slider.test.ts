@@ -23,6 +23,11 @@ describe('lzt-slider', () => {
     expect(await axeViolations(host)).toEqual([])
   })
 
+  it('does not say that it is required, because it always has a value', async () => {
+    const host = await slider('required')
+    expect(host.shadowRoot!.querySelector('label')!.innerText.trim()).toBe('速度')
+  })
+
   describe('keyboard', () => {
     it.each([
       ['ArrowRight', '55'], ['ArrowUp', '55'], ['ArrowLeft', '45'], ['ArrowDown', '45'], ['Home', '0'], ['End', '100']

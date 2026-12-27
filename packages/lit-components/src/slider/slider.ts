@@ -37,6 +37,10 @@ export class Slider extends FormControlElement {
   @property({ attribute: false })
   format?: (value: number) => string
 
+  protected get showsRequired() {
+    return false
+  }
+
   protected get formValue() {
     return this.currentValue
   }
