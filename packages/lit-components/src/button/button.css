@@ -2,6 +2,8 @@
 
 button {
   display: inline-flex;
+  /* 外側の要素の幅に合わせる。アプリが幅を決めなければ、外側が中身の幅になる */
+  width: 100%;
   align-items: center;
   justify-content: center;
   gap: var(--_space-sm);

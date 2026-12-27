@@ -49,6 +49,21 @@ describe('lzt-button', () => {
     }
   })
 
+  // The click target and the focus ring are those of the inner button
+  it('is as wide as the app makes it, and as wide as its content otherwise', async () => {
+    const page = await mount(`
+      <div style="width: 300px">
+        <lzt-button>x</lzt-button>
+        <lzt-button style="width: 100%">x</lzt-button>
+        <div style="display: grid; grid-template-columns: 1fr 1fr"><lzt-button>x</lzt-button><lzt-button size="sm">x</lzt-button></div>
+        <div style="display: flex"><lzt-button style="flex: 1">x</lzt-button></div>
+      </div>
+    `)
+    const widths = [...page.querySelectorAll<Button>('lzt-button')].map(button => inner(button).getBoundingClientRect().width)
+    expect(widths[0]).toBeLessThan(60)
+    expect(widths.slice(1)).toEqual([300, 150, 150, 300])
+  })
+
   it('grows instead of cutting off text that wraps', async () => {
     const button = await mount<Button>('<lzt-button style="width: 80px">several words that wrap</lzt-button>')
     expect(inner(button).scrollHeight).toBeLessThanOrEqual(inner(button).getBoundingClientRect().height)
