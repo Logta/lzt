@@ -4,6 +4,8 @@ on:
   pull_request:
   push:
     branches: [main]
+  # The release runs the same checks first
+  workflow_call:
 
 permissions:
   contents: read
@@ -11,7 +13,8 @@ permissions:
 # A newer run replaces the older one of the same PR. Pushes to main are grouped by commit,
 # because even a pending run is replaced when another one joins its group
 concurrency:
-  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  # In a release, the workflow is the caller, so that it does not cancel the run of main for the same commit
+  group: ${{ github.workflow }}-ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: true
 
 jobs:
@@ -50,6 +53,8 @@ jobs:
       - run: pnpm --filter @logta/lzt test:dist
       # Type checks code that uses the built types, for Solid 1.9, Solid 2 and React
       - run: pnpm --filter '@lzt/types-*' check
+      # Finds a version without notes before it is tagged
+      - run: node packages/lit-components/scripts/release-notes.mjs "v$(node -p "require('./packages/lit-components/package.json').version")"
       # Packs it like a release and checks the license, the exports and the contents
       - run: pnpm --filter @logta/lzt check:package
       - run: pnpm --filter @lzt/react-demo build
