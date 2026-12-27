@@ -1,0 +1,110 @@
+# 移行ガイド
+
+アプリの部品を lzt に置き換えるときの手順。React 19・Solid 1.9・Solid 2 の3つのアプリで試した結果をもとにしている。
+
+## 置き換えるかを決める
+
+色と書体のほかは、部品の側が決める([原則](design/principles.md))。次のものは置き換えない。
+
+| 置き換えないもの | 理由 |
+| --- | --- |
+| ボタンに見えるリンク | Button はリンクにならない。画面の移動は `<a>` やルーターのリンクのままにする |
+| 部品の形そのものが、アプリの特徴になっているもの | 高さ・余白・角丸は変えられない。つまみの中に値を出すスライダーなど |
+| タブ、チップ、つながった切り替えボタン | 当てはまる部品が無い。Button を並べて代わりにしない |
+| 見出し、段組みなどの配置 | [提供しない](adr/0003-delivery.md)。アプリの CSS のままにする |
+
+見た目は少し変わる。Button は高さが 32 / 40 / 48px になり、文字は `sm` で14px になる。揃えたくない画面には使わない。
+
+## 順番
+
+1. **色と書体を合わせる。** `:root` で `--lzt-color-*` と `--lzt-font-body` に、アプリの変数を割り当てる。shadcn の変数名との対応は[トークンの表](design/tokens.md#shadcn-の命名との対応)にある。light か dark の片方しか無いアプリでは、`<html>` に `data-lzt-theme` を付ける
+2. **Badge と Card を置き換える。** 操作が無いので、色の割り当てを確かめやすい
+3. **Button を置き換える。** 使う場所が多いので、アプリの共通の部品の中身だけを替え、呼び出す側はなるべく変えない
+4. **入力部品、Select、Dialog を置き換える。** 値の受け渡しとテストが変わるので、1つずつ進める
+5. 使わなくなった部品と依存を消す
+
+1つの PR では、1〜4のどれか1つまでにする。ただし最初の PR だけは、色の割り当てを確かめるために、いちばん使う画面の Badge・Card・Button までまとめてよい([アプリごとの進め方](#アプリごとの進め方))。置き換える前後の画面を、同じ大きさで並べて見比べる。
+
+## 部品の対応
+
+### Button
+
+| shadcn の `variant` | lzt |
+| --- | --- |
+| `default` | `variant="solid" tone="accent"` |
+| `secondary` | `variant="solid"` |
+| `outline` | 指定なし |
+| `ghost` | `variant="ghost"` |
+| `destructive` | `variant="solid" tone="danger"` |
+| `link` | `<a>` にする |
+
+`size` は `sm` / `md` / `lg`。`size="icon"` の代わりに、アイコンだけを `slot="prefix"` に入れて `aria-label` を付ける。
+
+- 文言の横のアイコンには `slot="prefix"` を付ける。付けないと、文言との間が空かない
+- `outline` の地は `--lzt-color-bg` の色になる。パネルなど、画面と違う色の上に置くときは、その要素で `--lzt-color-bg` をパネルの色にする
+
+### Badge と Card
+
+| 独自の部品や shadcn | lzt |
+| --- | --- |
+| Badge の `default` / `secondary` / `destructive` | `tone="accent"` / 指定なし / `tone="danger"` |
+| `CardTitle` | `<h3 slot="header">`。段階は画面に合わせる |
+| `CardContent` | Card の中にそのまま書く |
+| `CardFooter` | `slot="footer"` |
+
+- 分類ごとに色が違う Badge は、Badge に付けたクラスで `--lzt-color-fg`(文字)、`--lzt-color-surface-strong`(地)、`--lzt-color-border`(枠)を上書きする
+- 高さを揃えた Card の中で、下端に寄せたいものは `slot="footer"` に入れる。区切りの線が要らないときは、中身を1つの要素で包んで `height: 100%` を付ける
+
+### 入力部品
+
+値は配列ではなく1つの値で、ネイティブと同じ `input` / `change` で受け取る。
+
+| Radix や Zag.js | lzt |
+| --- | --- |
+| Slider の `value={[5]}`、`onValueChange={([v]) => …}` | `value={5}`、`onInput={event => … event.currentTarget.value}` |
+| Select の `onValueChange={v => …}` | `onChange={event => … event.currentTarget.value}` |
+| Dialog の `onOpenChange={open => …}` | `onOpenChange={event => … event.detail.open}` |
+
+ラベルを横に置くときは、部品の `label` を使わず、`<label>` で外側から包む。
+
+## つまずきやすい所
+
+- **テスト**: `getByRole` では中のボタンや入力欄が見つからない。書き方は [README](../README.md#jsdom-でテストする) にある。名前で部品を探す関数を1つ作ると、書き換えが機械的に済む
+- **自作のフォーカスの閉じ込め**: `button, input, …` を探す処理は、`lzt-button` などを見つけられない。探す対象に足すか、lzt の Dialog に替える
+- **lint**: 読み込むだけの `import` を禁じるルールでは、`@logta/lzt/wc/*` を許可する。`<label>` の中に入力欄があるかを見るルールには、`lzt-select` などを登録する
+- **ビルド**: 部品のパッケージを自分でもビルドしている構成では、`@logta/lzt` を外部の依存として扱う。二重に入ると、同じタグを2度登録して例外になる
+- **大きさ**: Button・Badge・Card・Select のいくつかを替えたアプリで、JavaScript が gzip で9〜18KB 増えた。前の部品の依存を消せると、差は縮む
+
+## 版を上げる
+
+| 取り込み方 | 上げ方 |
+| --- | --- |
+| npm の版 | Dependabot などの、普段の依存と同じ仕組み |
+| GitHub Releases の URL(試用版) | 手で URL を書き換えて、入れ直す。Dependabot が新しい版を提案することは期待できない |
+
+- [変更履歴](../CHANGELOG.md)の「見た目が変わるもの」を読み、その画面を見てから上げる
+- **1.0 までは、真ん中の数字が上がる版に壊れる変更が入る**([版の付け方](adr/0002-distribution.md#版の付け方))。Dependabot はこれを minor として扱うので、patch とまとめない。自動でマージするなら patch だけにする
+
+```yaml
+# .github/dependabot.yml の npm の項目
+groups:
+  minor-and-patch:
+    exclude-patterns: ['@logta/lzt']
+    update-types: [minor, patch]
+```
+
+公開した直後の版は、pnpm の `minimumReleaseAge` に止められることがある。待つか、`minimumReleaseAgeExclude` に版まで書いて加える。
+
+## アプリごとの進め方
+
+新しく取り込むアプリでは、次を順に行う。
+
+1. 上の表で、置き換える部品と残す部品を決める
+2. 色の割り当てと、いちばん使う画面の Badge・Card・Button だけを替えた PR を作り、前後の画面を見比べる
+3. lzt の側で困ったことは、アプリで回避せず、先に [issue](https://github.com/Logta/lzt/issues) にする
+4. 残りの部品を、1種類ずつ替える
+
+## 確かめていないこと
+
+- Safari、スマートフォン、読み上げソフト
+- 入力部品を多く使うアプリでの置き換え

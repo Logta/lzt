@@ -10,6 +10,8 @@ WAI-ARIAのパターンに沿ったWeb Componentsを提供します。
 
 - `packages/lit-components`: Litで開発されたWeb Componentsライブラリ(パッケージ名は `@logta/lzt`)
 - `packages/react-demo`: ReactでLitコンポーネントを使用するデモアプリケーション
+- `packages/test-jsdom`・`packages/types-*`: 配布物を、アプリと同じ使い方で確かめるためのパッケージ
+- `demo-go`: Goのテンプレートから使うデモサーバー
 
 ## セットアップ
 
@@ -294,6 +296,8 @@ pnpm add https://github.com/Logta/lzt/releases/download/v0.1.0-beta.2/logta-lzt-
 ```
 
 `npm install` と `bun add` でも同じです。版を上げるときは、URL の版を書き換えて、もう一度実行します。変わったことは [変更履歴](CHANGELOG.md) にあります。
+
+今の部品からの置き換え方は [移行ガイド](docs/migration.md) にあります。
 
 ### 読み込み
 
@@ -683,6 +687,7 @@ confirm.addEventListener('openchange', event => {
 ```
 
 - `padding`: `'none' | 'sm' | 'md' | 'lg'` (デフォルト: `'md'`) - 本文の内側の余白。`none` は、画像や図を端まで見せるときに使う
+- 高さを揃えたカードの中で、中身を下端まで広げるには、中身を1つの要素で包んで `height: 100%` を付ける
 - `header` / `footer` の slot: 見出しと、下に並べるボタン。無ければ場所も取らない。見出しは、画面に合う段階の `<h2>`〜`<h6>` を直接入れる。大きさと太さはどの段階でも同じで、アプリの CSS では変わらない
 
 Card は、読み上げに意味を伝えません。一覧にするときは、`<li>` などで外側を包みます。カードのどこを押しても開けるようにするには、見出しのリンクをアプリの CSS で広げます。カード全体を `<a>` や `<button>` で包むと、中にほかのボタンを置けず、読み上げも長くなります。
