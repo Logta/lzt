@@ -575,7 +575,7 @@ confirm.addEventListener('openchange', event => {
 ```
 
 - (既定の slot): 説明を付ける要素を1つ入れる。フォーカスの当たる要素にする
-- `content` の slot: 説明の文言
+- `content` の slot: 説明の文言。`<span slot="content">` のように、要素で包む。包まずに書いた文字は、Tooltip ではなく画面に出る。文言が空なら、Tooltip は出ない
 
 ポインターを乗せるか、キーボードでフォーカスすると出ます。Escape か、要素を押すと消えます。説明は、読み上げソフトにも伝わります。
 

@@ -91,6 +91,12 @@ describe('lzt-tooltip', () => {
     })
   })
 
+  it.each(['', '<span slot="content"> </span>'])('does not show without a text: "%s"', async content => {
+    const { el } = await render(`<lzt-tooltip><button id="trigger">x</button>${content}</lzt-tooltip>`)
+    await userEvent.keyboard('{Tab}')
+    expect([document.activeElement?.id, shown(el)]).toEqual(['trigger', false])
+  })
+
   describe('Escape', () => {
     it('hides the text without moving the focus', async () => {
       const { el } = await render()

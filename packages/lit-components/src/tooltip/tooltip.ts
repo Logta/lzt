@@ -87,6 +87,7 @@ export class Tooltip extends BaseElement {
     clearTimeout(this.timer)
     const { tip } = this
     if (!this.isConnected || !tip || tip.matches(':popover-open')) return
+    if (!this.assigned('slot[name=content]').some(element => element.textContent?.trim())) return
     // The element may have replaced its description since
     void this.describe()
     tip.showPopover()
