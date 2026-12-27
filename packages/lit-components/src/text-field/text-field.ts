@@ -3,15 +3,15 @@ import { customElement, property } from 'lit/decorators.js'
 import { TextControlElement } from '../utils/form-control.js'
 import styles from './text-field.css?inline'
 
-export type LztTextFieldType = 'text' | 'email' | 'password' | 'search' | 'tel' | 'url' | 'number'
-const types: readonly string[] = ['text', 'email', 'password', 'search', 'tel', 'url', 'number'] satisfies LztTextFieldType[]
+export type TextFieldType = 'text' | 'email' | 'password' | 'search' | 'tel' | 'url' | 'number'
+const types: readonly string[] = ['text', 'email', 'password', 'search', 'tel', 'url', 'number'] satisfies TextFieldType[]
 
 @customElement('lzt-text-field')
-export class LztTextField extends TextControlElement {
+export class TextField extends TextControlElement {
   static styles = [...TextControlElement.styles, css`${unsafeCSS(styles)}`]
 
   @property()
-  type: LztTextFieldType = 'text'
+  type: TextFieldType = 'text'
 
   @property()
   min?: string | number
@@ -65,6 +65,6 @@ export class LztTextField extends TextControlElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'lzt-text-field': LztTextField
+    'lzt-text-field': TextField
   }
 }

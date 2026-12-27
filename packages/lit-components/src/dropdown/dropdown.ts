@@ -11,7 +11,7 @@ interface MenuOption {
 
 /** @deprecated `lzt-select` を使う */
 @customElement('lzt-dropdown')
-export class LztDropdown extends BaseElement {
+export class Dropdown extends BaseElement {
   static styles = [
     ...BaseElement.styles,
     css`${unsafeCSS(dropdownStyles)}`,
@@ -58,7 +58,7 @@ export class LztDropdown extends BaseElement {
   // Anything but a non-empty array is ignored: an attribute that is not JSON becomes null.
   private getOptions(): MenuOption[] {
     if (Array.isArray(this.options) && this.options.length > 0) return this.options
-    return (Array.from(this.children) as LztDropdownItem[]).map(item => ({
+    return (Array.from(this.children) as DropdownItem[]).map(item => ({
       label: item.textContent?.trim() || '',
       value: item.value
     }))
@@ -205,7 +205,7 @@ export class LztDropdown extends BaseElement {
 
 /** @deprecated `lzt-option` を使う */
 @customElement('lzt-dropdown-item')
-export class LztDropdownItem extends BaseElement {
+export class DropdownItem extends BaseElement {
   static styles = [
     ...BaseElement.styles,
     css`${unsafeCSS(dropdownStyles)}`,
@@ -239,7 +239,7 @@ export class LztDropdownItem extends BaseElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'lzt-dropdown': LztDropdown
-    'lzt-dropdown-item': LztDropdownItem
+    'lzt-dropdown': Dropdown
+    'lzt-dropdown-item': DropdownItem
   }
 }

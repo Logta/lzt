@@ -2,8 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cdp, userEvent } from 'vitest/browser'
 import { axeViolations, mount, settle } from '../test/utils'
 import './select'
-import type { LztOption } from '../option/option'
-import type { LztSelect } from './select'
+import type { Option } from '../option/option'
+import type { Select } from './select'
 
 const markup = (attributes = '') => `
   <lzt-select label="Fruit" placeholder="pick" ${attributes}>
@@ -14,20 +14,20 @@ const markup = (attributes = '') => `
     <lzt-option value="me">Melon</lzt-option>
   </lzt-select>`
 
-const render = (attributes = '') => mount<LztSelect>(markup(attributes))
-const button = (el: LztSelect) => el.shadowRoot!.querySelector<HTMLButtonElement>('#control')!
-const list = (el: LztSelect) => el.shadowRoot!.querySelector<HTMLElement>('#list')!
-const shown = (el: LztSelect) => list(el).matches(':popover-open')
-const text = (el: LztSelect) => button(el).innerText.trim()
-const options = (el: LztSelect) => [...el.shadowRoot!.querySelectorAll<HTMLElement>('[role="option"]')]
-const labels = (el: LztSelect) => options(el).map(option => option.innerText.trim())
-const focused = (el: LztSelect) => (el.shadowRoot!.activeElement as HTMLElement | null)?.innerText.trim()
-const child = (el: LztSelect, index: number) => el.querySelectorAll('lzt-option')[index] as LztOption
+const render = (attributes = '') => mount<Select>(markup(attributes))
+const button = (el: Select) => el.shadowRoot!.querySelector<HTMLButtonElement>('#control')!
+const list = (el: Select) => el.shadowRoot!.querySelector<HTMLElement>('#list')!
+const shown = (el: Select) => list(el).matches(':popover-open')
+const text = (el: Select) => button(el).innerText.trim()
+const options = (el: Select) => [...el.shadowRoot!.querySelectorAll<HTMLElement>('[role="option"]')]
+const labels = (el: Select) => options(el).map(option => option.innerText.trim())
+const focused = (el: Select) => (el.shadowRoot!.activeElement as HTMLElement | null)?.innerText.trim()
+const child = (el: Select, index: number) => el.querySelectorAll('lzt-option')[index] as Option
 const press = async (...keys: string[]) => {
   for (const key of keys) await userEvent.keyboard(key)
   await settle()
 }
-const openWith = async (el: LztSelect, key = '{Enter}') => {
+const openWith = async (el: Select, key = '{Enter}') => {
   el.focus()
   await press(key)
 }
@@ -80,8 +80,8 @@ describe('lzt-select', () => {
     })
 
     it.each([
-      ['property', (option: LztOption) => { option.value = 'later' }],
-      ['attribute', (option: LztOption) => option.setAttribute('value', 'later')]
+      ['property', (option: Option) => { option.value = 'later' }],
+      ['attribute', (option: Option) => option.setAttribute('value', 'later')]
     ])('follow the value of a child changed as %s', async (_name, change) => {
       const el = await render('value="later"')
       change(child(el, 1))
@@ -114,7 +114,7 @@ describe('lzt-select', () => {
     })
 
     it('without a value have their text as the value', async () => {
-      const el = await mount<LztSelect>('<lzt-select label="x"><lzt-option> Red </lzt-option></lzt-select>')
+      const el = await mount<Select>('<lzt-select label="x"><lzt-option> Red </lzt-option></lzt-select>')
       await openWith(el)
       await press('{Enter}')
       expect(el.value).toBe('Red')
@@ -183,7 +183,7 @@ describe('lzt-select', () => {
     })
 
     it('takes a space as a letter while typing', async () => {
-      const el = await mount<LztSelect>('<lzt-select label="x"><lzt-option>New Delhi</lzt-option><lzt-option>New York</lzt-option></lzt-select>')
+      const el = await mount<Select>('<lzt-select label="x"><lzt-option>New Delhi</lzt-option><lzt-option>New York</lzt-option></lzt-select>')
       await openWith(el)
       await press('n', 'e', 'w', ' ', 'y')
       expect([shown(el), focused(el)]).toEqual([true, 'New York'])
@@ -324,7 +324,7 @@ describe('lzt-select', () => {
   })
 
   describe('place of the list', () => {
-    const boxes = (el: LztSelect) => [button(el), list(el)].map(element => element.getBoundingClientRect())
+    const boxes = (el: Select) => [button(el), list(el)].map(element => element.getBoundingClientRect())
     // Browsers without CSS anchor positioning get the place from a script
     describe.each([['CSS', true], ['a script', false]])('by %s', (_name, supported) => {
       const inPage = async (before: string) => {

@@ -6,13 +6,13 @@ import '../textarea/textarea'
 import '../switch/switch'
 import '../select/select'
 import '../combobox/combobox'
-import type { LztCombobox } from '../combobox/combobox'
-import type { LztSelect } from '../select/select'
-import type { LztSwitch } from '../switch/switch'
-import type { LztTextField } from '../text-field/text-field'
-import type { LztTextarea } from '../textarea/textarea'
+import type { Combobox } from '../combobox/combobox'
+import type { Select } from '../select/select'
+import type { Switch } from '../switch/switch'
+import type { TextField } from '../text-field/text-field'
+import type { Textarea } from '../textarea/textarea'
 
-type Control = LztTextField | LztTextarea | LztSwitch | LztSelect | LztCombobox
+type Control = TextField | Textarea | Switch | Select | Combobox
 const inner = (host: Element) => host.shadowRoot!.querySelector<HTMLInputElement | HTMLTextAreaElement>('#control')!
 const part = (host: Element, id: string) => host.shadowRoot!.querySelector<HTMLElement>(id)!
 const described = (host: Element) => (inner(host).getAttribute('aria-describedby') ?? '').split(' ').filter(Boolean)
@@ -35,7 +35,7 @@ const controls = [
   {
     tag: 'lzt-switch', filled: 'on', initial: 'checked', first: 'on', none: null, content: '',
     fill: (host: Element) => userEvent.click(inner(host)),
-    clear: async (host: Element) => { if ((host as LztSwitch).checked) await userEvent.click(inner(host)) }
+    clear: async (host: Element) => { if ((host as Switch).checked) await userEvent.click(inner(host)) }
   },
   {
     tag: 'lzt-select', ...textControl, fill: pick(1), clear: pick(0),

@@ -4,30 +4,30 @@ import { BaseElement } from '../utils/base-element.js'
 import { warnDeprecated } from '../utils/deprecation.js'
 import buttonStyles from './button.css?inline'
 
-export type LztButtonVariant = 'solid' | 'outline' | 'ghost'
-export type LztButtonTone = 'neutral' | 'accent' | 'danger' | 'success'
-export type LztButtonSize = 'sm' | 'md' | 'lg'
+export type ButtonVariant = 'solid' | 'outline' | 'ghost'
+export type ButtonTone = 'neutral' | 'accent' | 'danger' | 'success'
+export type ButtonSize = 'sm' | 'md' | 'lg'
 
 /** @deprecated `variant` と `tone` に分けて指定する */
-export type LztButtonLegacyVariant = 'default' | 'primary' | 'secondary' | 'success' | 'danger'
+export type ButtonLegacyVariant = 'default' | 'primary' | 'secondary' | 'success' | 'danger'
 /** @deprecated `sm` / `md` / `lg` を使う */
-export type LztButtonLegacySize = 'small' | 'medium' | 'large'
+export type ButtonLegacySize = 'small' | 'medium' | 'large'
 
-const variants: readonly unknown[] = ['solid', 'outline', 'ghost'] satisfies LztButtonVariant[]
-const tones: readonly unknown[] = ['neutral', 'accent', 'danger', 'success'] satisfies LztButtonTone[]
-const sizes: readonly unknown[] = ['sm', 'md', 'lg'] satisfies LztButtonSize[]
+const variants: readonly unknown[] = ['solid', 'outline', 'ghost'] satisfies ButtonVariant[]
+const tones: readonly unknown[] = ['neutral', 'accent', 'danger', 'success'] satisfies ButtonTone[]
+const sizes: readonly unknown[] = ['sm', 'md', 'lg'] satisfies ButtonSize[]
 
-const legacyVariants = new Map<unknown, { variant: LztButtonVariant, tone: LztButtonTone }>([
+const legacyVariants = new Map<unknown, { variant: ButtonVariant, tone: ButtonTone }>([
   ['default', { variant: 'solid', tone: 'neutral' }],
   ['primary', { variant: 'solid', tone: 'accent' }],
   ['secondary', { variant: 'outline', tone: 'neutral' }],
   ['success', { variant: 'solid', tone: 'success' }],
   ['danger', { variant: 'solid', tone: 'danger' }]
 ])
-const legacySizes = new Map<unknown, LztButtonSize>([['small', 'sm'], ['medium', 'md'], ['large', 'lg']])
+const legacySizes = new Map<unknown, ButtonSize>([['small', 'sm'], ['medium', 'md'], ['large', 'lg']])
 
 @customElement('lzt-button')
-export class LztButton extends BaseElement {
+export class Button extends BaseElement {
   static styles = [
     ...BaseElement.styles,
     css`${unsafeCSS(buttonStyles)}`,
@@ -51,15 +51,15 @@ export class LztButton extends BaseElement {
 
   /** 形。旧い値(`default` など)は非推奨 */
   @property({ type: String })
-  variant: LztButtonVariant | LztButtonLegacyVariant = 'outline'
+  variant: ButtonVariant | ButtonLegacyVariant = 'outline'
 
   /** 意味。指定が無ければ `neutral`。旧い `variant` より優先するため、指定の有無を区別する */
   @property({ type: String })
-  tone?: LztButtonTone
+  tone?: ButtonTone
 
   /** 大きさ。旧い値(`small` など)は非推奨 */
   @property({ type: String })
-  size: LztButtonSize | LztButtonLegacySize = 'md'
+  size: ButtonSize | ButtonLegacySize = 'md'
 
   @property({ type: Boolean })
   disabled = false
@@ -203,6 +203,6 @@ export class LztButton extends BaseElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'lzt-button': LztButton
+    'lzt-button': Button
   }
 }

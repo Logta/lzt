@@ -1,10 +1,10 @@
 import React from 'react'
 import { createComponent } from '@lit/react'
-import { LztCombobox, type LztOptionData } from './combobox.js'
+import { Combobox as ComboboxElement, type OptionData } from './combobox.js'
 
-type LztComboboxEvent = Event & { currentTarget: LztCombobox }
+type ComboboxEvent = Event & { currentTarget: ComboboxElement }
 
-export interface LztComboboxProps extends Omit<React.HTMLAttributes<LztCombobox>, 'onInput' | 'onChange'> {
+export interface ComboboxProps extends Omit<React.HTMLAttributes<ComboboxElement>, 'onInput' | 'onChange'> {
   name?: string
   label?: string
   help?: string
@@ -15,19 +15,19 @@ export interface LztComboboxProps extends Omit<React.HTMLAttributes<LztCombobox>
   size?: 'sm' | 'md' | 'lg'
   value?: string
   placeholder?: string
-  options?: LztOptionData[]
+  options?: OptionData[]
   open?: boolean
   readOnly?: boolean
-  onInput?: (event: LztComboboxEvent) => void
+  onInput?: (event: ComboboxEvent) => void
   /** ネイティブの change と同じく、選んだときと、文字を消して欄を離れたときに呼ばれる */
-  onChange?: (event: LztComboboxEvent) => void
+  onChange?: (event: ComboboxEvent) => void
   /** 利用者の操作で一覧が開閉した後に呼ばれる */
-  onOpenChange?: (event: CustomEvent<{ open: boolean }> & { currentTarget: LztCombobox }) => void
+  onOpenChange?: (event: CustomEvent<{ open: boolean }> & { currentTarget: ComboboxElement }) => void
 }
 
-const LztComboboxReactBase = createComponent({
+const ComboboxBase = createComponent({
   tagName: 'lzt-combobox',
-  elementClass: LztCombobox,
+  elementClass: ComboboxElement,
   react: React,
   events: {
     onInput: 'input',
@@ -37,6 +37,6 @@ const LztComboboxReactBase = createComponent({
 })
 
 // Type assertion to give the events the type of the element
-export const LztComboboxReact = LztComboboxReactBase as unknown as React.ForwardRefExoticComponent<
-  LztComboboxProps & React.RefAttributes<LztCombobox>
+export const Combobox = ComboboxBase as unknown as React.ForwardRefExoticComponent<
+  ComboboxProps & React.RefAttributes<ComboboxElement>
 >

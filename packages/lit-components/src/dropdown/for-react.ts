@@ -1,8 +1,8 @@
 import React from 'react'
 import { createComponent } from '@lit/react'
-import { LztDropdown, LztDropdownItem } from './dropdown.js'
+import { Dropdown as DropdownElement, DropdownItem as DropdownItemElement } from './dropdown.js'
 
-export interface LztDropdownProps {
+export interface DropdownProps {
   label?: string
   value?: string
   options?: Array<{ label: string; value: string }>
@@ -10,15 +10,15 @@ export interface LztDropdownProps {
   children?: React.ReactNode
 }
 
-export interface LztDropdownItemProps {
+export interface DropdownItemProps {
   value: string
   selected?: boolean
   children?: React.ReactNode
 }
 
-const LztDropdownReactBase = createComponent({
+const DropdownBase = createComponent({
   tagName: 'lzt-dropdown',
-  elementClass: LztDropdown,
+  elementClass: DropdownElement,
   react: React,
   events: {
     onChange: 'change'
@@ -26,14 +26,14 @@ const LztDropdownReactBase = createComponent({
 })
 
 // Type assertion to override @lit/react's Event type with CustomEvent
-/** @deprecated `LztSelectReact` を使う */
-export const LztDropdownReact = LztDropdownReactBase as React.ForwardRefExoticComponent<
-  LztDropdownProps & React.RefAttributes<LztDropdown>
+/** @deprecated `Select` を使う */
+export const Dropdown = DropdownBase as React.ForwardRefExoticComponent<
+  DropdownProps & React.RefAttributes<DropdownElement>
 >
 
-/** @deprecated `LztOptionReact` を使う */
-export const LztDropdownItemReact = createComponent({
+/** @deprecated `Option` を使う */
+export const DropdownItem = createComponent({
   tagName: 'lzt-dropdown-item',
-  elementClass: LztDropdownItem,
+  elementClass: DropdownItemElement,
   react: React
 })

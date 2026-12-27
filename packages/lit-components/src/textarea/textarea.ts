@@ -4,7 +4,7 @@ import { TextControlElement } from '../utils/form-control.js'
 import styles from './textarea.css?inline'
 
 @customElement('lzt-textarea')
-export class LztTextarea extends TextControlElement {
+export class Textarea extends TextControlElement {
   static styles = [...TextControlElement.styles, css`${unsafeCSS(styles)}`]
 
   /** 見える行数 */
@@ -38,6 +38,6 @@ export class LztTextarea extends TextControlElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'lzt-textarea': LztTextarea
+    'lzt-textarea': Textarea
   }
 }

@@ -1,11 +1,11 @@
 import { css, html, nothing, unsafeCSS, type PropertyValues } from 'lit'
 import { property } from 'lit/decorators.js'
 import '../option/option.js'
-import type { LztOption } from '../option/option.js'
+import type { Option } from '../option/option.js'
 import { FormControlElement } from './form-control.js'
 import styles from './list-control.css?inline'
 
-export interface LztOptionData {
+export interface OptionData {
   value: string
   label: string
   disabled?: boolean
@@ -34,7 +34,7 @@ export abstract class ListControlElement extends FormControlElement {
 
   /** 選択肢。1件以上あるときは、子の `lzt-option` より優先する */
   @property({ attribute: false })
-  options: LztOptionData[] = []
+  options: OptionData[] = []
 
   /** 一覧が開いているか */
   @property({ type: Boolean })
@@ -52,7 +52,7 @@ export abstract class ListControlElement extends FormControlElement {
   }
 
   /** The options to offer, read again for every rendering. */
-  protected items: LztOptionData[] = []
+  protected items: OptionData[] = []
 
   private childrenObserver = new MutationObserver(() => this.requestUpdate())
 
@@ -106,9 +106,9 @@ export abstract class ListControlElement extends FormControlElement {
   }
 
   // An attribute or a framework may give anything for the options
-  private readItems(): LztOptionData[] {
+  private readItems(): OptionData[] {
     if (Array.isArray(this.options) && this.options.length > 0) return this.options
-    return [...this.querySelectorAll<LztOption>(':scope > lzt-option')].map(option => {
+    return [...this.querySelectorAll<Option>(':scope > lzt-option')].map(option => {
       const label = option.textContent?.trim() ?? ''
       return { label, value: option.value ?? label, disabled: option.disabled }
     })
@@ -145,7 +145,7 @@ export abstract class ListControlElement extends FormControlElement {
   }
 
   /** The content of an option. The mark shows the selection without relying on the color. */
-  protected renderItem(item: LztOptionData) {
+  protected renderItem(item: OptionData) {
     return html`
       <svg class="mark" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="m3.5 8.5 3 3 6-7"></path>

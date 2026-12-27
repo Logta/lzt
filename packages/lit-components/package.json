@@ -2,18 +2,7 @@
   "name": "@lzt/lit-components",
   "version": "0.0.1",
   "type": "module",
-  "main": "./dist/wc/index.js",
-  "module": "./dist/wc/index.js",
-  "types": "./dist/wc/index.d.ts",
   "exports": {
-    ".": {
-      "types": "./dist/wc/index.d.ts",
-      "import": "./dist/wc/index.js"
-    },
-    "./wc": {
-      "types": "./dist/wc/index.d.ts",
-      "import": "./dist/wc/index.js"
-    },
     "./wc/button": {
       "types": "./dist/wc/button.d.ts",
       "import": "./dist/wc/button.js"
@@ -45,10 +34,6 @@
     "./wc/switch": {
       "types": "./dist/wc/switch.d.ts",
       "import": "./dist/wc/switch.js"
-    },
-    "./react": {
-      "types": "./dist/react/index.d.ts",
-      "import": "./dist/react/index.js"
     },
     "./react/button": {
       "types": "./dist/react/button.d.ts",

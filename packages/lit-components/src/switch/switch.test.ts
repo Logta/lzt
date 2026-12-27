@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { cdp, page, userEvent } from 'vitest/browser'
 import { mount, settle } from '../test/utils'
 import './switch'
-import type { LztSwitch } from './switch'
+import type { Switch } from './switch'
 
 const inner = (host: Element) => host.shadowRoot!.querySelector<HTMLInputElement>('#control')!
 
@@ -13,7 +13,7 @@ describe('lzt-switch', () => {
   })
 
   it('is toggled with Space', async () => {
-    const host = await mount<LztSwitch>('<lzt-switch label="x"></lzt-switch>')
+    const host = await mount<Switch>('<lzt-switch label="x"></lzt-switch>')
     host.focus()
     await userEvent.keyboard(' ')
     expect(host.checked).toBe(true)
@@ -40,16 +40,16 @@ describe('lzt-switch', () => {
   })
 
   it('is not toggled while disabled, or by a click beside it', async () => {
-    const disabled = await mount<LztSwitch>('<lzt-switch disabled></lzt-switch>')
+    const disabled = await mount<Switch>('<lzt-switch disabled></lzt-switch>')
     disabled.click()
     expect(disabled.checked).toBe(false)
-    const padded = await mount<LztSwitch>('<lzt-switch style="display: block; padding: 20px"></lzt-switch>')
+    const padded = await mount<Switch>('<lzt-switch style="display: block; padding: 20px"></lzt-switch>')
     await userEvent.click(padded, { position: { x: 5, y: 5 } })
     expect(padded.checked).toBe(false)
   })
 
   it('can be cancelled by a click listener', async () => {
-    const host = await mount<LztSwitch>('<lzt-switch label="x"></lzt-switch>')
+    const host = await mount<Switch>('<lzt-switch label="x"></lzt-switch>')
     host.addEventListener('click', event => event.preventDefault())
     await userEvent.click(inner(host))
     expect([host.checked, inner(host).checked]).toEqual([false, false])

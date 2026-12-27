@@ -18,7 +18,6 @@ export default defineConfig({
     outDir: 'dist/wc',
     lib: {
       entry: {
-        index: resolve(__dirname, 'src/index.ts'),
         button: resolve(__dirname, 'src/button/button.ts'),
         dropdown: resolve(__dirname, 'src/dropdown/dropdown.ts'),
         'text-field': resolve(__dirname, 'src/text-field/text-field.ts'),

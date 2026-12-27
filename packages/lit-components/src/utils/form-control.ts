@@ -3,7 +3,7 @@ import { property, state } from 'lit/decorators.js'
 import { BaseElement } from './base-element.js'
 import styles from './form-control.css?inline'
 
-export type LztFieldSize = 'sm' | 'md' | 'lg'
+export type FieldSize = 'sm' | 'md' | 'lg'
 
 type NativeControl = HTMLInputElement | HTMLTextAreaElement | HTMLButtonElement
 
@@ -52,7 +52,7 @@ export abstract class FormControlElement extends BaseElement {
   disabled = false
 
   @property()
-  size: LztFieldSize = 'md'
+  size: FieldSize = 'md'
 
   // Not named ariaLabel, which would replace the native property that writes the attribute
   @property({ attribute: 'aria-label' })
@@ -145,7 +145,7 @@ export abstract class FormControlElement extends BaseElement {
     return this.disabled || this.formDisabled
   }
 
-  protected get sizeClass(): LztFieldSize {
+  protected get sizeClass(): FieldSize {
     return this.size === 'sm' || this.size === 'lg' ? this.size : 'md'
   }
 

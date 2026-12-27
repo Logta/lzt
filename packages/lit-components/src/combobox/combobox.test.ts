@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cdp, userEvent } from 'vitest/browser'
 import { axeViolations, mount, settle } from '../test/utils'
 import './combobox'
-import type { LztCombobox } from './combobox'
+import type { Combobox } from './combobox'
 
 const markup = (attributes = '') => `
   <lzt-combobox label="Customer" placeholder="search" ${attributes}>
@@ -13,14 +13,14 @@ const markup = (attributes = '') => `
     <lzt-option value="ac">ABC Trading</lzt-option>
   </lzt-combobox>`
 
-const render = (attributes = '') => mount<LztCombobox>(markup(attributes))
-const input = (el: LztCombobox) => el.shadowRoot!.querySelector<HTMLInputElement>('#control')!
-const toggle = (el: LztCombobox) => el.shadowRoot!.querySelector<HTMLButtonElement>('.box button')!
-const popup = (el: LztCombobox) => el.shadowRoot!.querySelector<HTMLElement>('[popover]')!
-const shown = (el: LztCombobox) => popup(el).matches(':popover-open')
-const options = (el: LztCombobox) => [...el.shadowRoot!.querySelectorAll<HTMLElement>('[role="option"]')]
-const labels = (el: LztCombobox) => options(el).map(option => option.innerText.trim())
-const highlighted = (el: LztCombobox) => {
+const render = (attributes = '') => mount<Combobox>(markup(attributes))
+const input = (el: Combobox) => el.shadowRoot!.querySelector<HTMLInputElement>('#control')!
+const toggle = (el: Combobox) => el.shadowRoot!.querySelector<HTMLButtonElement>('.box button')!
+const popup = (el: Combobox) => el.shadowRoot!.querySelector<HTMLElement>('[popover]')!
+const shown = (el: Combobox) => popup(el).matches(':popover-open')
+const options = (el: Combobox) => [...el.shadowRoot!.querySelectorAll<HTMLElement>('[role="option"]')]
+const labels = (el: Combobox) => options(el).map(option => option.innerText.trim())
+const highlighted = (el: Combobox) => {
   const id = input(el).getAttribute('aria-activedescendant')
   return id ? el.shadowRoot!.getElementById(id)?.innerText.trim() : undefined
 }
@@ -35,7 +35,7 @@ const press = async (...keys: string[]) => {
     await wait()
   }
 }
-const type = async (el: LztCombobox, text: string) => {
+const type = async (el: Combobox, text: string) => {
   await userEvent.fill(input(el), text)
   await wait()
 }

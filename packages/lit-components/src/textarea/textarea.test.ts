@@ -2,13 +2,13 @@ import { describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { mount, settle } from '../test/utils'
 import './textarea'
-import type { LztTextarea } from './textarea'
+import type { Textarea } from './textarea'
 
 const inner = (host: Element) => host.shadowRoot!.querySelector<HTMLTextAreaElement>('#control')!
 
 describe('lzt-textarea', () => {
   it('passes the native attributes on', async () => {
-    const field = await mount<LztTextarea>('<lzt-textarea rows="7" placeholder="p" minlength="3" maxlength="4" readonly></lzt-textarea>')
+    const field = await mount<Textarea>('<lzt-textarea rows="7" placeholder="p" minlength="3" maxlength="4" readonly></lzt-textarea>')
     const { rows, placeholder, minLength, maxLength, readOnly } = inner(field)
     expect([rows, placeholder, minLength, maxLength, readOnly]).toEqual([7, 'p', 3, 4, true])
   })

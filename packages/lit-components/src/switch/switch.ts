@@ -4,7 +4,7 @@ import { FormControlElement } from '../utils/form-control.js'
 import styles from './switch.css?inline'
 
 @customElement('lzt-switch')
-export class LztSwitch extends FormControlElement {
+export class Switch extends FormControlElement {
   static styles = [...FormControlElement.styles, css`${unsafeCSS(styles)}`]
 
   private isChecked = false
@@ -101,6 +101,6 @@ export class LztSwitch extends FormControlElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'lzt-switch': LztSwitch
+    'lzt-switch': Switch
   }
 }

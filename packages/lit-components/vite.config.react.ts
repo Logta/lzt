@@ -40,7 +40,6 @@ export default defineConfig({
     outDir: 'dist/react',
     lib: {
       entry: {
-        index: resolve(__dirname, 'src/indexToReact.ts'),
         button: resolve(__dirname, 'src/button/for-react.ts'),
         dropdown: resolve(__dirname, 'src/dropdown/for-react.ts'),
         'text-field': resolve(__dirname, 'src/text-field/for-react.ts'),

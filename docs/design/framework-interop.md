@@ -105,18 +105,18 @@ Property 'lzt-button' does not exist on type 'JSX.IntrinsicElements'.
 ```ts
 // Solid 1.9
 import type { JSX } from 'solid-js'
-import type { LztButton } from '@lzt/lit-components/wc/button'
-import type { LztDropdown } from '@lzt/lit-components/wc/dropdown'
+import type { Button } from '@lzt/lit-components/wc/button'
+import type { Dropdown } from '@lzt/lit-components/wc/dropdown'
 
 declare module 'solid-js' {
   namespace JSX {
     interface IntrinsicElements {
-      'lzt-button': JSX.HTMLAttributes<LztButton> &
-        Partial<Pick<LztButton, 'label' | 'variant' | 'size' | 'disabled' | 'type'>>
-      'lzt-dropdown': JSX.HTMLAttributes<LztDropdown> & { value?: string; options?: LztDropdown['options'] }
+      'lzt-button': JSX.HTMLAttributes<Button> &
+        Partial<Pick<Button, 'label' | 'variant' | 'size' | 'disabled' | 'type'>>
+      'lzt-dropdown': JSX.HTMLAttributes<Dropdown> & { value?: string; options?: Dropdown['options'] }
     }
     interface CustomEvents { 'button-click': CustomEvent<{ originalEvent: Event }> }
-    interface ExplicitProperties { options: LztDropdown['options'] }
+    interface ExplicitProperties { options: Dropdown['options'] }
   }
 }
 ```
@@ -129,12 +129,12 @@ import type { JSX } from '@solidjs/web'
 declare module '@solidjs/web' {
   namespace JSX {
     interface IntrinsicElements {
-      'lzt-button': JSX.HTMLAttributes<LztButton> &
-        Partial<Pick<LztButton, 'label' | 'variant' | 'size' | 'disabled' | 'type'>> &
+      'lzt-button': JSX.HTMLAttributes<Button> &
+        Partial<Pick<Button, 'label' | 'variant' | 'size' | 'disabled' | 'type'>> &
         { 'onButton-click'?: (e: CustomEvent) => void }
-      'lzt-dropdown': JSX.HTMLAttributes<LztDropdown> & { value?: string }
+      'lzt-dropdown': JSX.HTMLAttributes<Dropdown> & { value?: string }
     }
-    interface ExplicitProperties { options: LztDropdown['options'] }
+    interface ExplicitProperties { options: Dropdown['options'] }
   }
 }
 ```
@@ -149,12 +149,12 @@ type El<T> = DetailedHTMLProps<HTMLAttributes<T>, T>
 declare module 'react' {
   namespace JSX {
     interface IntrinsicElements {
-      'lzt-button': El<LztButton> &
-        Partial<Pick<LztButton, 'label' | 'variant' | 'size' | 'disabled' | 'type'>> &
+      'lzt-button': El<Button> &
+        Partial<Pick<Button, 'label' | 'variant' | 'size' | 'disabled' | 'type'>> &
         { 'onbutton-click'?: (e: CustomEvent) => void }
-      'lzt-dropdown': El<LztDropdown> & {
+      'lzt-dropdown': El<Dropdown> & {
         value?: string
-        options?: LztDropdown['options']
+        options?: Dropdown['options']
         onchange?: (e: CustomEvent<{ value: string }>) => void
       }
     }
@@ -164,7 +164,7 @@ declare module 'react' {
 
 - `onChange`(Solid 1.9 の `on:change` も)はネイティブの `change` の型なので、`CustomEvent` を受ける関数を渡すと型エラーになります。
 - ハイフンを含む属性名は、TypeScript が検査しません。Solid 2 の `on:button-click` は型検査を通っても、ビルドで失敗します。
-- React のラッパーの `LztButtonReact` に `className` を渡すと型エラーになります。
+- React のラッパーの `Button` に `className` を渡すと型エラーになります。
 
 ## ライブラリ側で見つかった不具合
 
