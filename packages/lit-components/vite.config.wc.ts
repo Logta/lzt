@@ -26,6 +26,7 @@ export default defineConfig({
         combobox: resolve(__dirname, 'src/combobox/combobox.ts'),
         option: resolve(__dirname, 'src/option/option.ts'),
         switch: resolve(__dirname, 'src/switch/switch.ts'),
+        slider: resolve(__dirname, 'src/slider/slider.ts'),
         dialog: resolve(__dirname, 'src/dialog/dialog.ts'),
         tooltip: resolve(__dirname, 'src/tooltip/tooltip.ts'),
         tokens: resolve(__dirname, 'src/tokens.ts')

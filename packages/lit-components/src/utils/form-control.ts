@@ -149,6 +149,11 @@ export abstract class FormControlElement extends BaseElement {
     return this.size === 'sm' || this.size === 'lg' ? this.size : 'md'
   }
 
+  /** Whether the label says so. Not for a control that always has a value. */
+  protected get showsRequired() {
+    return this.required
+  }
+
   protected get isInvalid() {
     return this.invalid || (this.revealed && !!this.ownError)
   }
@@ -255,7 +260,7 @@ export abstract class FormControlElement extends BaseElement {
   protected renderLabel() {
     return html`
       <label id="label" for="control" ?hidden="${!this.hasOwnLabel}">
-        <slot name="label" @slotchange="${this.slotChanged}">${this.label}</slot>${this.required
+        <slot name="label" @slotchange="${this.slotChanged}">${this.label}</slot>${this.showsRequired
           ? html`<span class="required" aria-hidden="true">必須</span>`
           : nothing}
       </label>

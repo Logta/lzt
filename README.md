@@ -279,7 +279,7 @@ Goデモアプリケーションは http://localhost:8080 でアクセスでき�
 
 ## 使用方法
 
-アプリでは、使う部品だけを `@lzt/lit-components/wc/部品名` か `@lzt/lit-components/react/部品名` から読み込みます。すべてをまとめて読み込む入口はありません。読み込んだ時点でタグを登録するので、まとめた入口では、使わない部品までアプリに残るためです。部品名は `button` / `text-field` / `textarea` / `select` / `combobox` / `option` / `switch` / `dialog` / `tooltip` / `dropdown`(非推奨)です。
+アプリでは、使う部品だけを `@lzt/lit-components/wc/部品名` か `@lzt/lit-components/react/部品名` から読み込みます。すべてをまとめて読み込む入口はありません。読み込んだ時点でタグを登録するので、まとめた入口では、使わない部品までアプリに残るためです。部品名は `button` / `text-field` / `textarea` / `select` / `combobox` / `option` / `switch` / `slider` / `dialog` / `tooltip` / `dropdown`(非推奨)です。
 
 読み込みを忘れた `<lzt-*>` は、エラーを出さずに中身だけが表示されます。`lzt-option` は、`wc/select` か `wc/combobox` を読み込めば使えます。
 
@@ -594,9 +594,9 @@ confirm.addEventListener('openchange', event => {
 | `options` を属性の JSON で渡す | プロパティで渡す |
 | 同じ項目を選び直しても `change` が出る | 値が変わったときだけ出る |
 
-### TextField・Textarea・Switch
+### TextField・Textarea・Switch・Slider
 
-1行の入力欄、複数行の入力欄、入と切を切り替えるスイッチです。どれもフォームの送信・リセット・検証に参加します。
+1行の入力欄、複数行の入力欄、入と切を切り替えるスイッチ、範囲の中から値を選ぶスライダーです。どれもフォームの送信・リセット・検証に参加します。
 
 ```html
 <form>
@@ -606,6 +606,9 @@ confirm.addEventListener('openchange', event => {
   </lzt-text-field>
   <lzt-textarea name="note" label="備考" rows="5"></lzt-textarea>
   <lzt-switch name="notify" label="通知を受け取る" checked></lzt-switch>
+  <lzt-slider name="rate" label="値引き率" max="50" step="5" value="10">
+    <span slot="suffix">%</span>
+  </lzt-slider>
 </form>
 ```
 
@@ -613,7 +616,7 @@ confirm.addEventListener('openchange', event => {
 
 - `name`: `string` - フォームでの名前
 - `label` / `help` / `error`: `string` - 見出し・補足・エラー文。リンクなどを含めるときは、同じ名前の slot を使う
-- `required` / `disabled` / `invalid`: `boolean` (デフォルト: `false`)
+- `required` / `disabled` / `invalid`: `boolean` (デフォルト: `false`)。Slider には必ず値があるので、`required` を付けても何も起きない
 - `size`: `'sm' | 'md' | 'lg'` (デフォルト: `'md'`)
 
 **部品ごとのプロパティ:**
@@ -622,6 +625,17 @@ confirm.addEventListener('openchange', event => {
 - TextField: `type`(`text` / `email` / `password` / `search` / `tel` / `url` / `number`)、`min` / `max` / `step`、`pattern`。`prefix` / `suffix` の slot に単位やアイコンを置ける
 - Textarea: `rows` (デフォルト: `3`)
 - Switch: `checked`、`value`(入のときに送る値。デフォルト: `'on'`)
+- Slider: `value`(無ければ範囲の中央)、`min` / `max` / `step`(デフォルト: `0` / `100` / `1`)。範囲や段階から外れた値は、ネイティブと同じく近い値に直す
+
+**Slider の値の見せ方:**
+
+今の値は、見出しの右に出ます。単位は `suffix` の slot に入れます。計算や桁の調整が要るときは、`format` に関数を渡します(プロパティのみ)。どちらも読み上げに伝わり、フォームで送る値は変わりません。
+
+```js
+slider.format = value => `${(value * 100).toFixed(1)}%` // 0.95 を 95.0% と見せる
+```
+
+矢印・PageUp / PageDown・Home / End で動きます。値は文字列なので、計算には `Number(event.currentTarget.value)` を使います。つまみが2つの、範囲を選ぶ Slider はありません。最小と最大の TextField を並べてください。
 
 **イベント:**
 
@@ -637,7 +651,7 @@ confirm.addEventListener('openchange', event => {
 
 **フォームの動き:**
 
-- リセットすると、`value`(Switch は `checked`)属性の値に戻ります。属性が無ければ空(Switch は切)になります。React のラッパーは値をプロパティで渡すので、空に戻ります
+- リセットすると、`value`(Switch は `checked`)属性の値に戻ります。属性が無ければ空(Switch は切、Slider は範囲の中央)になります。React のラッパーは値をプロパティで渡すので、属性が無いときと同じです
 - TextField で Enter を押すと、フォームの送信ボタンを押したのと同じ動きをします。`lzt-button type="submit"` も送信ボタンとして扱います。送信ボタンが無効なら送信しません。日本語の変換を確定する Enter では送信しません
 - 外側の `<label>` とホストの `aria-label` でも名前が付きます。`label` があれば、そちらを優先します
 

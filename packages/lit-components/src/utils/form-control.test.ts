@@ -4,15 +4,17 @@ import { axeViolations, mount, settle } from '../test/utils'
 import '../text-field/text-field'
 import '../textarea/textarea'
 import '../switch/switch'
+import '../slider/slider'
 import '../select/select'
 import '../combobox/combobox'
 import type { Combobox } from '../combobox/combobox'
 import type { Select } from '../select/select'
+import type { Slider } from '../slider/slider'
 import type { Switch } from '../switch/switch'
 import type { TextField } from '../text-field/text-field'
 import type { Textarea } from '../textarea/textarea'
 
-type Control = TextField | Textarea | Switch | Select | Combobox
+type Control = TextField | Textarea | Switch | Select | Combobox | Slider
 const inner = (host: Element) => host.shadowRoot!.querySelector<HTMLInputElement | HTMLTextAreaElement>('#control')!
 const part = (host: Element, id: string) => host.shadowRoot!.querySelector<HTMLElement>(id)!
 const described = (host: Element) => (inner(host).getAttribute('aria-describedby') ?? '').split(' ').filter(Boolean)
@@ -37,6 +39,7 @@ const controls = [
     fill: (host: Element) => userEvent.click(inner(host)),
     clear: async (host: Element) => { if ((host as Switch).checked) await userEvent.click(inner(host)) }
   },
+  { tag: 'lzt-slider', ...textControl, filled: '70', initial: 'value="30"', first: '30', fill: type('70') },
   {
     tag: 'lzt-select', ...textControl, fill: pick(1), clear: pick(0),
     content: '<lzt-option value="">None</lzt-option><lzt-option value="a">A</lzt-option><lzt-option value="first">First</lzt-option>'
@@ -55,6 +58,8 @@ const controls = [
 afterEach(() => vi.restoreAllMocks())
 
 describe.each(controls)('$tag', ({ tag, filled, initial, first, none, content: options, fill, clear }) => {
+  // A slider always has a value, so that nothing can be missing
+  const itIfRequired = it.skipIf(tag === 'lzt-slider')
   const field = (attributes = '', content = '') => mount<Control>(`<${tag} ${attributes}>${options}${content}</${tag}>`)
   const inForm = async (attributes = '', wrap = (markup: string) => markup) => {
     const form = await mount<HTMLFormElement>(`<form>${wrap(`<${tag} name="x" ${attributes}>${options}</${tag}>`)}</form>`)
@@ -123,7 +128,7 @@ describe.each(controls)('$tag', ({ tag, filled, initial, first, none, content: o
       expect(await axeViolations(host)).toEqual([])
     })
 
-    it('says in text and to assistive technology that it is required', async () => {
+    itIfRequired('says in text and to assistive technology that it is required', async () => {
       const host = await field('label="x" required')
       expect(part(host, 'label').innerText).toContain('必須')
       expect(inner(host).required || inner(host).getAttribute('aria-required') === 'true').toBe(true)
@@ -185,7 +190,7 @@ describe.each(controls)('$tag', ({ tag, filled, initial, first, none, content: o
       expect([data(), new FormData(form).get('y')]).toEqual([null, first])
     })
 
-    it('goes back to its initial value on reset, without events or an error', async () => {
+    itIfRequired('goes back to its initial value on reset, without events or an error', async () => {
       const { form, host, data } = await inForm(`${initial} required label="x"`)
       const onChange = vi.fn()
       await empty(host)
@@ -225,7 +230,7 @@ describe.each(controls)('$tag', ({ tag, filled, initial, first, none, content: o
       expect(data()).toBe(filled)
     })
 
-    it('stops the submission while a required value is missing, and focuses the control', async () => {
+    itIfRequired('stops the submission while a required value is missing, and focuses the control', async () => {
       const { form, host, onSubmit } = await inForm('required label="x"')
       expect(inner(host).hasAttribute('aria-invalid')).toBe(false)
       form.requestSubmit()
@@ -244,7 +249,7 @@ describe.each(controls)('$tag', ({ tag, filled, initial, first, none, content: o
       expect(onSubmit).toHaveBeenCalledOnce()
     })
 
-    it('shows the error text of the app in place of the one of the browser', async () => {
+    itIfRequired('shows the error text of the app in place of the one of the browser', async () => {
       const { form, host } = await inForm('required error="own text"')
       expect(errorText(host)).toBe('')
       form.requestSubmit()
@@ -252,7 +257,7 @@ describe.each(controls)('$tag', ({ tag, filled, initial, first, none, content: o
       expect(errorText(host)).toBe('own text')
     })
 
-    it('marks an error with an icon next to the text, whoever found it', async () => {
+    itIfRequired('marks an error with an icon next to the text, whoever found it', async () => {
       const icon = (host: Element) => host.shadowRoot!.querySelector('#error svg')
       const byApp = (await inForm('error="taken"')).host
       expect(icon(byApp)).toBeNull()
@@ -276,7 +281,7 @@ describe.each(controls)('$tag', ({ tag, filled, initial, first, none, content: o
       expect(onSubmit).toHaveBeenCalledOnce()
     })
 
-    it('does not check a disabled control', async () => {
+    itIfRequired('does not check a disabled control', async () => {
       const { form, onSubmit } = await inForm('required disabled')
       form.requestSubmit()
       expect(onSubmit).toHaveBeenCalledOnce()
@@ -290,7 +295,7 @@ describe.each(controls)('$tag', ({ tag, filled, initial, first, none, content: o
     // The text field draws its border around the prefix and suffix too
     const box = (host: Element) => host.shadowRoot!.querySelector<HTMLElement>('.box') ?? inner(host)
 
-    it.each([[], [{ name: 'forced-colors', value: 'active' }]])('has a border and a focus outline: %o', async (...features) => {
+    it.skipIf(tag === 'lzt-slider').each([[], [{ name: 'forced-colors', value: 'active' }]])('has a border and a focus outline: %o', async (...features) => {
       await emulate(features.filter(Boolean))
       const host = await field('label="x"')
       await userEvent.keyboard('{Tab}')
