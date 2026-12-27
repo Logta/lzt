@@ -86,6 +86,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
+      contents: read
       id-token: write
     steps:
       # Trusted publishing needs npm 11.5.1 or later
