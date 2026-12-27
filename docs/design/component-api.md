@@ -4,7 +4,7 @@
 
 - 根拠: [デザイン原則と設計方針](principles.md)、[Solid 1.9 / Solid 2 / React 19 での検証結果](framework-interop.md)
 - フォーカス・キーボード・フォーム連携の作り方は [アクセシビリティ](accessibility.md) にある
-- 今の Dropdown は、まだこの規約に沿っていない。違いは[旧い名前との差分](#旧い名前との差分)にある
+- 非推奨の Dropdown は、この規約に沿っていない。違いは[旧い名前との差分](#旧い名前との差分)にある
 
 ## 例
 
@@ -177,9 +177,9 @@ Button の既定は `variant="outline" tone="neutral"` にする。何も指定�
 
 `button-click` を `click` に変えると、取り消し方も `event.preventDefault()` だけになる。
 
-### Dropdown([#66](https://github.com/Logta/lzt/issues/66) で `lzt-select` に移行)
+### Dropdown([#66](https://github.com/Logta/lzt/issues/66) で `lzt-select` に移行済み)
 
-| 今 | 規約 |
+| 旧 | 規約 |
 | --- | --- |
 | `lzt-dropdown` / `lzt-dropdown-item` | `lzt-select` / `lzt-option` |
 | `label`(未選択のときの表示) | `placeholder`。`label` は見出しに使う |

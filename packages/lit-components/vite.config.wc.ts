@@ -23,6 +23,8 @@ export default defineConfig({
         dropdown: resolve(__dirname, 'src/dropdown/dropdown.ts'),
         'text-field': resolve(__dirname, 'src/text-field/text-field.ts'),
         textarea: resolve(__dirname, 'src/textarea/textarea.ts'),
+        select: resolve(__dirname, 'src/select/select.ts'),
+        option: resolve(__dirname, 'src/option/option.ts'),
         switch: resolve(__dirname, 'src/switch/switch.ts'),
         tokens: resolve(__dirname, 'src/tokens.ts')
       },

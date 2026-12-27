@@ -2,7 +2,7 @@
 
 部品が WCAG 2.2 AA を満たし、ネイティブの要素と同じように動くための作り方を定める。考え方は [デザイン原則と設計方針](principles.md)、色の組み合わせは [デザイントークン](tokens.md) にある。
 
-今の Dropdown には、まだ満たしていない項目がある([今の部品で足りないこと](#今の部品で足りないこと))。
+非推奨の Dropdown は、この規約を満たさない。Select に移行する。
 
 ## 基本
 
@@ -166,7 +166,7 @@ if (event.isComposing || event.keyCode === 229) return
 | Slider | `slider` | → ↑ / ← ↓ | 1段階増やす / 減らす |
 | | | PageUp / PageDown | 大きく増やす / 減らす |
 | | | Home / End | 最小 / 最大にする |
-| Select(閉じている) | `button`(`aria-haspopup="listbox"`) | Enter、Space、↓ | 開き、選択中か最初の項目へ |
+| Select(閉じている) | `combobox`(要素は `<button>`) | Enter、Space、↓ | 開き、選択中か最初の項目へ |
 | | | ↑ | 開き、選択中か最後の項目へ |
 | Select(開いている) | `listbox` / `option` | ↑ ↓ | 前 / 次の項目へ |
 | | | Home / End | 最初 / 最後の項目へ |
@@ -178,6 +178,8 @@ if (event.isComposing || event.keyCode === 229) return
 | Dialog | `dialog` | Tab | 中だけを移動する |
 | | | Escape | 閉じる |
 | Tooltip | `tooltip` | Escape | 閉じる |
+
+Select のボタンの role を `combobox` にするのは、`button` では必須であることと選択中の値を伝えられないため。ネイティブの `<select>` も同じ role になる。
 
 右から左に書く言語での矢印の向きは、対応するときに決める。
 
@@ -217,12 +219,3 @@ if (event.isComposing || event.keyCode === 229) return
 ```
 
 axe で分かるのは一部だけなので、キーボード・フォーカス・フォームは個別にテストを書く。実機で確かめられなかった項目は、消さずに未確認と書く。
-
-## 今の部品で足りないこと
-
-| 部品 | 足りないこと | 直す issue |
-| --- | --- | --- |
-| Dropdown | ボタンのフォーカスを `:focus` と `box-shadow` で描いている | [#66](https://github.com/Logta/lzt/issues/66) |
-| Dropdown | フォーム連携、見出し・補足・エラー文、文字での移動が無い | [#66](https://github.com/Logta/lzt/issues/66) |
-| Dropdown | 一覧を `z-index` で重ねていて、親の `overflow: hidden` で切れる | [#66](https://github.com/Logta/lzt/issues/66) |
-| Dropdown | 動きを減らす設定に対応していない | [#66](https://github.com/Logta/lzt/issues/66) |

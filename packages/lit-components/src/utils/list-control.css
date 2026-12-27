@@ -1,0 +1,57 @@
+/* Styles shared by the controls with a list of options */
+
+.arrow {
+  flex: none;
+  width: 1em;
+  height: 1em;
+}
+
+[popover] {
+  box-sizing: border-box;
+  max-height: 15rem;
+  margin: 0;
+  padding: var(--_space-xxs);
+  overflow-y: auto;
+  border: 1px solid var(--_color-border);
+  border-radius: var(--_radius-ui);
+  background-color: var(--_color-bg);
+  box-shadow: var(--_shadow-panel);
+  color: var(--_color-fg);
+}
+
+[role='option'] {
+  display: flex;
+  align-items: center;
+  gap: var(--_space-sm);
+  min-height: 1.5rem;
+  padding: var(--_space-xs) var(--_space-sm);
+  border-radius: var(--_radius-ui);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+[role='option']:hover {
+  background-color: var(--_color-item-hover);
+}
+
+[role='option'][aria-selected='true'] {
+  background-color: var(--_color-accent-soft);
+  color: var(--_color-accent);
+}
+
+[role='option'][aria-disabled='true'] {
+  background: none;
+  color: var(--_color-fg-muted);
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+.mark {
+  flex: none;
+  width: 1em;
+  height: 1em;
+}
+
+[role='option']:not([aria-selected='true']) .mark {
+  visibility: hidden;
+}

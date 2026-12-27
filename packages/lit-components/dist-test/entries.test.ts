@@ -23,6 +23,9 @@ describe('built package', () => {
     expect((await import('@lzt/lit-components/wc/text-field')).LztTextField).toBe(wc.LztTextField)
     expect((await import('@lzt/lit-components/wc/textarea')).LztTextarea).toBe(wc.LztTextarea)
     expect((await import('@lzt/lit-components/wc/switch')).LztSwitch).toBe(wc.LztSwitch)
+    expect((await import('@lzt/lit-components/wc/select')).LztSelect).toBe(wc.LztSelect)
+    expect((await import('@lzt/lit-components/wc/option')).LztOption).toBe(wc.LztOption)
+    expect(react.LztSelect).toBe(wc.LztSelect)
 
     const root = createRoot(document.body.appendChild(document.createElement('div')))
     flushSync(() => root.render(createElement('div', null,
@@ -60,6 +63,32 @@ describe('built package', () => {
     input.dispatchEvent(new Event('input', { bubbles: true, composed: true }))
     input.dispatchEvent(new Event('change', { bubbles: true }))
     expect(seen).toEqual(['input ab', 'change ab'])
+    root.unmount()
+    container.remove()
+  })
+
+  it('gives React the value and the open state of a select, with options as children or as a property', async () => {
+    const { LztSelectReact } = await import('@lzt/lit-components/react/select')
+    const { LztOptionReact } = await import('@lzt/lit-components/react/option')
+    const seen: unknown[] = []
+    const container = document.body.appendChild(document.createElement('form'))
+    const root = createRoot(container)
+    flushSync(() => root.render([
+      createElement(LztSelectReact, {
+        key: 'c', name: 'children', label: 'Children', value: 'b',
+        onChange: event => seen.push(event.currentTarget.value),
+        onOpenChange: event => seen.push(event.detail.open)
+      }, createElement(LztOptionReact, { value: 'a' }, 'A'), createElement(LztOptionReact, { value: 'b' }, 'B')),
+      createElement(LztSelectReact, { key: 'p', name: 'property', value: 'c', options: [{ value: 'c', label: 'C' }] })
+    ]))
+    await new Promise(resolve => setTimeout(resolve))
+    const [children, property] = container.querySelectorAll('lzt-select')
+    const control = children.shadowRoot!.querySelector<HTMLElement>('#control')!
+    expect([control, property.shadowRoot!.querySelector<HTMLElement>('#control')!].map(element => element.innerText.trim())).toEqual(['B', 'C'])
+    expect(Object.fromEntries(new FormData(container))).toEqual({ children: 'b', property: 'c' })
+    control.click()
+    children.shadowRoot!.querySelector<HTMLElement>('[role=option]')!.click()
+    expect(seen).toEqual([true, false, 'a'])
     root.unmount()
     container.remove()
   })

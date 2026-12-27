@@ -1,6 +1,7 @@
 import { html, css, unsafeCSS, type PropertyValues } from 'lit'
 import { customElement, property, query, state } from 'lit/decorators.js'
 import { BaseElement } from '../utils/base-element.js'
+import { warnDeprecated } from '../utils/deprecation.js'
 import dropdownStyles from './dropdown.css?inline'
 
 interface MenuOption {
@@ -8,6 +9,7 @@ interface MenuOption {
   value: string
 }
 
+/** @deprecated `lzt-select` を使う */
 @customElement('lzt-dropdown')
 export class LztDropdown extends BaseElement {
   static styles = [
@@ -41,6 +43,7 @@ export class LztDropdown extends BaseElement {
 
   connectedCallback() {
     super.connectedCallback()
+    warnDeprecated('lzt-dropdown', 'lzt-dropdown', 'lzt-select')
     document.addEventListener('click', this.handleOutsideClick)
     this.itemsObserver.observe(this, { childList: true, characterData: true, subtree: true })
   }
@@ -200,6 +203,7 @@ export class LztDropdown extends BaseElement {
   }
 }
 
+/** @deprecated `lzt-option` を使う */
 @customElement('lzt-dropdown-item')
 export class LztDropdownItem extends BaseElement {
   static styles = [

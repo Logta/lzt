@@ -8,7 +8,7 @@ GolangのウェブサーバーでLZT UIのWeb Componentsを使用するデモア
 
 - Golangの標準ライブラリ（`net/http`と`html/template`）を使用したウェブサーバー
 - バンドルされたWeb Components（IIFE形式）の配信
-- インタラクティブなUI要素（Button、Dropdown）
+- インタラクティブなUI要素（Button、Select）
 - イベントハンドリングとJavaScript統合
 
 ## セットアップ
@@ -82,15 +82,15 @@ demo-go/
 <lzt-button variant="solid" tone="accent">Primary</lzt-button>
 ```
 
-### 2. Dropdown Component
+### 2. Select Component
 
-キーボードでも操作できるドロップダウン：
+選択肢から1つを選ぶ部品：
 
 ```html
-<lzt-dropdown label="Select an option">
-  <lzt-dropdown-item value="1">Option 1</lzt-dropdown-item>
-  <lzt-dropdown-item value="2">Option 2</lzt-dropdown-item>
-</lzt-dropdown>
+<lzt-select label="Option" placeholder="Select an option">
+  <lzt-option value="1">Option 1</lzt-option>
+  <lzt-option value="2">Option 2</lzt-option>
+</lzt-select>
 ```
 
 ### 3. Combined Example
@@ -102,7 +102,7 @@ demo-go/
 
 ## イベントハンドリング
 
-ボタンはネイティブの `click`、ドロップダウンは `change`（CustomEvent）で受け取ります：
+ボタンの `click` も、Select の `change` も、ネイティブと同じイベントで受け取ります：
 
 ```javascript
 // Button click event
@@ -110,9 +110,9 @@ button.addEventListener('click', () => {
   console.log('Button clicked!');
 });
 
-// Dropdown change event
-dropdown.addEventListener('change', (e) => {
-  console.log('Selected:', e.detail.value, e.detail.label);
+// Select change event
+select.addEventListener('change', (e) => {
+  console.log('Selected:', e.currentTarget.value);
 });
 ```
 
@@ -143,7 +143,7 @@ Web Componentsは以下のように使用できます：
 
 <!-- 動的（Goテンプレート） -->
 {{range .Items}}
-  <lzt-dropdown-item value="{{.Value}}">{{.Label}}</lzt-dropdown-item>
+  <lzt-option value="{{.Value}}">{{.Label}}</lzt-option>
 {{end}}
 ```
 

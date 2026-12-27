@@ -292,10 +292,10 @@ Goデモアプリケーションは http://localhost:8080 でアクセスでき�
   <body>
     <lzt-button variant="solid" tone="accent">Click me</lzt-button>
 
-    <lzt-dropdown label="Select an option">
-      <lzt-dropdown-item value="1">Option 1</lzt-dropdown-item>
-      <lzt-dropdown-item value="2">Option 2</lzt-dropdown-item>
-    </lzt-dropdown>
+    <lzt-select label="Option" placeholder="Select an option">
+      <lzt-option value="1">Option 1</lzt-option>
+      <lzt-option value="2">Option 2</lzt-option>
+    </lzt-select>
   </body>
 </html>
 ```
@@ -305,15 +305,11 @@ Goデモアプリケーションは http://localhost:8080 でアクセスでき�
 `react`(18 または 19)と `@lit/react` を、アプリ側でインストールしてください。CI で確かめているのは React 19 だけです。React 17 以前のアプリでは、`wc` の入口だけを使う場合も、npm では `--legacy-peer-deps` を付けないとインストールできません。
 
 ```tsx
-import { LztButtonReact, LztDropdownReact, LztDropdownItemReact } from '@lzt/lit-components/react';
+import { LztButtonReact, LztSelectReact, LztOptionReact } from '@lzt/lit-components/react';
 
 function App() {
   const handleClick = () => {
     console.log('Button clicked!');
-  };
-
-  const handleChange = (e: CustomEvent) => {
-    console.log('Selected:', e.detail.value);
   };
 
   return (
@@ -326,13 +322,14 @@ function App() {
         Click me
       </LztButtonReact>
 
-      <LztDropdownReact
-        label="Select an option"
-        onChange={handleChange}
+      <LztSelectReact
+        label="Option"
+        placeholder="Select an option"
+        onChange={event => console.log('Selected:', event.currentTarget.value)}
       >
-        <LztDropdownItemReact value="1">Option 1</LztDropdownItemReact>
-        <LztDropdownItemReact value="2">Option 2</LztDropdownItemReact>
-      </LztDropdownReact>
+        <LztOptionReact value="1">Option 1</LztOptionReact>
+        <LztOptionReact value="2">Option 2</LztOptionReact>
+      </LztSelectReact>
     </div>
   );
 }
@@ -348,10 +345,10 @@ function App() {
     <div>
       <lzt-button variant="solid" tone="accent">Click me</lzt-button>
 
-      <lzt-dropdown label="Select an option">
-        <lzt-dropdown-item value="1">Option 1</lzt-dropdown-item>
-        <lzt-dropdown-item value="2">Option 2</lzt-dropdown-item>
-      </lzt-dropdown>
+      <lzt-select label="Option" placeholder="Select an option">
+        <lzt-option value="1">Option 1</lzt-option>
+        <lzt-option value="2">Option 2</lzt-option>
+      </lzt-select>
     </div>
   );
 }
@@ -369,10 +366,10 @@ function App() {
   <body>
     <lzt-button variant="solid" tone="accent">Click me</lzt-button>
 
-    <lzt-dropdown label="Select an option">
-      <lzt-dropdown-item value="1">Option 1</lzt-dropdown-item>
-      <lzt-dropdown-item value="2">Option 2</lzt-dropdown-item>
-    </lzt-dropdown>
+    <lzt-select label="Option" placeholder="Select an option">
+      <lzt-option value="1">Option 1</lzt-option>
+      <lzt-option value="2">Option 2</lzt-option>
+    </lzt-select>
   </body>
 </html>
 ```
@@ -449,40 +446,52 @@ function App() {
 
 `button-click` のリスナーで取り消していた場合は、`e.detail.originalEvent.preventDefault()` を `event.preventDefault()` に変えます。文言も `label` も無いボタンに「Button」と表示することは無くなりました。
 
-### Dropdown
+### Select
 
-選択肢から1つを選ぶドロップダウンコンポーネント。WAI-ARIAのlistboxパターン（`listbox` / `option`）に沿っています
-
-**使用例:**
+選択肢から1つを選ぶ部品です。フォームの送信・リセット・検証に参加します。
 
 ```html
-<lzt-dropdown label="Select an option">
-  <lzt-dropdown-item value="option1">Option 1</lzt-dropdown-item>
-  <lzt-dropdown-item value="option2">Option 2</lzt-dropdown-item>
-  <lzt-dropdown-item value="option3">Option 3</lzt-dropdown-item>
-</lzt-dropdown>
+<lzt-select name="payment" label="支払い方法" placeholder="選んでください" required>
+  <lzt-option value="transfer">銀行振込</lzt-option>
+  <lzt-option value="card">クレジットカード</lzt-option>
+  <lzt-option value="cash" disabled>現金</lzt-option>
+</lzt-select>
 ```
 
 **プロパティ:**
 
-- `label`: `string` - 未選択時に表示されるラベル (デフォルト: `'Select...'`)
-- `value`: `string` - 選択された値
-- `options`: `{ label: string; value: string }[]` - 選択肢を配列で指定する。1件以上あるときは、子の `lzt-dropdown-item` より優先される (デフォルト: `[]`)
+- `value`: `string` - 選んだ選択肢の値。未選択は空文字列
+- `placeholder`: `string` - 未選択のときの表示
+- `options`: `{ value: string; label: string; disabled?: boolean }[]` - 選択肢を配列で指定する。属性では渡せない。1件以上あるときは、子の `lzt-option` より優先される
+- `open`: `boolean` - 一覧が開いているか
+- `name`、`label` / `help` / `error`、`required` / `disabled` / `invalid`、`size` は、[TextField などと共通](#textfieldtextareaswitch)
+
+`lzt-option` は `value` と `disabled` を持ちます。`value` が無ければ、文言が値になります。未選択に戻せるようにするには、`value=""` の選択肢を置きます。
+
+選択肢に無い値を入れると、表示は未選択のままですが、値はそのまま持ち、フォームでも送ります。選択肢を後から読み込んでも、値を入れ直す必要はありません。
 
 **イベント:**
 
-- `change`: 選択が変更されたときに発火
-  - `detail.value`: 新しい値
-  - `detail.previousValue`: 前の値
-  - `detail.label`: 選択されたアイテムのラベル
+- `input` / `change`: 選んだときに、この順に1回ずつ発火。値は `event.currentTarget.value` で読む
+- `openchange`: 利用者の操作で一覧が開閉した後に発火。`event.detail.open`。React のラッパーでは `onOpenChange`
 
 **キーボード操作:**
 
-- `Enter` / `Space`: 開く。開いているときは、フォーカス中の選択肢を選ぶ
-- `↓` / `↑`: 開く。開いているときは、選択肢を移動する
-- `Home` / `End`: 最初 / 最後の選択肢へ移動する
-- `Escape`: 選ばずに閉じ、フォーカスをボタンへ戻す
-- `Tab`: 選ばずに閉じ、次の要素へ移動する
+- `Enter` / `Space` / `↓` / `↑`: 開く
+- 開いているとき: `↓` / `↑` / `Home` / `End` と、項目の先頭の文字で移動する。`Enter` / `Space` で選ぶ。`Escape` / `Tab` で選ばずに閉じる
+
+### Dropdown(非推奨)
+
+`lzt-dropdown` と `lzt-dropdown-item` は、[Select](#select) に移行してください。今までどおり動きますが、使うとコンソールに移行先が1回だけ出ます。
+
+| 旧い書き方 | 新しい書き方 |
+| --- | --- |
+| `lzt-dropdown` / `lzt-dropdown-item` | `lzt-select` / `lzt-option` |
+| `label`(未選択のときの表示) | `placeholder`。`label` は見出しになる |
+| `change` の `e.detail.value` | `e.currentTarget.value` |
+| `change` の `e.detail.previousValue` / `e.detail.label` | 無い。必要ならアプリが持つ |
+| `options` を属性の JSON で渡す | プロパティで渡す |
+| 同じ項目を選び直しても `change` が出る | 値が変わったときだけ出る |
 
 ### TextField・Textarea・Switch
 
