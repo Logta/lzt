@@ -10,7 +10,8 @@ interface MenuOption {
 // クラス名は Tailwind がビルド時に検出できるよう、省略せずに書く
 const triggerClasses =
   'flex min-w-[200px] cursor-pointer items-center justify-between gap-2 rounded-md border ' +
-  'bg-white px-4 py-2 [font-family:inherit] text-control-md ' +
+  'min-h-control-md bg-white px-control-x-md py-control-y-md [font-family:inherit] ' +
+  'text-control-md leading-control ' +
   'transition-[border-color,box-shadow] focus:outline-none focus:ring-3 focus:ring-blue-500'
 
 const arrowClasses =
@@ -21,7 +22,7 @@ const contentClasses =
   'border-gray-300 bg-white shadow-lg'
 
 const itemClasses =
-  'cursor-pointer px-4 py-2 transition-[background-color] focus-visible:outline-2 ' +
+  'cursor-pointer px-control-x-md py-2 transition-[background-color] focus-visible:outline-2 ' +
   'focus-visible:-outline-offset-2 focus-visible:outline-blue-500'
 
 // 開閉・選択で変わるクラスは、同じプロパティを取り合わないよう片方だけを付ける

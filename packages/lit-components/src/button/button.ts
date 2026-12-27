@@ -7,14 +7,14 @@ type ButtonSize = 'small' | 'medium' | 'large'
 
 // クラス名は Tailwind がビルド時に検出できるよう、省略せずに書く
 const baseClasses =
-  'cursor-pointer rounded-md border-none [font-family:inherit] font-medium leading-control ' +
+  'cursor-pointer rounded-md border border-transparent [font-family:inherit] font-medium leading-control ' +
   'transition-all focus:outline-none focus:ring-3 enabled:active:scale-95 ' +
   'disabled:cursor-not-allowed disabled:opacity-50'
 
 const sizeClasses: Record<ButtonSize, string> = {
-  small: 'px-3 py-1.5 text-control-sm',
-  medium: 'px-4 py-2 text-control-md',
-  large: 'px-6 py-3 text-control-lg'
+  small: 'min-h-control-sm px-control-x-sm py-control-y-sm text-control-sm',
+  medium: 'min-h-control-md px-control-x-md py-control-y-md text-control-md',
+  large: 'min-h-control-lg px-control-x-lg py-control-y-lg text-control-lg'
 }
 
 const variantClasses: Record<ButtonVariant, string> = {
