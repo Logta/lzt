@@ -47,6 +47,7 @@
     "build:wc": "tsc && vite build --config vite.config.wc.ts",
     "build:react": "tsc && vite build --config vite.config.react.ts",
     "build:bundle": "vite build --config vite.config.bundle.ts",
+    "test": "pnpm build:bundle && node --test test/*.test.mjs",
     "preview": "vite preview",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"

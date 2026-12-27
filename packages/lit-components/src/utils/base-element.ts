@@ -1,5 +1,6 @@
 import { LitElement, css, unsafeCSS } from 'lit'
 import baseStyles from '../styles/base.css?inline'
+import tokens from '../styles/tokens.css?inline'
 import { tailwindStyles } from './tailwind.js'
 
 /**
@@ -8,6 +9,7 @@ import { tailwindStyles } from './tailwind.js'
  */
 export class BaseElement extends LitElement {
   static styles = [
+    unsafeCSS(tokens),
     css`${unsafeCSS(baseStyles)}`,
     tailwindStyles
   ]

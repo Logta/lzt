@@ -1,0 +1,28 @@
+:root,
+:host {
+  --lzt-space-1: 0.25rem;
+  --lzt-space-1-5: 0.375rem;
+  --lzt-space-2: 0.5rem;
+  --lzt-space-3: 0.75rem;
+  --lzt-space-4: 1rem;
+  --lzt-space-6: 1.5rem;
+
+  --lzt-radius-md: 0.375rem;
+
+  --lzt-control-line-height: 1.5;
+
+  --lzt-control-padding-x-sm: var(--lzt-space-3);
+  --lzt-control-padding-y-sm: var(--lzt-space-1);
+  --lzt-control-font-size-sm: 0.875rem;
+  --lzt-control-min-height-sm: 2rem;
+
+  --lzt-control-padding-x-md: var(--lzt-space-4);
+  --lzt-control-padding-y-md: var(--lzt-space-1-5);
+  --lzt-control-font-size-md: 1rem;
+  --lzt-control-min-height-md: 2.5rem;
+
+  --lzt-control-padding-x-lg: var(--lzt-space-6);
+  --lzt-control-padding-y-lg: var(--lzt-space-2);
+  --lzt-control-font-size-lg: 1.125rem;
+  --lzt-control-min-height-lg: 3rem;
+}

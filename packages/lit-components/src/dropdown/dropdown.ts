@@ -10,14 +10,14 @@ interface MenuOption {
 // クラス名は Tailwind がビルド時に検出できるよう、省略せずに書く
 const triggerClasses =
   'flex min-w-[200px] cursor-pointer items-center justify-between gap-2 rounded-md border ' +
-  'bg-white px-4 py-2 [font-family:inherit] text-[1rem] ' +
+  'bg-white px-4 py-2 [font-family:inherit] text-control-md ' +
   'transition-[border-color,box-shadow] focus:outline-none focus:ring-3 focus:ring-blue-500'
 
 const arrowClasses =
   'size-0 border-x-4 border-t-[5px] border-x-transparent border-t-current transition-transform'
 
 const contentClasses =
-  'absolute inset-x-0 top-full z-10 mt-1 max-h-60 overflow-y-auto rounded-md border ' +
+  'absolute inset-x-0 top-full z-10 mt-1 max-h-[15rem] overflow-y-auto rounded-md border ' +
   'border-gray-300 bg-white shadow-lg'
 
 const itemClasses =
