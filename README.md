@@ -430,16 +430,97 @@ export class MyComponent extends BaseElement {
 }
 ```
 
-### 色の変更
+### トークン
 
-部品の色は `--lzt-color-*` で上書きできます。変数の一覧と既定値は `packages/lit-components/src/styles/tailwind.css` にあります。
+部品の寸法と色は、`--lzt-` で始まる CSS 変数で決まります。
+
+| 種類 | アプリからの使い方 |
+| --- | --- |
+| 寸法 | 参照だけ。値は上書きしない |
+| 色 | 上書きできる |
+
+#### 寸法
+
+アプリの画面を部品に揃えるときは、`tokens.css` を読み込んで参照します。
+
+```css
+@import '@lzt/lit-components/tokens.css';
+
+.form {
+  display: flex;
+  gap: var(--lzt-space-4);
+}
+```
+
+- 余白: `--lzt-space-1`・`1-5`・`2`・`3`・`4`・`6`
+- 角丸: `--lzt-radius-md`
+- 操作部品(サイズは `sm`・`md`・`lg`): `--lzt-control-padding-x-*`・`--lzt-control-padding-y-*`・`--lzt-control-font-size-*`・`--lzt-control-min-height-*`
+- 操作部品の行の高さ: `--lzt-control-line-height`
+
+`:root` で値を変えても、部品には反映されません。`lzt-button { --lzt-space-4: ... }` のように部品へ直接指定すると変わりますが、対応していない使い方です。
+
+#### 色
+
+`:root` や、ページの一部の範囲で上書きします。
 
 ```css
 :root {
-  --lzt-color-blue-600: #7c3aed; /* primary ボタンの背景など */
-  --lzt-color-blue-700: #6d28d9; /* primary ボタンの hover */
+  --lzt-color-primary: #7c3aed;
+  --lzt-color-primary-hover: #6d28d9;
 }
 ```
+
+既定の色の組み合わせは WCAG 2.2 AA を満たします。色を変えたときは、文字と背景のコントラストをアプリ側で確かめてください。
+
+| `--lzt-color-` に続く名前 | light | dark |
+| --- | --- | --- |
+| `primary` | `#2563eb` | 同じ |
+| `primary-hover` | `#1d4ed8` | 同じ |
+| `on-primary` | `#ffffff` | 同じ |
+| `neutral` | `#e5e7eb` | `#374151` |
+| `neutral-hover` | `#d1d5db` | `#4b5563` |
+| `on-neutral` | `#1f2937` | `#f9fafb` |
+| `neutral-strong` | `#4b5563` | `#6b7280` |
+| `neutral-strong-hover` | `#374151` | `#4b5563` |
+| `on-neutral-strong` | `#ffffff` | 同じ |
+| `success` | `#15803d` | 同じ |
+| `success-hover` | `#166534` | 同じ |
+| `on-success` | `#ffffff` | 同じ |
+| `danger` | `#dc2626` | 同じ |
+| `danger-hover` | `#b91c1c` | 同じ |
+| `on-danger` | `#ffffff` | 同じ |
+| `surface` | `#ffffff` | `#111827` |
+| `surface-hover` | `#f3f4f6` | `#1f2937` |
+| `surface-selected` | `#eff6ff` | `#172554` |
+| `text` | `#111827` | `#f9fafb` |
+| `text-selected` | `#2563eb` | `#60a5fa` |
+| `border` | `#6b7280` | 同じ |
+| `border-hover` | `#374151` | `#9ca3af` |
+| `focus` | `#2563eb` | `#60a5fa` |
+
+色の既定値は部品の中にあり、`tokens.css` には入っていません。アプリのビルドが `light-dark()` を変換し、部品の色が消えることがあるためです。部品と同じ色を画面でも使うときは、上の例のようにアプリで値を定義し、両方から参照します。
+
+#### dark
+
+CSS の `color-scheme` に従います。何も指定しなければ light です。
+
+```css
+:root {
+  color-scheme: light dark; /* OS の設定に従う。dark だけなら dark */
+}
+```
+
+#### 以前の変数からの移行
+
+| 以前 | 移行先 |
+| --- | --- |
+| `--spacing-N` | `--lzt-space-N` |
+| `--radius-md` | `--lzt-radius-md` |
+| `--color-blue-600` などの色名 | 上の表の用途別の名前 |
+
+### 対応ブラウザ
+
+Chrome 123・Edge 123・Firefox 120・Safari 17.5 以降です。色の既定値に `light-dark()` を使っているためです。
 
 ## Reactでの使用
 
