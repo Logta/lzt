@@ -1,0 +1,42 @@
+/* Tooltip styles */
+
+/* 囲んだ要素の並びに影響しない */
+:host {
+  display: contents;
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+::slotted(:not([slot])) {
+  anchor-name: --trigger;
+}
+
+[role='tooltip'] {
+  width: max-content;
+  max-width: min(20rem, 100vw - 2 * var(--_space-sm));
+  margin: 0;
+  padding: var(--_space-xs) var(--_space-sm);
+  border: 1px solid var(--_color-fg);
+  border-radius: var(--_radius-ui);
+  background-color: var(--_color-fg);
+  color: var(--_color-bg);
+  font-size: var(--_text-sm);
+  font-weight: normal;
+  line-height: 1.5;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* 使えないブラウザでは、tooltip.ts が位置を計算する */
+@supports (position-area: top) {
+  [role='tooltip'] {
+    position-anchor: --trigger;
+    position-area: top;
+    position-try-fallbacks: flip-block;
+    inset: auto;
+    margin: var(--_space-xxs) var(--_space-sm);
+  }
+}

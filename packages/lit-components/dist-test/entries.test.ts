@@ -22,7 +22,8 @@ describe('built package', () => {
   it('names the components the same for both, without a prefix or suffix', async () => {
     const expected: Record<string, string[]> = {
       button: ['Button'], dropdown: ['Dropdown', 'DropdownItem'], 'text-field': ['TextField'], textarea: ['Textarea'],
-      select: ['Select'], combobox: ['Combobox'], option: ['Option'], switch: ['Switch']
+      select: ['Select'], combobox: ['Combobox'], option: ['Option'], switch: ['Switch'],
+      dialog: ['Dialog'], tooltip: ['Tooltip']
     }
     const all = { wc: wcEntries, react: reactEntries }
     for (const [kind, entries] of Object.entries(all)) {
@@ -125,6 +126,30 @@ describe('built package', () => {
     shadow.querySelectorAll<HTMLElement>('[role=option]')[1].click()
     await new Promise(resolve => setTimeout(resolve, 50))
     expect([shadow.querySelector('input')!.value, new FormData(container).get('x'), seen]).toEqual(['B', 'b', ['b']])
+    root.unmount()
+    container.remove()
+  })
+
+  it('gives React a dialog that it opens, and that tells when the user closed it', async () => {
+    const { Dialog } = await import('@lzt/lit-components/react/dialog')
+    const { Tooltip } = await import('@lzt/lit-components/react/tooltip')
+    const seen: unknown[] = []
+    const container = document.body.appendChild(document.createElement('div'))
+    const root = createRoot(container)
+    const show = (open: boolean) => flushSync(() => root.render(createElement(Dialog, {
+      open, label: 'X', closedBy: 'any', onOpenChange: event => seen.push(event.detail.open)
+    }, createElement(Tooltip, null, createElement('button', null, 'ok'), createElement('span', { slot: 'content' }, 'tip')))))
+    const wait = () => new Promise(resolve => setTimeout(resolve, 50))
+    show(true)
+    await wait()
+    const dialog = container.querySelector('lzt-dialog')!.shadowRoot!.querySelector('dialog')!
+    expect([dialog.open, document.activeElement?.localName]).toEqual([true, 'button'])
+    dialog.dispatchEvent(new Event('cancel', { cancelable: true }))
+    expect([dialog.open, seen]).toEqual([false, [false]])
+    show(false)
+    show(true)
+    await wait()
+    expect(dialog.open).toBe(true)
     root.unmount()
     container.remove()
   })

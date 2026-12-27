@@ -35,6 +35,14 @@
       "types": "./dist/wc/switch.d.ts",
       "import": "./dist/wc/switch.js"
     },
+    "./wc/dialog": {
+      "types": "./dist/wc/dialog.d.ts",
+      "import": "./dist/wc/dialog.js"
+    },
+    "./wc/tooltip": {
+      "types": "./dist/wc/tooltip.d.ts",
+      "import": "./dist/wc/tooltip.js"
+    },
     "./react/button": {
       "types": "./dist/react/button.d.ts",
       "import": "./dist/react/button.js"
@@ -66,6 +74,14 @@
     "./react/switch": {
       "types": "./dist/react/switch.d.ts",
       "import": "./dist/react/switch.js"
+    },
+    "./react/dialog": {
+      "types": "./dist/react/dialog.d.ts",
+      "import": "./dist/react/dialog.js"
+    },
+    "./react/tooltip": {
+      "types": "./dist/react/tooltip.d.ts",
+      "import": "./dist/react/tooltip.js"
     },
     "./tokens": {
       "types": "./dist/wc/tokens.d.ts",

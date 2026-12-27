@@ -8,7 +8,7 @@
 
 ## 使う部品
 
-`lzt-button` と Dialog([#68](https://github.com/Logta/lzt/issues/68) までは `<dialog>`)。
+`lzt-button` と `lzt-dialog`。
 
 ## 確認するかどうか
 
@@ -33,7 +33,7 @@
 - 実行するボタンには、見出しと同じ動詞を使う(「請求書を削除」)。「はい」「OK」にしない
 - 並び順は「キャンセル」「請求書を削除」。実行は `solid` + `danger` で、行末に置く
 - 開いたときのフォーカスは「キャンセル」に置く。Enter を続けて押しても、削除されない
-- 実行している間は、実行のボタンを `loading` にし、閉じられないようにする
+- 実行している間は、実行のボタンを `loading` にし、`closedby="none"` で閉じられないようにする
 - 終わった後のフォーカスは、取り消したら開いた元のボタン、実行したら隣の行へ移す。行が残っていなければ見出しへ移す
 - 失敗したら、確認の画面を開いたまま、その中に理由を出す
 
@@ -42,10 +42,9 @@
 ## 例
 
 ```html
-<dialog aria-labelledby="title" aria-describedby="text">
-  <h2 id="title">INV-002 を削除しますか?</h2>
-  <p id="text">みどり印刷への請求書(48,500円)を削除します。元に戻せません。</p>
-  <lzt-button autofocus>キャンセル</lzt-button>
-  <lzt-button variant="solid" tone="danger">請求書を削除</lzt-button>
-</dialog>
+<lzt-dialog label="INV-002 を削除しますか?">
+  みどり印刷への請求書(48,500円)を削除します。元に戻せません。
+  <lzt-button slot="footer">キャンセル</lzt-button>
+  <lzt-button slot="footer" variant="solid" tone="danger">請求書を削除</lzt-button>
+</lzt-dialog>
 ```
