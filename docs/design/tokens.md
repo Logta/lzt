@@ -7,7 +7,7 @@ lzt の色・書体・寸法に付ける名前と、その既定値を定める�
 - 部品は、色と書体の `--lzt-*` を読む。指定が無ければ、この文書の既定値になる
 - すべてのトークンを、CSS 変数(`@lzt/lit-components/tokens.css`)と TypeScript(`@lzt/lit-components/tokens`)で提供する。部品だけを使うなら、どちらも読み込まなくてよい
 - 色は、OS の設定に合わせて light / dark が切り替わる。固定もできる([light / dark](#light--dark))
-- Button と入力部品の高さ・余白・文字サイズは、この寸法に揃えている。Dropdown はまだ揃えていない
+- Button と入力部品の高さ・余白・文字サイズは、この寸法に揃えている。非推奨の Dropdown は揃えていない
 
 ## 値を変えるとき
 
@@ -121,7 +121,7 @@ lzt の色・書体・寸法に付ける名前と、その既定値を定める�
 | `accent`、`danger`、`success` | `fg` を20%混ぜる |
 | `surface-strong`(`solid` + `neutral` のボタン) | `fg` を10%混ぜる |
 | `border` | `fg` を25%混ぜる |
-| `surface-strong`(`outline` と `ghost` のボタン、Dropdown の項目) | `bg` と半分ずつ混ぜる |
+| `surface-strong`(`outline` と `ghost` のボタン、Select の項目) | `bg` と半分ずつ混ぜる |
 
 色を指定しないときも、dark のホバーの色は同じ混ぜ方で作る。
 
@@ -131,13 +131,13 @@ lzt の色・書体・寸法に付ける名前と、その既定値を定める�
 
 | トークン | 用途 | light | dark | 今の部品での使い道 |
 | --- | --- | --- | --- | --- |
-| `--lzt-color-bg` | 画面と入力欄の背景 | `#ffffff` | `#111827` | Dropdown・入力欄・`outline` のボタンの背景 |
+| `--lzt-color-bg` | 画面と入力欄の背景 | `#ffffff` | `#111827` | Select・入力欄・`outline` のボタンの背景 |
 | `--lzt-color-surface` | カードなど、一段上の面 | `#f9fafb` | `#1f2937` | まだ無い |
-| `--lzt-color-surface-strong` | 塗った面、ホバーした面 | `#e5e7eb` | `#374151` | `solid` + `neutral` のボタン、`outline` / `ghost` のボタンと Dropdown の項目のホバー(`bg` との中間の色) |
-| `--lzt-color-fg` | 本文の文字 | `#111827` | `#f9fafb` | `neutral` のボタン、入力部品、Dropdown の文字 |
+| `--lzt-color-surface-strong` | 塗った面、ホバーした面 | `#e5e7eb` | `#374151` | `solid` + `neutral` のボタン、`outline` / `ghost` のボタンと Select の項目のホバー(`bg` との中間の色) |
+| `--lzt-color-fg` | 本文の文字 | `#111827` | `#f9fafb` | `neutral` のボタン、入力部品、Select の文字 |
 | `--lzt-color-fg-subtle` | 中くらいの強調の文字 | `#4b5563` | `#d1d5db` | まだ無い |
 | `--lzt-color-fg-muted` | 補足の文字 | `#6b7280` | `#9ca3af` | 入力部品の補足と `placeholder` |
-| `--lzt-color-border` | 区切りの線 | `#d1d5db` | `#374151` | Dropdown の枠 |
+| `--lzt-color-border` | 区切りの線 | `#d1d5db` | `#374151` | Select の枠 |
 | `--lzt-color-border-strong` | 3:1 が必要な枠線 | `#6b7280` | `#6b7280` | `outline` + `neutral` のボタンと入力欄の枠 |
 | `--lzt-color-accent` | 主な操作、選択中の文字 | `#2563eb` | `#60a5fa` | `accent` のボタン、選択中の項目 |
 | `--lzt-color-accent-soft` | 選択中の背景 | `#eff6ff` | `#172554` | 選択中の項目 |
@@ -149,7 +149,7 @@ lzt の色・書体・寸法に付ける名前と、その既定値を定める�
 | `--lzt-color-warning` | 注意 | `#b45309` | `#fbbf24` | まだ無い |
 | `--lzt-color-focus` | フォーカスの表示 | `#3b82f6` | `#60a5fa` | 部品のフォーカス |
 
-`border` は飾りの線で、コントラストの下限を満たさない。部品の輪郭を見分けるのに枠線が必要な場合は `border-strong` を使う。Dropdown の枠は、設計し直すとき([#66](https://github.com/Logta/lzt/issues/66))に見直す。
+`border` は飾りの線で、コントラストの下限を満たさない。部品の輪郭を見分けるのに枠線が必要な場合は `border-strong` を使う。Select の枠は、設計し直すとき([#66](https://github.com/Logta/lzt/issues/66))に見直す。
 
 ## 書体(上書きできる)
 
@@ -182,7 +182,7 @@ light と dark で同じ値を使う。アプリが値を変えても、部品�
 
 | トークン | 値 | 用途 |
 | --- | --- | --- |
-| `--lzt-radius-ui` | 0.375rem (6px) | ボタン、入力欄、Dropdown の一覧 |
+| `--lzt-radius-ui` | 0.375rem (6px) | ボタン、入力欄、Select の一覧 |
 | `--lzt-radius-panel` | 0.5rem (8px) | カード、モーダル、ペイン |
 | `--lzt-radius-full` | 9999px | 丸い形 |
 | `--lzt-control-sm` | 2rem (32px) | 小さい部品の高さの最小値 |
@@ -207,7 +207,7 @@ light と dark で同じ値を使う。アプリが値を変えても、部品�
 
 | トークン | 値 | 用途 |
 | --- | --- | --- |
-| `--lzt-shadow-panel` | `0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1)` | 重なって浮く面(Dropdown の一覧など) |
+| `--lzt-shadow-panel` | `0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1)` | 重なって浮く面(Select の一覧など) |
 | `--lzt-duration-fast` | 150ms | 色や枠の切り替え |
 
 ## 文字色と背景色のペア
@@ -243,7 +243,7 @@ light と dark で同じ値を使う。アプリが値を変えても、部品�
 | `border-strong` | `bg` | 3 | 4.83 | 3.67 |
 | `border-strong` | `surface` | 3 | 4.63 | 3.04 |
 
-`fg-muted` は `surface-strong` の上では使わない(light で 3.9)。`focus` も `surface-strong` の上では 3:1 に届かない(light で 2.97)。フォーカスの表示は、部品の外側に出して `bg` か `surface` に接するようにする。内側に出す場合は、背景との比が 3:1 以上になるようにする(Dropdown の項目は、ホバーの背景を `surface-strong` と `bg` の中間の色にしている)。
+`fg-muted` は `surface-strong` の上では使わない(light で 3.9)。`focus` も `surface-strong` の上では 3:1 に届かない(light で 2.97)。フォーカスの表示は、部品の外側に出して `bg` か `surface` に接するようにする。内側に出す場合は、背景との比が 3:1 以上になるようにする(Select の項目は、ホバーの背景を `surface-strong` と `bg` の中間の色にしている)。
 
 ## shadcn の命名との対応
 

@@ -1,0 +1,48 @@
+/* Select styles */
+
+button.box {
+  display: flex;
+  align-items: center;
+  gap: var(--_space-sm);
+  width: 100%;
+  line-height: 1.5;
+  text-align: start;
+  cursor: pointer;
+  anchor-name: --control;
+}
+
+button.box:not(:focus-visible) {
+  outline: none;
+}
+
+.value {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.value.placeholder {
+  color: var(--_color-fg-muted);
+}
+
+[role='option']:focus {
+  outline: none;
+  background-color: var(--_color-item-hover);
+}
+
+[role='option']:focus-visible {
+  outline: 2px solid var(--_color-focus);
+  outline-offset: -2px;
+}
+
+/* 使えないブラウザでは、select.ts が位置と幅を計算する */
+@supports (position-area: bottom) {
+  [popover] {
+    position-anchor: --control;
+    position-area: bottom span-right;
+    position-try-fallbacks: flip-block;
+    inset: auto;
+    width: anchor-size(width);
+    margin-block: var(--_space-xxs);
+  }
+}

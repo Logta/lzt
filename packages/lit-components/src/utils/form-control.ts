@@ -5,7 +5,7 @@ import styles from './form-control.css?inline'
 
 export type LztFieldSize = 'sm' | 'md' | 'lg'
 
-type NativeControl = HTMLInputElement | HTMLTextAreaElement
+type NativeControl = HTMLInputElement | HTMLTextAreaElement | HTMLButtonElement
 
 /** Text that a wrapping <label> gives, without the content of the controls inside it. */
 function labelText(label: Node, control: Element) {
@@ -153,14 +153,21 @@ export abstract class FormControlElement extends BaseElement {
     return this.invalid || (this.revealed && !!this.ownError)
   }
 
+  /** What is wrong with the value, which is what the native control finds unless overridden. */
+  protected checkValue(control: NativeControl): { flags: ValidityStateFlags, message: string } {
+    return control.validity.valid
+      ? { flags: {}, message: '' }
+      : { flags: control.validity, message: control.validationMessage || ' ' }
+  }
+
   /** Passes the value on at once, so that the form data is right before the next rendering. */
   protected syncValue() {
     const control = this.control
     if (control) this.writeControl()
     this.internals.setFormValue(this.formValue, this.formState)
     if (!control) return
-    if (control.validity.valid) this.internals.setValidity({})
-    else this.internals.setValidity(control.validity, control.validationMessage || ' ', control)
+    const { flags, message } = this.checkValue(control)
+    this.internals.setValidity(flags, message, control)
     const error = this.internals.willValidate ? this.internals.validationMessage : ''
     if (error === this.ownError) return
     this.ownError = error
@@ -224,7 +231,7 @@ export abstract class FormControlElement extends BaseElement {
 
   protected renderLabel() {
     return html`
-      <label for="control" ?hidden="${!this.hasOwnLabel}">
+      <label id="label" for="control" ?hidden="${!this.hasOwnLabel}">
         <slot name="label" @slotchange="${this.slotChanged}">${this.label}</slot>${this.required
           ? html`<span class="required" aria-hidden="true">必須</span>`
           : nothing}

@@ -4,11 +4,13 @@ import { axeViolations, mount, settle } from '../test/utils'
 import '../text-field/text-field'
 import '../textarea/textarea'
 import '../switch/switch'
+import '../select/select'
+import type { LztSelect } from '../select/select'
 import type { LztSwitch } from '../switch/switch'
 import type { LztTextField } from '../text-field/text-field'
 import type { LztTextarea } from '../textarea/textarea'
 
-type Control = LztTextField | LztTextarea | LztSwitch
+type Control = LztTextField | LztTextarea | LztSwitch | LztSelect
 const inner = (host: Element) => host.shadowRoot!.querySelector<HTMLInputElement | HTMLTextAreaElement>('#control')!
 const part = (host: Element, id: string) => host.shadowRoot!.querySelector<HTMLElement>(id)!
 const described = (host: Element) => (inner(host).getAttribute('aria-describedby') ?? '').split(' ').filter(Boolean)
@@ -17,19 +19,34 @@ const errorText = (host: Element) => {
   return !slot.hidden ? slot.assignedNodes({ flatten: true }).map(node => node.textContent).join('').trim() : ''
 }
 
+const type = (text: string) => (host: Element) => userEvent.fill(inner(host), text)
+const pick = (index: number) => async (host: Element) => {
+  await userEvent.click(inner(host))
+  await userEvent.click(host.shadowRoot!.querySelectorAll('[role=option]')[index])
+}
+const textControl = { filled: 'a', initial: 'value="first"', first: 'first', none: '', content: '', fill: type('a'), clear: type('') }
+
 /** What differs between the controls: how a user fills them in, and what the form then gets. */
 const controls = [
-  { tag: 'lzt-text-field', filled: 'a', initial: 'value="first"', first: 'first', fill: (host: Element) => userEvent.fill(inner(host), 'a') },
-  { tag: 'lzt-textarea', filled: 'a', initial: 'value="first"', first: 'first', fill: (host: Element) => userEvent.fill(inner(host), 'a') },
-  { tag: 'lzt-switch', filled: 'on', initial: 'checked', first: 'on', fill: (host: Element) => userEvent.click(inner(host)) }
+  { tag: 'lzt-text-field', ...textControl },
+  { tag: 'lzt-textarea', ...textControl },
+  {
+    tag: 'lzt-switch', filled: 'on', initial: 'checked', first: 'on', none: null, content: '',
+    fill: (host: Element) => userEvent.click(inner(host)),
+    clear: async (host: Element) => { if ((host as LztSwitch).checked) await userEvent.click(inner(host)) }
+  },
+  {
+    tag: 'lzt-select', ...textControl, fill: pick(1), clear: pick(0),
+    content: '<lzt-option value="">None</lzt-option><lzt-option value="a">A</lzt-option><lzt-option value="first">First</lzt-option>'
+  }
 ] as const
 
 afterEach(() => vi.restoreAllMocks())
 
-describe.each(controls)('$tag', ({ tag, filled, initial, first, fill }) => {
-  const field = (attributes = '', content = '') => mount<Control>(`<${tag} ${attributes}>${content}</${tag}>`)
+describe.each(controls)('$tag', ({ tag, filled, initial, first, none, content: options, fill, clear }) => {
+  const field = (attributes = '', content = '') => mount<Control>(`<${tag} ${attributes}>${options}${content}</${tag}>`)
   const inForm = async (attributes = '', wrap = (markup: string) => markup) => {
-    const form = await mount<HTMLFormElement>(`<form>${wrap(`<${tag} name="x" ${attributes}></${tag}>`)}</form>`)
+    const form = await mount<HTMLFormElement>(`<form>${wrap(`<${tag} name="x" ${attributes}>${options}</${tag}>`)}</form>`)
     const onSubmit = vi.fn((event: Event) => event.preventDefault())
     form.addEventListener('submit', onSubmit)
     return { form, host: form.querySelector<Control>(tag)!, onSubmit, data: () => new FormData(form).get('x') }
@@ -37,8 +54,7 @@ describe.each(controls)('$tag', ({ tag, filled, initial, first, fill }) => {
   /** Fills the control in and takes it back, then leaves it. */
   const empty = async (host: Element) => {
     await fill(host)
-    if (tag !== 'lzt-switch') await userEvent.fill(inner(host), '')
-    else if ((host as LztSwitch).checked) await fill(host)
+    await clear(host)
     inner(host).blur()
     await settle()
   }
@@ -99,7 +115,7 @@ describe.each(controls)('$tag', ({ tag, filled, initial, first, fill }) => {
     it('says in text and to assistive technology that it is required', async () => {
       const host = await field('label="x" required')
       expect(part(host, 'label').innerText).toContain('必須')
-      expect(inner(host).required).toBe(true)
+      expect(inner(host).required || inner(host).getAttribute('aria-required') === 'true').toBe(true)
       expect(part(await field('label="x"'), 'label').innerText).not.toContain('必須')
     })
   })
@@ -118,7 +134,7 @@ describe.each(controls)('$tag', ({ tag, filled, initial, first, fill }) => {
 
   describe('events', () => {
     it('sends one input and one change from the host, without detail', async () => {
-      const root = await mount(`<div><${tag} label="x"></${tag}></div>`)
+      const root = await mount(`<div><${tag} label="x">${options}</${tag}></div>`)
       const events: string[] = []
       for (const type of ['input', 'change']) {
         root.addEventListener(type, event => {
@@ -174,7 +190,7 @@ describe.each(controls)('$tag', ({ tag, filled, initial, first, fill }) => {
       await fill(without.host)
       without.form.reset()
       await settle()
-      expect(without.data()).toBe(tag === 'lzt-switch' ? null : '')
+      expect(without.data()).toBe(none)
       expect(inner(without.host).hasAttribute('aria-invalid')).toBe(false)
     })
 

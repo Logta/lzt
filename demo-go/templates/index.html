@@ -98,25 +98,25 @@
             </div>
         </div>
 
-        <!-- Dropdown Section -->
+        <!-- Select Section -->
         <div class="section">
-            <h2>Dropdown Component</h2>
+            <h2>Select Component</h2>
             <div class="demo-row">
-                <lzt-dropdown label="フルーツを選択" id="fruit-dropdown">
-                    <lzt-dropdown-item value="apple">りんご 🍎</lzt-dropdown-item>
-                    <lzt-dropdown-item value="banana">バナナ 🍌</lzt-dropdown-item>
-                    <lzt-dropdown-item value="orange">オレンジ 🍊</lzt-dropdown-item>
-                    <lzt-dropdown-item value="grape">ぶどう 🍇</lzt-dropdown-item>
-                    <lzt-dropdown-item value="strawberry">いちご 🍓</lzt-dropdown-item>
-                </lzt-dropdown>
+                <lzt-select label="フルーツ" placeholder="選んでください" id="fruit-select">
+                    <lzt-option value="apple">りんご 🍎</lzt-option>
+                    <lzt-option value="banana">バナナ 🍌</lzt-option>
+                    <lzt-option value="orange">オレンジ 🍊</lzt-option>
+                    <lzt-option value="grape">ぶどう 🍇</lzt-option>
+                    <lzt-option value="strawberry">いちご 🍓</lzt-option>
+                </lzt-select>
             </div>
-            <div class="output" id="dropdown-output">ドロップダウンから選択してください</div>
+            <div class="output" id="select-output">フルーツを選択してください</div>
 
             <div class="code-block">
-                <code>&lt;lzt-dropdown label="Select an option"&gt;<br>
-&nbsp;&nbsp;&lt;lzt-dropdown-item value="1"&gt;Option 1&lt;/lzt-dropdown-item&gt;<br>
-&nbsp;&nbsp;&lt;lzt-dropdown-item value="2"&gt;Option 2&lt;/lzt-dropdown-item&gt;<br>
-&lt;/lzt-dropdown&gt;</code>
+                <code>&lt;lzt-select label="Option" placeholder="Select an option"&gt;<br>
+&nbsp;&nbsp;&lt;lzt-option value="1"&gt;Option 1&lt;/lzt-option&gt;<br>
+&nbsp;&nbsp;&lt;lzt-option value="2"&gt;Option 2&lt;/lzt-option&gt;<br>
+&lt;/lzt-select&gt;</code>
             </div>
         </div>
 
@@ -129,21 +129,19 @@
                 <h3 style="margin-top: 0;">ユーザー設定</h3>
 
                 <div style="margin-bottom: 1.5rem;">
-                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">テーマを選択</label>
-                    <lzt-dropdown label="テーマを選択" id="theme-dropdown">
-                        <lzt-dropdown-item value="light">ライトモード ☀️</lzt-dropdown-item>
-                        <lzt-dropdown-item value="dark">ダークモード 🌙</lzt-dropdown-item>
-                        <lzt-dropdown-item value="auto">自動 ⚡</lzt-dropdown-item>
-                    </lzt-dropdown>
+                    <lzt-select label="テーマ" placeholder="選んでください" id="theme-select">
+                        <lzt-option value="light">ライトモード ☀️</lzt-option>
+                        <lzt-option value="dark">ダークモード 🌙</lzt-option>
+                        <lzt-option value="auto">自動 ⚡</lzt-option>
+                    </lzt-select>
                 </div>
 
                 <div style="margin-bottom: 1.5rem;">
-                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">言語を選択</label>
-                    <lzt-dropdown label="言語を選択" id="language-dropdown">
-                        <lzt-dropdown-item value="ja">日本語 🇯🇵</lzt-dropdown-item>
-                        <lzt-dropdown-item value="en">English 🇺🇸</lzt-dropdown-item>
-                        <lzt-dropdown-item value="zh">中文 🇨🇳</lzt-dropdown-item>
-                    </lzt-dropdown>
+                    <lzt-select label="言語" placeholder="選んでください" id="language-select">
+                        <lzt-option value="ja">日本語 🇯🇵</lzt-option>
+                        <lzt-option value="en">English 🇺🇸</lzt-option>
+                        <lzt-option value="zh">中文 🇨🇳</lzt-option>
+                    </lzt-select>
                 </div>
 
                 <div class="demo-row">
@@ -178,19 +176,19 @@
             });
         });
 
-        // Dropdown イベントリスナー
-        const fruitDropdown = document.getElementById('fruit-dropdown');
-        if (fruitDropdown) {
-            fruitDropdown.addEventListener('change', (e) => {
-                const output = document.getElementById('dropdown-output');
+        // Select イベントリスナー
+        const fruitSelect = document.getElementById('fruit-select');
+        if (fruitSelect) {
+            fruitSelect.addEventListener('change', (e) => {
+                const output = document.getElementById('select-output');
                 const timestamp = new Date().toLocaleTimeString('ja-JP');
-                output.textContent = `[${timestamp}] 選択: ${e.detail.label} (value: ${e.detail.value})`;
+                output.textContent = `[${timestamp}] 選択: ${e.currentTarget.value}`;
             });
         }
 
         // Combined Example イベントリスナー
-        const themeDropdown = document.getElementById('theme-dropdown');
-        const languageDropdown = document.getElementById('language-dropdown');
+        const themeSelect = document.getElementById('theme-select');
+        const languageSelect = document.getElementById('language-select');
         const saveButton = document.getElementById('save-settings');
         const resetButton = document.getElementById('reset-settings');
         const combinedOutput = document.getElementById('combined-output');
@@ -200,16 +198,16 @@
             language: ''
         };
 
-        if (themeDropdown) {
-            themeDropdown.addEventListener('change', (e) => {
-                settings.theme = e.detail.value;
+        if (themeSelect) {
+            themeSelect.addEventListener('change', (e) => {
+                settings.theme = e.currentTarget.value;
                 updateCombinedOutput('テーマが変更されました');
             });
         }
 
-        if (languageDropdown) {
-            languageDropdown.addEventListener('change', (e) => {
-                settings.language = e.detail.value;
+        if (languageSelect) {
+            languageSelect.addEventListener('change', (e) => {
+                settings.language = e.currentTarget.value;
                 updateCombinedOutput('言語が変更されました');
             });
         }
@@ -228,8 +226,8 @@
         if (resetButton) {
             resetButton.addEventListener('click', () => {
                 settings = { theme: '', language: '' };
-                if (themeDropdown) themeDropdown.value = '';
-                if (languageDropdown) languageDropdown.value = '';
+                if (themeSelect) themeSelect.value = '';
+                if (languageSelect) languageSelect.value = '';
                 updateCombinedOutput('設定をリセットしました');
             });
         }

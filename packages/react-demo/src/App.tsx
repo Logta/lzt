@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { LztButtonReact } from '@lzt/lit-components/react/button'
-import { LztDropdownReact, LztDropdownItemReact } from '@lzt/lit-components/react/dropdown'
+import { LztOptionReact } from '@lzt/lit-components/react/option'
+import { LztSelectReact } from '@lzt/lit-components/react/select'
 import styles from './App.module.css'
 
 function App() {
@@ -9,11 +10,6 @@ function App() {
 
   const handleButtonClick = () => {
     setButtonClicks(prev => prev + 1)
-  }
-
-  const handleDropdownChange = (e: CustomEvent) => {
-    setSelectedValue(e.detail.value)
-    console.log('Dropdown changed:', e.detail)
   }
 
   return (
@@ -51,10 +47,10 @@ function App() {
             </div>
           </section>
 
-          {/* Dropdown Section */}
+          {/* Select Section */}
           <section className={styles.section}>
             <h2 className={styles.sectionTitle}>
-              Dropdown Component
+              Select Component
             </h2>
             <p className={styles.sectionText}>
               Selected value:{' '}
@@ -62,23 +58,24 @@ function App() {
                 {selectedValue || 'None'}
               </span>
             </p>
-            <LztDropdownReact
-              label="Select an option"
-              onChange={handleDropdownChange}
+            <LztSelectReact
+              label="Option"
+              placeholder="Select an option"
+              onChange={event => setSelectedValue(event.currentTarget.value)}
             >
-              <LztDropdownItemReact value="option1">
+              <LztOptionReact value="option1">
                 Option 1
-              </LztDropdownItemReact>
-              <LztDropdownItemReact value="option2">
+              </LztOptionReact>
+              <LztOptionReact value="option2">
                 Option 2
-              </LztDropdownItemReact>
-              <LztDropdownItemReact value="option3">
+              </LztOptionReact>
+              <LztOptionReact value="option3">
                 Option 3
-              </LztDropdownItemReact>
-              <LztDropdownItemReact value="option4">
+              </LztOptionReact>
+              <LztOptionReact value="option4">
                 Option 4
-              </LztDropdownItemReact>
-            </LztDropdownReact>
+              </LztOptionReact>
+            </LztSelectReact>
           </section>
 
           {/* Info Section */}

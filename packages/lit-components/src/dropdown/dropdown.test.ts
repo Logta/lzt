@@ -29,6 +29,14 @@ async function press(keys: string) {
 }
 
 describe('lzt-dropdown', () => {
+  it('names its successor in the console, once', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    await render()
+    await render()
+    expect(warn.mock.calls).toEqual([['<lzt-dropdown>: lzt-dropdown は非推奨です。lzt-select を使ってください。']])
+    warn.mockRestore()
+  })
+
   it('shows the item that matches the initial value', async () => {
     expect(label(await render('value="y"'))).toBe('Y')
   })

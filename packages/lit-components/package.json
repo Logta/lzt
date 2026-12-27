@@ -30,6 +30,14 @@
       "types": "./dist/wc/textarea.d.ts",
       "import": "./dist/wc/textarea.js"
     },
+    "./wc/select": {
+      "types": "./dist/wc/select.d.ts",
+      "import": "./dist/wc/select.js"
+    },
+    "./wc/option": {
+      "types": "./dist/wc/option.d.ts",
+      "import": "./dist/wc/option.js"
+    },
     "./wc/switch": {
       "types": "./dist/wc/switch.d.ts",
       "import": "./dist/wc/switch.js"
@@ -53,6 +61,14 @@
     "./react/textarea": {
       "types": "./dist/react/textarea.d.ts",
       "import": "./dist/react/textarea.js"
+    },
+    "./react/select": {
+      "types": "./dist/react/select.d.ts",
+      "import": "./dist/react/select.js"
+    },
+    "./react/option": {
+      "types": "./dist/react/option.d.ts",
+      "import": "./dist/react/option.js"
     },
     "./react/switch": {
       "types": "./dist/react/switch.d.ts",

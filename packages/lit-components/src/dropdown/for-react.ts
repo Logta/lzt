@@ -26,10 +26,12 @@ const LztDropdownReactBase = createComponent({
 })
 
 // Type assertion to override @lit/react's Event type with CustomEvent
+/** @deprecated `LztSelectReact` を使う */
 export const LztDropdownReact = LztDropdownReactBase as React.ForwardRefExoticComponent<
   LztDropdownProps & React.RefAttributes<LztDropdown>
 >
 
+/** @deprecated `LztOptionReact` を使う */
 export const LztDropdownItemReact = createComponent({
   tagName: 'lzt-dropdown-item',
   elementClass: LztDropdownItem,
