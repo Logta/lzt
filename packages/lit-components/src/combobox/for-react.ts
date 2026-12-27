@@ -6,6 +6,8 @@ type ComboboxEvent = Event & { currentTarget: ComboboxElement }
 
 export interface ComboboxProps extends Omit<React.HTMLAttributes<ComboboxElement>, 'onInput' | 'onChange'> {
   name?: string
+  /** フォームの id。部品をフォームの外に置くときに使う */
+  form?: string
   label?: string
   help?: string
   error?: string

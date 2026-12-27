@@ -6,6 +6,8 @@ type SliderEvent = Event & { currentTarget: SliderElement }
 
 export interface SliderProps extends Omit<React.HTMLAttributes<SliderElement>, 'onInput' | 'onChange'> {
   name?: string
+  /** フォームの id。部品をフォームの外に置くときに使う */
+  form?: string
   label?: string
   help?: string
   error?: string

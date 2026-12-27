@@ -203,6 +203,26 @@ describe('built package', () => {
     expect(css).toContain(`${tokens.color.accent.name}: ${tokens.color.accent.light};`)
   })
 
+  it('puts a field into a form outside of it from React', async () => {
+    const { TextField } = await import('@logta/lzt/react/text-field')
+    const container = document.body.appendChild(document.createElement('div'))
+    const root = createRoot(container)
+    const show = (props: object) => flushSync(() => root.render([
+      createElement('form', { key: 'f', id: 'outside' }), createElement(TextField, { key: 't', name: 'to', value: 'a', ...props })
+    ]))
+    // The name becomes an attribute with the next update of the element
+    const sent = async () => {
+      await new Promise(resolve => setTimeout(resolve, 0))
+      return [...new FormData(container.querySelector('form')!)]
+    }
+    show({ form: 'outside' })
+    expect(await sent()).toEqual([['to', 'a']])
+    show({})
+    expect(await sent()).toEqual([])
+    root.unmount()
+    container.remove()
+  })
+
   it('renders the badge and the card from React', async () => {
     const { Badge } = await import('@logta/lzt/react/badge')
     const { Card } = await import('@logta/lzt/react/card')

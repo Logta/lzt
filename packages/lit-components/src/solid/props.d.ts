@@ -32,12 +32,12 @@ export interface Elements {
 type Same<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false
 type IsMethod<T> = undefined extends T ? false : T extends (...args: never[]) => unknown ? true : false
 
-/** 部品が足したプロパティ。読むだけのもの(`form` など)とメソッドは除く。 */
+/** 部品が足したプロパティ。読むだけのものとメソッドは除く。`form` は、読むときと書くときの型が違うので InForm で足す。 */
 export type PropName<E> = {
-  [K in Exclude<keyof E, keyof LitElement>]-?: Same<Pick<E, K>, Readonly<Pick<E, K>>> extends true ? never
+  [K in Exclude<keyof E, keyof LitElement | 'form'>]-?: Same<Pick<E, K>, Readonly<Pick<E, K>>> extends true ? never
     : IsMethod<E[K]> extends true ? never
     : K
-}[Exclude<keyof E, keyof LitElement>] & string
+}[Exclude<keyof E, keyof LitElement | 'form'>] & string
 
 /** 属性では渡せない、配列と関数。 */
 export type ObjectName<E> = {
