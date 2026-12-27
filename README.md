@@ -398,7 +398,7 @@ function App() {
 
 ## デザイン原則
 
-画面と部品の良し悪しを決める基準は [デザイン原則と設計方針](docs/design/principles.md) に、フォームや確認の画面など、繰り返す場面の作り方は [画面のパターン](docs/design/patterns/README.md) にあります。
+画面と部品の良し悪しを決める基準は [デザイン原則と設計方針](docs/design/principles.md) に、フォームや確認の画面など、繰り返す場面の作り方は [画面のパターン](docs/design/patterns/README.md) にあります。何を部品として入れるかは [対象範囲と採用基準](docs/design/scope.md) に、部品をどう提供するかは [ADR 0003](docs/adr/0003-delivery.md) にあります。
 
 ## コンポーネント
 
@@ -486,7 +486,7 @@ function App() {
 - `placeholder`: `string` - 未選択のときの表示
 - `options`: `{ value: string; label: string; disabled?: boolean }[]` - 選択肢を配列で指定する。属性では渡せない。1件以上あるときは、子の `lzt-option` より優先される
 - `open`: `boolean` - 一覧が開いているか
-- `name`、`label` / `help` / `error`、`required` / `disabled` / `invalid`、`size` は、[TextField などと共通](#textfieldtextareaswitch)
+- `name`、`label` / `help` / `error`、`required` / `disabled` / `invalid`、`size` は、[TextField などと共通](#textfieldtextareaswitchslider)
 
 `lzt-option` は `value` と `disabled` を持ちます。`value` が無ければ、文言が値になります。未選択に戻せるようにするには、`value=""` の選択肢を置きます。
 
