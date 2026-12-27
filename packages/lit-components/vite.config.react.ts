@@ -2,7 +2,7 @@ import { defineConfig, type Plugin } from 'vite'
 import dts from 'vite-plugin-dts'
 import { resolve } from 'path'
 
-const elements = ['button', 'dropdown', 'text-field', 'textarea', 'select', 'option', 'switch']
+const elements = ['button', 'dropdown', 'text-field', 'textarea', 'select', 'combobox', 'option', 'switch']
 
 /**
  * 要素の定義は wc のビルドだけが持つ。ここにも含めると、同じタグ名を2回登録して例外になるので、
@@ -46,6 +46,7 @@ export default defineConfig({
         'text-field': resolve(__dirname, 'src/text-field/for-react.ts'),
         textarea: resolve(__dirname, 'src/textarea/for-react.ts'),
         select: resolve(__dirname, 'src/select/for-react.ts'),
+        combobox: resolve(__dirname, 'src/combobox/for-react.ts'),
         option: resolve(__dirname, 'src/option/for-react.ts'),
         switch: resolve(__dirname, 'src/switch/for-react.ts')
       },

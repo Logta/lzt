@@ -26,6 +26,8 @@ describe('built package', () => {
     expect((await import('@lzt/lit-components/wc/select')).LztSelect).toBe(wc.LztSelect)
     expect((await import('@lzt/lit-components/wc/option')).LztOption).toBe(wc.LztOption)
     expect(react.LztSelect).toBe(wc.LztSelect)
+    expect((await import('@lzt/lit-components/wc/combobox')).LztCombobox).toBe(wc.LztCombobox)
+    expect(react.LztCombobox).toBe(wc.LztCombobox)
 
     const root = createRoot(document.body.appendChild(document.createElement('div')))
     flushSync(() => root.render(createElement('div', null,
@@ -91,6 +93,45 @@ describe('built package', () => {
     expect(seen).toEqual([true, false, 'a'])
     root.unmount()
     container.remove()
+  })
+
+  it('gives React the value of a combobox, with options as a property', async () => {
+    const { LztComboboxReact } = await import('@lzt/lit-components/react/combobox')
+    const seen: unknown[] = []
+    const container = document.body.appendChild(document.createElement('form'))
+    const root = createRoot(container)
+    flushSync(() => root.render(createElement(LztComboboxReact, {
+      name: 'x', label: 'X', value: 'a', options: [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }],
+      onChange: event => seen.push(event.currentTarget.value)
+    })))
+    await new Promise(resolve => setTimeout(resolve, 50))
+    const shadow = container.querySelector('lzt-combobox')!.shadowRoot!
+    expect([shadow.querySelector('input')!.value, new FormData(container).get('x')]).toEqual(['A', 'a'])
+    shadow.querySelector<HTMLElement>('.box button')!.click()
+    await new Promise(resolve => setTimeout(resolve, 50))
+    shadow.querySelectorAll<HTMLElement>('[role=option]')[1].click()
+    await new Promise(resolve => setTimeout(resolve, 50))
+    expect([shadow.querySelector('input')!.value, new FormData(container).get('x'), seen]).toEqual(['B', 'b', ['b']])
+    root.unmount()
+    container.remove()
+  })
+
+  // A plain page has no process.env, which some dependencies ask for
+  it('runs as a single script in a page without a bundler', async () => {
+    const { default: bundle } = await import('../dist/bundle/lzt-components.iife.js?raw')
+    const frame = document.body.appendChild(document.createElement('iframe'))
+    const page = frame.contentDocument!
+    const errors: string[] = []
+    frame.contentWindow!.addEventListener('error', event => errors.push(event.message))
+    frame.contentWindow!.addEventListener('unhandledrejection', event => errors.push(String(event.reason)))
+    page.body.innerHTML = ['select', 'combobox'].map(name =>
+      `<lzt-${name} value="a"><lzt-option value="a">Apple</lzt-option></lzt-${name}>`).join('')
+    page.body.appendChild(Object.assign(page.createElement('script'), { textContent: bundle }))
+    await new Promise(resolve => setTimeout(resolve, 100))
+    expect(errors).toEqual([])
+    expect(page.querySelector('lzt-select')!.shadowRoot!.querySelector<HTMLElement>('#control')!.innerText.trim()).toBe('Apple')
+    expect(page.querySelector('lzt-combobox')!.shadowRoot!.querySelector('input')!.value).toBe('Apple')
+    frame.remove()
   })
 
   it('provides the tokens as CSS and as TypeScript', async () => {

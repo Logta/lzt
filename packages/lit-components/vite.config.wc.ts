@@ -24,6 +24,7 @@ export default defineConfig({
         'text-field': resolve(__dirname, 'src/text-field/text-field.ts'),
         textarea: resolve(__dirname, 'src/textarea/textarea.ts'),
         select: resolve(__dirname, 'src/select/select.ts'),
+        combobox: resolve(__dirname, 'src/combobox/combobox.ts'),
         option: resolve(__dirname, 'src/option/option.ts'),
         switch: resolve(__dirname, 'src/switch/switch.ts'),
         tokens: resolve(__dirname, 'src/tokens.ts')
@@ -31,7 +32,7 @@ export default defineConfig({
       formats: ['es']
     },
     rollupOptions: {
-      external: ['lit'],
+      external: ['lit', /^@zag-js\//],
       output: {
         preserveModules: false,
         entryFileNames: '[name].js'

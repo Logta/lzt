@@ -127,7 +127,7 @@ if (event.isComposing || event.keyCode === 229) return
 | | 使うもの | 例 |
 | --- | --- | --- |
 | 後ろを操作させない | `<dialog>` の `showModal()` | Dialog |
-| 後ろも操作できる | `popover` 属性 | Select の一覧、Tooltip |
+| 後ろも操作できる | `popover` 属性 | Select と Combobox の一覧、Tooltip |
 
 どちらも最前面の層(top layer)に出るので、アプリの `z-index` や `overflow: hidden` の影響を受けない。`z-index` で重なりを作らない。
 
@@ -173,6 +173,13 @@ if (event.isComposing || event.keyCode === 229) return
 | | | 文字 | その文字で始まる項目へ |
 | | | Enter、Space | 選んで閉じる |
 | | | Escape、Tab | 選ばずに閉じる |
+| Combobox(閉じている) | `combobox` | 文字 | 開き、絞り込んで最初の候補を強調する |
+| | | ↓ / ↑ | 開き、選択中か、最初 / 最後の項目を強調する |
+| | | Enter | 外側のフォームを送信する |
+| Combobox(開いている) | `listbox` / `option` | ↑ ↓ | 前 / 次の項目を強調する |
+| | | Home / End | 最初 / 最後の項目を強調する |
+| | | Enter | 強調した項目を選んで閉じる。フォームは送信しない |
+| | | Escape、Tab | 選ばずに閉じ、選択中の文言に戻す |
 | TextField | `textbox` | Enter | 外側のフォームを送信する |
 | Textarea | `textbox` | Enter | 改行する |
 | Dialog | `dialog` | Tab | 中だけを移動する |
@@ -180,6 +187,8 @@ if (event.isComposing || event.keyCode === 229) return
 | Tooltip | `tooltip` | Escape | 閉じる |
 
 Select のボタンの role を `combobox` にするのは、`button` では必須であることと選択中の値を伝えられないため。ネイティブの `<select>` も同じ role になる。
+
+Combobox のフォーカスは入力欄に置いたままにし、強調した項目を `aria-activedescendant` で伝える。
 
 右から左に書く言語での矢印の向きは、対応するときに決める。
 
