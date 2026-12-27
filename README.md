@@ -537,7 +537,7 @@ Combobox は [Zag.js](https://zagjs.com/) を使っています。部品ごと�
 ```js
 confirm.open = true
 confirm.addEventListener('openchange', event => {
-  if (event.target === confirm) { /* 利用者が Escape などで閉じた */ }
+  if (event.target === confirm) { /* 利用者が「×」や Escape で閉じた */ }
 })
 ```
 
@@ -547,7 +547,7 @@ confirm.addEventListener('openchange', event => {
 - `label`: `string` - 見出し。必ず付ける
 - `size`: `'sm' | 'md' | 'lg'` - 幅。24 / 32 / 48rem で、狭い画面では画面に収まる (デフォルト: `'md'`)
 - `closedby`(プロパティは `closedBy`): `'closerequest' | 'any' | 'none'` - 利用者が閉じられる方法 (デフォルト: `'closerequest'`)
-  - `closerequest`: Escape や、スマートフォンの戻る操作
+  - `closerequest`: 右上の「×」、Escape、スマートフォンの戻る操作
   - `any`: それに加えて、背景を押したとき。書きかけの入力があるときは使わない
   - `none`: 利用者は閉じられない。処理を実行している間だけ使う
 
@@ -555,13 +555,13 @@ confirm.addEventListener('openchange', event => {
 
 - (既定): 本文。長いときは、本文だけがスクロールする
 - `label`: 見出しに強調などを含むとき
-- `footer`: 下に並べるボタン。閉じるボタンは自動では付かないので、必ず入れる
+- `footer`: 下に並べるボタン
 
 **イベント:**
 
 - `openchange`: 利用者の操作で閉じた後に発火。`event.detail.open`。アプリが `open` を変えたときは出ない。中の Select の開閉も届くので、`event.target` で見分ける
 
-開いたときのフォーカスは、`autofocus` の付いた要素、本文の最初の操作、`footer` の最初の操作の順に探します。本文のフォームを `footer` のボタンから送信するには、ボタンに `type="submit" form="フォームの id"` を付けます。`<form method="dialog">` では閉じません。
+開いたときのフォーカスは、`autofocus` の付いた要素、本文の最初の操作、`footer` の最初の操作の順に探し、どれも無ければ「×」に移ります。本文のフォームを `footer` のボタンから送信するには、ボタンに `type="submit" form="フォームの id"` を付けます。`<form method="dialog">` では閉じません。
 
 ### Tooltip
 

@@ -16,6 +16,7 @@ const markup = (attributes = '', body = '<p>body</p>') => `
 
 const inner = (el: Dialog) => el.shadowRoot!.querySelector('dialog')!
 const body = (el: Dialog) => el.shadowRoot!.querySelector<HTMLElement>('#body')!
+const closeButton = (el: Dialog) => el.shadowRoot!.querySelector<HTMLElement>('header button')!
 const focusedId = () => document.activeElement?.id
 const record = (el: Dialog) => {
   const seen: unknown[] = []
@@ -72,14 +73,15 @@ describe('lzt-dialog', () => {
       expect([el.open, inner(el).open, focusedId()]).toEqual([false, false, 'opener'])
     })
 
-    it('goes to the footer without a control in the body, to autofocus first, and to the dialog without any', async () => {
+    it('goes to the footer without a control in the body, to autofocus first, and to the close button without any', async () => {
       await renderOpen()
       expect(focusedId()).toBe('cancel')
       await renderOpen('', '<input><lzt-text-field id="auto" autofocus></lzt-text-field>')
       expect(focusedId()).toBe('auto')
       const el = await mount<Dialog>('<lzt-dialog open label="x"><p>text</p></lzt-dialog>')
       await settle()
-      expect(el.shadowRoot!.activeElement).toBe(inner(el))
+      expect(el.shadowRoot!.activeElement).toBe(closeButton(el))
+      expect(inner(el).getAttribute('aria-describedby')).toBe('body')
     })
 
     it('waits for components that are rendered together with the dialog', async () => {
@@ -120,6 +122,28 @@ describe('lzt-dialog', () => {
       expect(inner(el).open).toBe(false)
       await settle()
       expect(seen).toEqual([])
+    })
+
+    it('has a close button, which is named and large enough', async () => {
+      const { el } = await renderOpen()
+      const seen = record(el)
+      const button = page.getByRole('button', { name: '閉じる' })
+      const { width, height } = button.element().getBoundingClientRect()
+      expect(Math.min(width, height)).toBeGreaterThanOrEqual(24)
+      await userEvent.click(button)
+      expect([el.open, focusedId(), seen]).toEqual([false, 'opener', [[false, false, false]]])
+    })
+
+    it('keeps the focus on the close button when closedby becomes none, but does not close', async () => {
+      const { el } = await renderOpen()
+      closeButton(el).focus()
+      el.closedBy = 'none'
+      await settle()
+      expect([closeButton(el).ariaDisabled, el.shadowRoot!.activeElement]).toEqual(['true', closeButton(el)])
+      await userEvent.keyboard('{Enter}')
+      closeButton(el).click()
+      expect(el.open).toBe(true)
+      expect(await axeViolations(el)).toEqual([])
     })
 
     it('ignores the backdrop unless closedby is any', async () => {

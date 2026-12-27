@@ -123,7 +123,9 @@ export class Dialog extends BaseElement {
     const isInBody = focus([...body, ...footer].filter(element => element.hasAttribute('autofocus')))
       ? body.some(element => element.matches(':focus-within'))
       : focus(operable(body))
-    if (!isInBody && !footer.some(element => element.matches(':focus-within')) && !focus(operable(footer))) this.dialog!.focus()
+    if (!isInBody && !footer.some(element => element.matches(':focus-within')) && !focus(operable(footer))) {
+      this.renderRoot.querySelector<HTMLElement>('header button')!.focus()
+    }
 
     // A short text would be skipped, but a long one or a form is better read step by step
     if (!isInBody && !this.isScrollable) this.dialog!.setAttribute('aria-describedby', 'body')
@@ -133,6 +135,11 @@ export class Dialog extends BaseElement {
   private closeByUser() {
     this.open = false
     this.dispatchEvent(new CustomEvent('openchange', { detail: { open: false }, bubbles: true }))
+  }
+
+  // Not disabled, which would lose the focus
+  private handleCloseButton = () => {
+    if (this.closedBy !== 'none') this.closeByUser()
   }
 
   private handleKeydown = (event: KeyboardEvent) => {
@@ -186,7 +193,19 @@ export class Dialog extends BaseElement {
         @pointerdown="${this.handlePointerdown}"
         @click="${this.handleClick}"
       >
-        <h2 id="label"><slot name="label">${this.label}</slot></h2>
+        <header>
+          <h2 id="label"><slot name="label">${this.label}</slot></h2>
+          <button
+            type="button"
+            aria-label="閉じる"
+            aria-disabled="${this.closedBy === 'none' ? 'true' : nothing}"
+            @click="${this.handleCloseButton}"
+          >
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+              <path d="m4 4 8 8M12 4l-8 8"></path>
+            </svg>
+          </button>
+        </header>
         <div
           id="body"
           tabindex="${this.isScrollable ? 0 : nothing}"

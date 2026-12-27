@@ -46,16 +46,60 @@ dialog::backdrop {
   background-color: rgb(0 0 0 / 0.5);
 }
 
-dialog:focus-visible,
 #body:focus-visible {
   outline: 2px solid var(--_color-focus);
   outline-offset: -2px;
 }
 
-h2 {
+header {
+  display: flex;
   flex: none;
-  margin: 0;
+  align-items: flex-start;
+  gap: var(--_space-sm);
   padding: var(--_space-lg) var(--_space-lg) 0;
+}
+
+header button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--_control-sm);
+  height: var(--_control-sm);
+  /* 記号の右端を、本文の右端に寄せる */
+  margin-inline-end: calc(-1 * var(--_space-xs));
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--_radius-ui);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+header button:hover {
+  background-color: var(--_color-item-hover);
+}
+
+header button:focus-visible {
+  outline: 2px solid var(--_color-focus);
+  outline-offset: 2px;
+}
+
+header button[aria-disabled='true'] {
+  background: none;
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+header svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
   font-size: var(--_text-xl);
   overflow-wrap: anywhere;
 }
