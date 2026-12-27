@@ -76,7 +76,7 @@ Lit から動かせることは確かめた。`getRootNode` に Shadow DOM の�
 
 ## 影響
 
-- 実行時の依存に、Combobox のための Zag.js が加わる。使わないアプリは、部品ごとの入口(`@lzt/lit-components/wc/select` など)から読み込めば含まずに済む
+- 実行時の依存に、Combobox のための Zag.js が加わる。使わないアプリは、部品ごとの入口(`@logta/lzt/wc/select` など)から読み込めば含まずに済む
 - Zag.js を使う部品でも、`<input>` などの要素・フォーム連携・見た目は、ほかの部品と同じ土台に載せる。Zag.js の名前や型は公開しない
 - キーボード操作と ARIA の正しさは、ライブラリが自分で保証する。Select と Tooltip は、[確認項目](../design/accessibility.md#確認項目)のテストが無ければ公開しない
 - つまみが2つの Slider は、ネイティブに無い。[#65](https://github.com/Logta/lzt/issues/65) で公開アプリ3つを調べ、どのスライダーも値が1つだったので作らない。要るとわかったら、この ADR を見直す

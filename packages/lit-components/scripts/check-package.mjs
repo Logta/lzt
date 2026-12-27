@@ -1,0 +1,48 @@
+// 公開する形のファイルを作り、中身を確かめる。先に `pnpm build` が要る。
+// npm pack ではなく pnpm pack を使う。npm pack は catalog: の版を書き換えない。
+import { execFileSync } from 'node:child_process'
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+
+const root = resolve(import.meta.dirname, '..')
+const dir = mkdtempSync(join(tmpdir(), 'lzt-package-'))
+const problems = []
+
+try {
+  execFileSync('pnpm', ['pack', '--pack-destination', dir], { cwd: root, stdio: 'pipe' })
+  const [tarball] = readdirSync(dir)
+  const list = execFileSync('tar', ['-tzf', join(dir, tarball)], { encoding: 'utf8' })
+  const files = list.trim().split('\n').map(file => file.replace(/^package\//, ''))
+  const read = file => execFileSync('tar', ['-xzOf', join(dir, tarball), `package/${file}`], { encoding: 'utf8' })
+
+  const manifest = read('package.json')
+  const { name, private: isPrivate, license, repository, exports } = JSON.parse(manifest)
+  if (name !== '@logta/lzt') problems.push(`名前が @logta/lzt ではない: ${name}`)
+  if (isPrivate) problems.push('private になっている')
+  if (!license || !repository) problems.push('license か repository が無い')
+  if (/"(catalog|workspace):/.test(manifest)) problems.push('catalog: か workspace: が残っている')
+
+  const targets = Object.values(exports).flatMap(target => typeof target === 'string' ? target : Object.values(target))
+  for (const target of targets) {
+    if (!files.includes(target.replace(/^\.\//, ''))) problems.push(`exports の指すファイルが無い: ${target}`)
+  }
+
+  // リポジトリのルートの本文と、パッケージのディレクトリの写しが食い違っていないか
+  for (const file of [resolve(root, 'LICENSE'), resolve(root, '../../LICENSE')]) {
+    if (!files.includes('LICENSE') || !existsSync(file) || read('LICENSE') !== readFileSync(file, 'utf8')) problems.push(`LICENSE が ${file} と違う`)
+  }
+
+  const extra = files.filter(file => !file.startsWith('dist/') && !['package.json', 'LICENSE', 'README.md'].includes(file))
+  const maps = files.filter(file => file.endsWith('.map'))
+  if (extra.length) problems.push(`配らないファイルがある: ${extra.slice(0, 5).join(', ')} など${extra.length}件`)
+  if (maps.length) problems.push(`配らない src を指す .map がある: ${maps.length}件`)
+  if (!problems.length) console.log(`${name}: ${files.length} 件のファイルを確かめました`)
+} finally {
+  rmSync(dir, { recursive: true })
+}
+
+if (problems.length) {
+  console.error(problems.map(problem => `- ${problem}`).join('\n'))
+  process.exitCode = 1
+}

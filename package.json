@@ -3,14 +3,14 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "dev": "pnpm --filter lit-components dev",
+    "dev": "pnpm --filter @logta/lzt dev",
     "dev:react": "pnpm --filter react-demo dev",
-    "build": "pnpm --filter lit-components build",
-    "build:wc": "pnpm --filter lit-components build:wc",
-    "build:react": "pnpm --filter lit-components build:react",
-    "build:bundle": "pnpm --filter lit-components build:bundle",
-    "storybook": "pnpm --filter lit-components storybook",
-    "build-storybook": "pnpm --filter lit-components build-storybook",
-    "test": "pnpm --filter lit-components test"
+    "build": "pnpm --filter @logta/lzt build",
+    "build:wc": "pnpm --filter @logta/lzt build:wc",
+    "build:react": "pnpm --filter @logta/lzt build:react",
+    "build:bundle": "pnpm --filter @logta/lzt build:bundle",
+    "storybook": "pnpm --filter @logta/lzt storybook",
+    "build-storybook": "pnpm --filter @logta/lzt build-storybook",
+    "test": "pnpm --filter @logta/lzt test"
   }
 }

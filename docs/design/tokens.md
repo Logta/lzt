@@ -5,7 +5,7 @@ lzt の色・書体・寸法に付ける名前と、その既定値を定める�
 ## 今の実装範囲
 
 - 部品は、色と書体の `--lzt-*` を読む。指定が無ければ、この文書の既定値になる
-- すべてのトークンを、CSS 変数(`@lzt/lit-components/tokens.css`)と TypeScript(`@lzt/lit-components/tokens`)で提供する。部品だけを使うなら、どちらも読み込まなくてよい
+- すべてのトークンを、CSS 変数(`@logta/lzt/tokens.css`)と TypeScript(`@logta/lzt/tokens`)で提供する。部品だけを使うなら、どちらも読み込まなくてよい
 - 色は、OS の設定に合わせて light / dark が切り替わる。固定もできる([light / dark](#light--dark))
 - Button と入力部品の高さ・余白・文字サイズは、この寸法に揃えている。非推奨の Dropdown も、中サイズの寸法に揃えている
 
@@ -20,7 +20,7 @@ lzt の色・書体・寸法に付ける名前と、その既定値を定める�
 | `src/tokens.ts` | 名前と値(色は light / dark)と、名前の型 |
 
 1. `tokens.json` を変える。部品の CSS で新しい `--_*` を使い始めたときも、次の手順が要る
-2. `pnpm --filter lit-components tokens` で生成する
+2. `pnpm --filter @logta/lzt tokens` で生成する
 3. この文書の表を合わせる(`tokens.json` との一致をテストで確かめている)
 
 生成し忘れは CI の `tokens:check` で失敗する。`tokens.json` の色は16進の文字列で書き、dark の値とホバーの混ぜ方は `$extensions.lzt` に置く。
@@ -32,7 +32,7 @@ Storybook の Design/Tokens に、色・余白・文字・角丸などの一覧�
 ## アプリの画面で使う
 
 ```css
-@import '@lzt/lit-components/tokens.css';
+@import '@logta/lzt/tokens.css';
 
 .panel {
   padding: var(--lzt-space-lg);

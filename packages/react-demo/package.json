@@ -9,7 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@lzt/lit-components": "workspace:*",
+    "@logta/lzt": "workspace:*",
     "react": "catalog:",
     "react-dom": "catalog:"
   },

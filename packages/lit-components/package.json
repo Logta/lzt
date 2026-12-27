@@ -1,7 +1,15 @@
 {
-  "name": "@lzt/lit-components",
+  "name": "@logta/lzt",
   "version": "0.0.1",
   "license": "SEE LICENSE IN LICENSE",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Logta/lzt.git",
+    "directory": "packages/lit-components"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "exports": {
     "./wc/button": {
@@ -96,15 +104,13 @@
       "types": "./dist/wc/tokens.d.ts",
       "import": "./dist/wc/tokens.js"
     },
-    "./tokens.css": "./src/styles/tokens.css",
+    "./tokens.css": "./dist/wc/tokens.css",
     "./bundle": "./dist/bundle/lzt-components.iife.js",
     "./bundle/es": "./dist/bundle/lzt-components.js"
   },
   "files": [
     "dist",
-    "src",
-    "!src/**/*.test.ts",
-    "!src/test"
+    "!dist/**/*.map"
   ],
   "scripts": {
     "dev": "storybook dev -p 6006",
@@ -119,28 +125,25 @@
     "build-storybook": "storybook build",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:dist": "vitest run --config vitest.dist.config.ts"
+    "test:dist": "vitest run --config vitest.dist.config.ts",
+    "check:package": "node scripts/check-package.mjs"
   },
   "dependencies": {
+    "@lit/react": "^1.0.8",
     "@zag-js/combobox": "^1.49.5",
     "@zag-js/vanilla": "^1.49.5",
     "lit": "^3.3.3"
   },
   "peerDependencies": {
-    "@lit/react": "^1.0.8",
     "react": "^18.0.0 || ^19.0.0"
   },
   "peerDependenciesMeta": {
-    "@lit/react": {
-      "optional": true
-    },
     "react": {
       "optional": true
     }
   },
   "devDependencies": {
     "@chromatic-com/storybook": "^5.6.2",
-    "@lit/react": "^1.0.8",
     "@storybook/addon-docs": "^11.1.0",
     "@storybook/addon-links": "^11.1.0",
     "@storybook/addon-themes": "^11.1.0",
@@ -159,6 +162,5 @@
     "vite": "catalog:",
     "vite-plugin-dts": "^5.1.2",
     "vitest": "catalog:"
-  },
-  "customElements": "custom-elements.json"
+  }
 }

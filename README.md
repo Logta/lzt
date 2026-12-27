@@ -8,7 +8,7 @@ WAI-ARIAのパターンに沿ったWeb Componentsを提供します。
 
 このプロジェクトはpnpm workspaceを使用したモノレポ構成になっています：
 
-- `packages/lit-components`: Litで開発されたWeb Componentsライブラリ
+- `packages/lit-components`: Litで開発されたWeb Componentsライブラリ(パッケージ名は `@logta/lzt`)
 - `packages/react-demo`: ReactでLitコンポーネントを使用するデモアプリケーション
 
 ## セットアップ
@@ -195,7 +195,7 @@ docker-compose down -v
 
 ```bash
 # 初回のみ: テスト用のブラウザを取得
-pnpm --filter lit-components exec playwright install --only-shell chromium
+pnpm --filter @logta/lzt exec playwright install --only-shell chromium
 
 pnpm test
 ```
@@ -204,7 +204,13 @@ pnpm test
 
 ```bash
 pnpm build
-pnpm --filter lit-components test:dist
+pnpm --filter @logta/lzt test:dist
+```
+
+公開する形のファイルを作り、ライセンス・入口・中身を確かめるには、続けて次を実行します。
+
+```bash
+pnpm --filter @logta/lzt check:package
 ```
 
 アクセシビリティは、各部品のテストで [axe-core](https://github.com/dequelabs/axe-core) を使って検査します。
@@ -235,7 +241,7 @@ pnpm build:react
 
 出力: `packages/lit-components/dist/react/`
 
-要素の定義は `dist/wc/` にあるので、このコマンドは `build:wc` も実行します。`react` と `@lit/react` は任意の `peerDependencies` なので、React向けの入口を使うアプリでインストールします。`wc` と `react` の入口は、同じアプリで併用できます。`bundle` の入口は要素の定義を自分で持つので、`wc` や `react` の入口と同じページでは読み込まないでください。
+要素の定義は `dist/wc/` にあるので、このコマンドは `build:wc` も実行します。`react` は任意の `peerDependencies` なので、React向けの入口を使うアプリでインストールします。`wc` と `react` の入口は、同じアプリで併用できます。`bundle` の入口は要素の定義を自分で持つので、`wc` や `react` の入口と同じページでは読み込まないでください。
 
 #### 3. Golang (SSR)向けバンドルビルド
 
@@ -279,7 +285,7 @@ Goデモアプリケーションは http://localhost:8080 でアクセスでき�
 
 ## 使用方法
 
-アプリでは、使う部品だけを `@lzt/lit-components/wc/部品名` か `@lzt/lit-components/react/部品名` から読み込みます。すべてをまとめて読み込む入口はありません。読み込んだ時点でタグを登録するので、まとめた入口では、使わない部品までアプリに残るためです。部品名は `button` / `text-field` / `textarea` / `select` / `combobox` / `option` / `switch` / `slider` / `dialog` / `tooltip` / `dropdown`(非推奨)です。
+アプリでは、使う部品だけを `@logta/lzt/wc/部品名` か `@logta/lzt/react/部品名` から読み込みます。すべてをまとめて読み込む入口はありません。読み込んだ時点でタグを登録するので、まとめた入口では、使わない部品までアプリに残るためです。部品名は `button` / `text-field` / `textarea` / `select` / `combobox` / `option` / `switch` / `slider` / `dialog` / `tooltip` / `dropdown`(非推奨)です。
 
 読み込みを忘れた `<lzt-*>` は、エラーを出さずに中身だけが表示されます。`lzt-option` は、`wc/select` か `wc/combobox` を読み込めば使えます。
 
@@ -290,8 +296,8 @@ Goデモアプリケーションは http://localhost:8080 でアクセスでき�
 <html>
   <head>
     <script type="module">
-      import '@lzt/lit-components/wc/button';
-      import '@lzt/lit-components/wc/select';
+      import '@logta/lzt/wc/button';
+      import '@logta/lzt/wc/select';
     </script>
   </head>
   <body>
@@ -307,12 +313,12 @@ Goデモアプリケーションは http://localhost:8080 でアクセスでき�
 
 ### 2. React (Reactラッパーを使用)
 
-`react`(18 または 19)と `@lit/react` を、アプリ側でインストールしてください。CI で確かめているのは React 19 だけです。React 17 以前のアプリでは、`wc` の入口だけを使う場合も、npm では `--legacy-peer-deps` を付けないとインストールできません。
+`react`(18 または 19)を、アプリ側でインストールしてください。`@lit/react` は一緒に入ります。CI で確かめているのは React 19 だけです。React 17 以前のアプリでは、`wc` の入口だけを使う場合も、npm では `--legacy-peer-deps` を付けないとインストールできません。
 
 ```tsx
-import { Button } from '@lzt/lit-components/react/button';
-import { Option } from '@lzt/lit-components/react/option';
-import { Select } from '@lzt/lit-components/react/select';
+import { Button } from '@logta/lzt/react/button';
+import { Option } from '@logta/lzt/react/option';
+import { Select } from '@logta/lzt/react/select';
 
 function App() {
   const handleClick = () => {
@@ -345,7 +351,7 @@ function App() {
 `ref` の型には、要素のクラスを使います。ラッパーと同じ名前なので、別名を付けて読み込みます。
 
 ```tsx
-import type { Button as ButtonElement } from '@lzt/lit-components/wc/button';
+import type { Button as ButtonElement } from '@logta/lzt/wc/button';
 
 const ref = useRef<ButtonElement>(null);
 ```
@@ -353,8 +359,8 @@ const ref = useRef<ButtonElement>(null);
 ### 3. React (Web Componentsを直接使用)
 
 ```tsx
-import '@lzt/lit-components/wc/button';
-import '@lzt/lit-components/wc/select';
+import '@logta/lzt/wc/button';
+import '@logta/lzt/wc/select';
 
 function App() {
   return (
@@ -677,7 +683,7 @@ slider.format = value => `${(value * 100).toFixed(1)}%` // 0.95 を 95.0% と見
 
 色を変えた場合、コントラストはアプリ側で確認してください。ホバー時の色は指定した色に文字色(`fg`)を混ぜて作るので、ホバー時の比も確認してください。トークンの一覧と、組み合わせる文字色・背景色は [デザイントークン](docs/design/tokens.md) にあります。
 
-アプリの画面でも同じ値を使うには、`@lzt/lit-components/tokens.css` を読み込みます。余白や角丸も `var(--lzt-space-lg)` のように参照できます。TypeScript からは `@lzt/lit-components/tokens` で名前と値を読めます。
+アプリの画面でも同じ値を使うには、`@logta/lzt/tokens.css` を読み込みます。余白や角丸も `var(--lzt-space-lg)` のように参照できます。TypeScript からは `@logta/lzt/tokens` で名前と値を読めます。
 
 ## アーキテクチャ
 
@@ -703,7 +709,7 @@ export class MyComponent extends BaseElement {
 Reactアプリケーションで使用する場合は、以下のようにインポートします：
 
 ```tsx
-import '@lzt/lit-components/wc/button'
+import '@logta/lzt/wc/button'
 
 function App() {
   const handleClick = () => {

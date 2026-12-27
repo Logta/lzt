@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { Button } from '@lzt/lit-components/react/button'
-import { Option } from '@lzt/lit-components/react/option'
-import { Select } from '@lzt/lit-components/react/select'
+import { Button } from '@logta/lzt/react/button'
+import { Option } from '@logta/lzt/react/option'
+import { Select } from '@logta/lzt/react/select'
 import styles from './App.module.css'
 
 function App() {

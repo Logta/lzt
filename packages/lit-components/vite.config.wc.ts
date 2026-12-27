@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite'
 import dts from 'vite-plugin-dts'
+import { readFileSync } from 'fs'
 import { resolve } from 'path'
 
 /**
@@ -8,6 +9,13 @@ import { resolve } from 'path'
  */
 export default defineConfig({
   plugins: [
+    {
+      name: 'lzt-tokens-css',
+      generateBundle() {
+        const source = readFileSync(resolve(__dirname, 'src/styles/tokens.css'), 'utf8')
+        this.emitFile({ type: 'asset', fileName: 'tokens.css', source })
+      }
+    },
     dts({
       insertTypesEntry: true,
       rollupTypes: true,

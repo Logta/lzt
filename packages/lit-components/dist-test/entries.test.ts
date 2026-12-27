@@ -34,10 +34,10 @@ describe('built package', () => {
   })
 
   it('loads the react and wc entries together, with one definition per element', async () => {
-    const react = await import('@lzt/lit-components/react/button')
-    const reactDropdown = await import('@lzt/lit-components/react/dropdown')
-    const { Button } = await import('@lzt/lit-components/wc/button')
-    const { Dropdown } = await import('@lzt/lit-components/wc/dropdown')
+    const react = await import('@logta/lzt/react/button')
+    const reactDropdown = await import('@logta/lzt/react/dropdown')
+    const { Button } = await import('@logta/lzt/wc/button')
+    const { Dropdown } = await import('@logta/lzt/wc/dropdown')
 
     expect(customElements.get('lzt-button')).toBe(Button)
     expect(customElements.get('lzt-dropdown')).toBe(Dropdown)
@@ -53,9 +53,9 @@ describe('built package', () => {
   })
 
   it('gives React the value of a text field in onInput and onChange, and its name to the form', async () => {
-    const { TextField } = await import('@lzt/lit-components/react/text-field')
-    const { Textarea } = await import('@lzt/lit-components/react/textarea')
-    const { Switch } = await import('@lzt/lit-components/react/switch')
+    const { TextField } = await import('@logta/lzt/react/text-field')
+    const { Textarea } = await import('@logta/lzt/react/textarea')
+    const { Switch } = await import('@logta/lzt/react/switch')
     const seen: string[] = []
     const container = document.body.appendChild(document.createElement('form'))
     const root = createRoot(container)
@@ -84,7 +84,7 @@ describe('built package', () => {
   })
 
   it('gives React the value of a slider while it moves, and keeps to a range set together with it', async () => {
-    const { Slider } = await import('@lzt/lit-components/react/slider')
+    const { Slider } = await import('@logta/lzt/react/slider')
     const seen: string[] = []
     const container = document.body.appendChild(document.createElement('form'))
     const root = createRoot(container)
@@ -109,8 +109,8 @@ describe('built package', () => {
   })
 
   it('gives React the value and the open state of a select, with options as children or as a property', async () => {
-    const { Select } = await import('@lzt/lit-components/react/select')
-    const { Option } = await import('@lzt/lit-components/react/option')
+    const { Select } = await import('@logta/lzt/react/select')
+    const { Option } = await import('@logta/lzt/react/option')
     const seen: unknown[] = []
     const container = document.body.appendChild(document.createElement('form'))
     const root = createRoot(container)
@@ -135,7 +135,7 @@ describe('built package', () => {
   })
 
   it('gives React the value of a combobox, with options as a property', async () => {
-    const { Combobox } = await import('@lzt/lit-components/react/combobox')
+    const { Combobox } = await import('@logta/lzt/react/combobox')
     const seen: unknown[] = []
     const container = document.body.appendChild(document.createElement('form'))
     const root = createRoot(container)
@@ -156,8 +156,8 @@ describe('built package', () => {
   })
 
   it('gives React a dialog that it opens, and that tells when the user closed it', async () => {
-    const { Dialog } = await import('@lzt/lit-components/react/dialog')
-    const { Tooltip } = await import('@lzt/lit-components/react/tooltip')
+    const { Dialog } = await import('@logta/lzt/react/dialog')
+    const { Tooltip } = await import('@logta/lzt/react/tooltip')
     const seen: unknown[] = []
     const container = document.body.appendChild(document.createElement('div'))
     const root = createRoot(container)
@@ -198,13 +198,13 @@ describe('built package', () => {
   })
 
   it('provides the tokens as CSS and as TypeScript', async () => {
-    const { tokens } = await import('@lzt/lit-components/tokens')
-    const { default: css } = await import('@lzt/lit-components/tokens.css?inline')
+    const { tokens } = await import('@logta/lzt/tokens')
+    const { default: css } = await import('@logta/lzt/tokens.css?inline')
     expect(css).toContain(`${tokens.color.accent.name}: ${tokens.color.accent.light};`)
   })
 
   it('switches the theme for a part of the page', async () => {
-    await import('@lzt/lit-components/wc/button')
+    await import('@logta/lzt/wc/button')
     document.body.innerHTML = ['light', 'dark'].map(theme =>
       `<div data-lzt-theme="${theme}"><lzt-button variant="solid" tone="accent">x</lzt-button></div>`).join('')
     const buttons = [...document.querySelectorAll('lzt-button')]
