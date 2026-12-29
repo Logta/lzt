@@ -51,7 +51,8 @@ span {
   flex: none;
 }
 
-::slotted(svg) {
+::slotted(svg),
+::slotted(lzt-icon) {
   flex: none;
   width: 1em;
   height: 1em;

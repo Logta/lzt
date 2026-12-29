@@ -40,6 +40,7 @@
 
 `size` は `sm` / `md` / `lg`。`size="icon"` の代わりに、アイコンだけを `slot="prefix"` に入れて `aria-label` を付ける。
 
+- アイコンは [`<lzt-icon>`](#icon) に替える
 - 文言の横のアイコンには `slot="prefix"` を付ける。付けないと、文言との間が空かない
 - `outline` の地は `--lzt-color-bg` の色になる。パネルなど、画面と違う色の上に置くときは、その要素で `--lzt-color-bg` をパネルの色にする
 
@@ -54,6 +55,22 @@
 
 - 分類ごとに色が違う Badge は、Badge に付けたクラスで `--lzt-color-fg`(文字)、`--lzt-color-surface-strong`(地)、`--lzt-color-border`(枠)を上書きする
 - 高さを揃えた Card の中で、下端に寄せたいものは `slot="footer"` に入れる。区切りの線が要らないときは、中身を1つの要素で包んで `height: 100%` を付ける
+
+### Icon
+
+`lucide-react`・`lucide-solid`・`@lucide/solid` の図形は、名前をハイフン区切りの小文字にして `<lzt-icon>` に替える。
+
+| Lucide | lzt |
+| --- | --- |
+| `<RotateCcw size={16} aria-hidden="true" />` | `<lzt-icon name="rotate-ccw">`。React では `<Icon name="rotate-ccw" />` |
+| `Home` / `Edit3` / `BarChart3` / `Trash2` | `house` / `pen-line` / `chart-column` / `trash` |
+| `Loader2` を回す | Button の `loading` |
+| 塗りつぶした `Circle` | CSS で丸を描く |
+
+- `size` は付けない。周りの文字の1.25倍になる。大きく見せるときは `font-size` を付ける
+- 塗りつぶしと線の太さは変えられない。塗りつぶした停止ボタンは、枠だけの `square` になる
+- [一覧](../README.md#icon)に無い図形は、issue で足すか、`<svg>` を直接置く
+- すべて替えたら、Lucide の依存を消す
 
 ### 入力部品
 

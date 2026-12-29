@@ -10,7 +10,7 @@
 
 ```html
 <lzt-button variant="outline" tone="danger" size="sm">
-  <svg slot="prefix" aria-hidden="true">…</svg>
+  <lzt-icon slot="prefix" name="trash"></lzt-icon>
   請求書を削除
 </lzt-button>
 ```
@@ -44,6 +44,7 @@ select.addEventListener('change', event => { console.log(event.currentTarget.val
 
 - 形と意味は分ける。`variant="danger"` のように、1つの属性に両方を持たせない
 - HTML に同じ意味の属性があれば、その名前と値を使う(`type`、`min`、`max`、`step`、`checked` など)
+- Icon の `name` だけは、フォームでの名前ではなく図形の名前にする。Icon はフォームに値を持たないので、混同しない。`label` は、画面に出さず読み上げにだけ使う
 - `placeholder` は見出しの代わりにしない。入力部品には `label` を付ける
 
 ### Button の使い分け
@@ -151,6 +152,7 @@ Button の既定は `variant="outline" tone="neutral"` にする。何も指定�
 
 - `::part()` は原則として公開しない。色と書体のトークンでは足りない例が出たら、個別に検討する
 - slot 名も公開した名前として扱う
+- Icon の図形の名前も同じ。Lucide が名前を変えても合わせず、変えるときは[非推奨にする手順](#非推奨にする手順)を踏む
 
 ## 名前の接頭辞
 

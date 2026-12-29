@@ -21,6 +21,8 @@ export const works = () => <>
   <lzt-slider value={5} min={0} max={10} format={value => value.toFixed(1)}></lzt-slider>
   <lzt-dialog open={on()} label="x" prop:closedBy="any" onOpenChange={event => setOn(event.currentTarget.open)}></lzt-dialog>
   <lzt-tooltip><lzt-badge tone="warning">x</lzt-badge><span slot="content">x</span></lzt-tooltip>
+  <lzt-button><lzt-icon slot="prefix" name={on() ? 'pause' : 'play'}></lzt-icon>x</lzt-button>
+  <lzt-icon name="check" label="x" class="big"></lzt-icon>
   <lzt-card padding="none" style={{ height: '100%' }}>x</lzt-card>
 </>
 
@@ -31,6 +33,10 @@ export const fails = () => <>
   <lzt-button tone="warning">x</lzt-button>
   {/* @ts-expect-error 名前の書き間違い */}
   <lzt-badge tones="danger">x</lzt-badge>
+  {/* @ts-expect-error 名前の書き間違い */}
+  <lzt-icon name="plya"></lzt-icon>
+  {/* @ts-expect-error フォームの部品ではない */}
+  <lzt-icon name="play" attr:form="f"></lzt-icon>
   {/* @ts-expect-error 式で渡すと効かない。prop:readOnly を使う */}
   <lzt-text-field readonly={on()}></lzt-text-field>
   {/* @ts-expect-error 小文字のプロパティになり、効かない */}

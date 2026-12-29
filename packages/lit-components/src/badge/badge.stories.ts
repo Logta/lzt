@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/web-components'
 import { html } from 'lit'
+import '../icon/icon'
 import './badge'
 
 const meta: Meta = {
@@ -35,7 +36,7 @@ export const Tones: Story = {
 export const WithIcon: Story = {
   render: () => html`
     <lzt-badge tone="success">
-      <svg slot="prefix" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5"></path></svg>
+      <lzt-icon slot="prefix" name="check"></lzt-icon>
       支払い済み
     </lzt-badge>
   `

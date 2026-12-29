@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/web-components'
 import { html } from 'lit'
 import '../button/button'
+import '../icon/icon'
 import './tooltip'
 
 const meta: Meta = {
@@ -28,7 +29,7 @@ export const IconButton: Story = {
     <div style="padding: 3rem">
       <lzt-tooltip>
         <lzt-button variant="ghost" aria-label="複製">
-          <svg slot="prefix" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 6h7v7H6zM3 10V3h7"></path></svg>
+          <lzt-icon slot="prefix" name="copy"></lzt-icon>
         </lzt-button>
         <span slot="content">同じ内容の請求書を、下書きとして複製します</span>
       </lzt-tooltip>

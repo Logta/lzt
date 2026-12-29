@@ -5,6 +5,7 @@ import type { Button } from '@logta/lzt/wc/button'
 import type { Card } from '@logta/lzt/wc/card'
 import type { Combobox } from '@logta/lzt/wc/combobox'
 import type { Dialog } from '@logta/lzt/wc/dialog'
+import type { Icon } from '@logta/lzt/wc/icon'
 import type { Option } from '@logta/lzt/wc/option'
 import type { Select } from '@logta/lzt/wc/select'
 import type { Slider } from '@logta/lzt/wc/slider'
@@ -20,6 +21,7 @@ export interface Elements {
   'lzt-card': Card
   'lzt-combobox': Combobox
   'lzt-dialog': Dialog
+  'lzt-icon': Icon
   'lzt-option': Option
   'lzt-select': Select
   'lzt-slider': Slider
@@ -55,4 +57,4 @@ export type OpenChangeEvent = CustomEvent<{ open: boolean }>
 /** `openchange` を出す部品。 */
 export type Opens<E, Props> = E extends { open: boolean } ? Props : unknown
 /** フォームの外に置いても、`form` の id で結び付けられる部品。 */
-export type InForm<E, Props> = E extends { name: string } | Button ? Props : unknown
+export type InForm<E, Props> = E extends { name: string, checkValidity(): boolean } | Button ? Props : unknown
