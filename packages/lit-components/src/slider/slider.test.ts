@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { cdp, page, userEvent } from 'vitest/browser'
-import { axeViolations, mount, settle } from '../test/utils'
+import { page, userEvent } from 'vitest/browser'
+import { axeViolations, emulate, mount, settle } from '../test/utils'
 import './slider'
 import type { Slider } from './slider'
 
@@ -135,9 +135,6 @@ describe('lzt-slider', () => {
   })
 
   describe('look', () => {
-    const emulate = (features: { name: string, value: string }[]) =>
-      (cdp() as unknown as { send(method: string, params: object): Promise<void> }).send('Emulation.setEmulatedMedia', { features })
-
     it('fills the track up to the value', async () => {
       const host = await slider('min="100" max="300" value="150"')
       const fill = () => inner(host).style.getPropertyValue('--fill')
