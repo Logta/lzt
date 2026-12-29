@@ -1,4 +1,5 @@
 import axe from 'axe-core'
+import { vi } from 'vitest'
 import { commands, server, userEvent } from 'vitest/browser'
 
 declare module 'vitest/browser' {
@@ -10,11 +11,16 @@ declare module 'vitest/browser' {
 /** Only Chromium lets a test read what a screen reader gets. */
 export const hasAccessibilityTree = server.browser === 'chromium'
 
+/** WebKit answers the media query, but does not replace the colors. */
+export const forcesColors = server.browser !== 'webkit'
+
 /** Lets pending Lit updates and MutationObserver callbacks run. */
 export const settle = () => new Promise<void>(resolve => setTimeout(resolve, 0))
 
 /** Replaces the page content with the given markup and returns its first element. */
 export async function mount<T extends Element = HTMLElement>(markup: string): Promise<T> {
+  // Firefox keeps the bubble of a validation error over the page until the field loses the focus, and it takes the clicks
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
   document.body.innerHTML = markup
   await settle()
   return document.body.firstElementChild as T
@@ -31,8 +37,10 @@ const media = { 'forced-colors': 'forcedColors', 'prefers-reduced-motion': 'redu
 export async function emulate(features: { name: string, value: string }[]) {
   await commands.emulateMedia(Object.fromEntries(features.map(({ name, value }) => [media[name as keyof typeof media], value])))
   for (const { name, value } of features) {
-    // Otherwise a test of something that must not appear would pass without the setting
-    if (!matchMedia(`(${name}: ${value})`).matches) throw new Error(`${server.browser} does not emulate ${name}: ${value}`)
+    // Otherwise a test of something that must not appear would pass without the setting. Firefox takes a moment
+    await vi.waitFor(() => {
+      if (!matchMedia(`(${name}: ${value})`).matches) throw new Error(`${server.browser} does not emulate ${name}: ${value}`)
+    })
   }
 }
 

@@ -231,6 +231,8 @@ describe('lzt-tooltip', () => {
 
   it.each(['light', 'dark'])('has no accessibility violations: %s', async theme => {
     const { root, el } = await render()
+    // The colors that WebKit gives to a native button in the dark theme are too close
+    root.querySelector<HTMLElement>('#after')!.style.cssText = 'color: black; background: white'
     root.dataset.lztTheme = theme
     expect(await axeViolations(root)).toEqual([])
     await userEvent.keyboard('{Tab}')
