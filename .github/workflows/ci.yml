@@ -22,16 +22,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       # The repository only allows GitHub-owned actions, so mise itself is not used here
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - &node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: mise.toml
 
-      - name: Install the pnpm version from mise.toml
+      - &pnpm
+        name: Install the pnpm version from mise.toml
         run: |
           version="$(sed -n 's/^pnpm = "\(.*\)"$/\1/p' mise.toml)"
           test -n "$version"
@@ -42,13 +45,13 @@ jobs:
           go-version-file: demo-go/go.mod
           cache: false
 
-      - run: pnpm install --frozen-lockfile
+      - &install
+        run: pnpm install --frozen-lockfile
       - run: pnpm --filter @logta/lzt exec playwright install --with-deps --only-shell chromium
 
       - run: pnpm --filter @logta/lzt tokens:check
       # The library build runs tsc, so it is also the type check (stories are excluded by tsconfig)
       - run: pnpm build
-      - run: pnpm test
       # Loads the built package, e.g. the react and wc entries together
       - run: pnpm --filter @logta/lzt test:dist
       # Type checks code that uses the built types, for Solid 1.9, Solid 2 and React
@@ -63,3 +66,30 @@ jobs:
       - run: pnpm build-storybook
       - run: go build ./... && go vet ./... && go test ./...
         working-directory: demo-go
+
+  # The tests of the components, in every browser at the same time
+  test:
+    name: test (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      # A failure in one browser says nothing about the others
+      fail-fast: false
+      matrix:
+        include:
+          - browser: chromium
+            install: --only-shell chromium
+          - browser: firefox
+            install: firefox
+          # Not the same as Safari, but it has the same engine
+          - browser: webkit
+            install: webkit
+    steps:
+      - *checkout
+      - *node
+      - *pnpm
+      - *install
+      - run: pnpm --filter @logta/lzt exec playwright install --with-deps ${{ matrix.install }}
+      - run: pnpm test
+        env:
+          TEST_BROWSER: ${{ matrix.browser }}
