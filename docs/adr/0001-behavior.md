@@ -92,7 +92,7 @@ Lit から動かせることは確かめた。`getRootNode` に Shadow DOM の�
 
 ## 確かめていないこと
 
-- Safari と、スクリーンリーダーの実機
-- anchor positioning が無いブラウザでの、JavaScript による位置の計算(試した2つのブラウザは、どちらも対応している)
+- Safari 本体と、スクリーンリーダーの実機(部品のテストは、CI で Playwright の WebKit でも動かしている。[Safari と同じではない](../design/scope.md#ブラウザ))
+- anchor positioning が無いブラウザでの、JavaScript による位置の計算(CI の3つのブラウザは、どれも対応している)
 - スマートフォンでのタッチ操作
 - ネイティブの `<select>` の Firefox での一覧(画面を出さない実行では、OS の一覧の動きを確かめられない)

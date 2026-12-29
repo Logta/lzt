@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cdp, userEvent } from 'vitest/browser'
-import { axeViolations, mount, settle } from '../test/utils'
+import { axeViolations, hasAccessibilityTree, mount, settle } from '../test/utils'
 import './select'
 import type { Option } from '../option/option'
 import type { Select } from './select'
@@ -371,7 +371,7 @@ describe('lzt-select', () => {
       expect(await axeViolations(el)).toEqual([])
     })
 
-    it('tells its name, value and states to assistive technology', async () => {
+    it.runIf(hasAccessibilityTree)('tells its name, value and states to assistive technology', async () => {
       const el = await render('value="b" required')
       const client = cdp() as unknown as { send(method: string, params?: object): Promise<any> }
       // The tests run in a frame

@@ -26,7 +26,13 @@ export abstract class CheckedControlElement extends FormControlElement {
     this.addEventListener('click', this.handleHostClick)
   }
 
-  // click() on the element and a click on an outer label reach the host, not the native control
+  // As a click of the native control. Firefox does not take the host for a control, so a label around it would click it again
+  click() {
+    if (this.control) this.control.click()
+    else super.click()
+  }
+
+  // A click on an outer label reaches the host, not the native control
   private handleHostClick = (event: MouseEvent) => {
     if (event.composedPath()[0] !== this || this.isBesideControl(event)) return
     setTimeout(() => {
@@ -38,7 +44,7 @@ export abstract class CheckedControlElement extends FormControlElement {
     })
   }
 
-  // A pointer click on the host's own area, e.g. its padding. click() has detail 0, a label lies elsewhere.
+  // A pointer click on the host's own area, e.g. its padding. A label lies elsewhere, and its click can have detail 0.
   private isBesideControl({ detail, clientX, clientY }: MouseEvent) {
     const { left, right, top, bottom } = this.getBoundingClientRect()
     return detail !== 0 && clientX >= left && clientX <= right && clientY >= top && clientY <= bottom

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cdp, page, userEvent } from 'vitest/browser'
-import { axeViolations, mount, settle } from '../test/utils'
+import { page, userEvent } from 'vitest/browser'
+import { axeViolations, emulate, mount, settle } from '../test/utils'
 import './checkbox'
 import type { Checkbox } from './checkbox'
 
@@ -20,7 +20,8 @@ describe('lzt-checkbox', () => {
     ['an outer label', '<div><label for="s">x</label><lzt-checkbox id="s"></lzt-checkbox></div>', (root: Element) => userEvent.click(root.querySelector('label')!)],
     ['a label around it', '<div><label><b>x</b><lzt-checkbox></lzt-checkbox></label></div>', (root: Element) => userEvent.click(root.querySelector('b')!)],
     ['itself in a label', '<div><label><b>x</b><lzt-checkbox></lzt-checkbox></label></div>', () => userEvent.click(page.getByRole('checkbox'))],
-    ['click()', '<div><lzt-checkbox></lzt-checkbox></div>', async (root: Element) => root.querySelector('lzt-checkbox')!.click()]
+    ['click()', '<div><lzt-checkbox></lzt-checkbox></div>', async (root: Element) => root.querySelector('lzt-checkbox')!.click()],
+    ['click() in a label', '<div><label><b>x</b><lzt-checkbox></lzt-checkbox></label></div>', async (root: Element) => root.querySelector('lzt-checkbox')!.click()]
   ])('is toggled once by %s', async (_name, markup, activate) => {
     const root = await mount(markup)
     const host = root.querySelector('lzt-checkbox')!
@@ -114,8 +115,6 @@ describe('lzt-checkbox', () => {
   })
 
   describe('look', () => {
-    const emulate = (features: { name: string, value: string }[]) =>
-      (cdp() as unknown as { send(method: string, params: object): Promise<void> }).send('Emulation.setEmulatedMedia', { features })
     afterEach(() => emulate([]))
 
     it.each([['the colors of the theme', []], ['forced colors', [{ name: 'forced-colors', value: 'active' }]]])('shows its state by a mark, not only by color, with %s', async (_name, features) => {
