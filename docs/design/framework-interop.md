@@ -175,6 +175,19 @@ declare module 'react' {
 - `@logta/lzt/wc` と `@logta/lzt/react/*` を両方 import すると、要素の二重登録で例外になります([#78](https://github.com/Logta/lzt/issues/78))。この検証の React アプリは、`react` の入口だけを使っています。[#83](https://github.com/Logta/lzt/pull/83) で修正済みです。
 - `options` 属性が JSON の配列でないと、`lzt-dropdown` が描画されません([#79](https://github.com/Logta/lzt/issues/79))。[#82](https://github.com/Logta/lzt/pull/82) で修正済みです。
 
+## CI で確かめていること
+
+ビルドしたパッケージを Solid 1.9 と 2 のアプリから使い、次が届くことを確かめています(`packages/test-solid-1`、`packages/test-solid-2`)。書き方は README のものだけです。
+
+- 値: TextField の `value` と `readOnly`、Switch の `checked`、Dialog の `open`、Select の `value` と `options`(配列のまま)、Button の `disabled`(真偽値)
+- イベント: `click`、`input`、`change`、`openchange`
+- slot の文字の変更
+- `name` と `form` が属性に入ること
+
+ブラウザではなく happy-dom で動かすので、一覧の位置、日本語入力、フォームの送信、`form` 属性から所属フォームが見つかることは見ていません。フォームとの関連付けは、ライブラリ自身のテストが Chromium で確かめています。React は `packages/test-jsdom` と `packages/lit-components/dist-test` にあります。
+
+Dependabot が Solid を上げてこのテストが落ちたら、受け渡しの動きが変わったものとして扱います。
+
 ## 確かめ方
 
 1. `pnpm build` と `pnpm pack` の成果物を、リポジトリの外に作った3つの最小アプリに入れる
@@ -182,7 +195,7 @@ declare module 'react' {
 3. 確認用の要素に `dispatchEvent` して、どのハンドラーが呼ばれたかと、プロパティと属性のどちらに値が入ったかを記録する
 4. 型は、使い方を1行ずつ書いたファイルを `tsc --noEmit` にかける
 
-アプリと実行スクリプトは、リポジトリに入れていません。確認用の要素は次のものです。
+この検証のアプリと実行スクリプトは、リポジトリに入れていません。確認用の要素は次のものです。
 
 イベントと props には、プロパティを宣言しただけの要素を使いました。
 

@@ -53,7 +53,7 @@ CI で、ビルドした型を使うコードを `tsc` にかける(`packages/ty
 | Solid 1.9、Solid 2 | 型の誤り。版ごとの書き方の違い |
 | React | 部品のプロパティに足したが、ラッパーの props に書き忘れたもの |
 
-値が実際に届くかは、CI では見ていない。部品の受け渡しの作りを変えるときに、手元のアプリで確かめる。
+値とイベントが実際に届くかは、`packages/test-solid-*` と `packages/test-jsdom` が見る([範囲](../design/framework-interop.md#ci-で確かめていること))。
 
 ## 影響
 
