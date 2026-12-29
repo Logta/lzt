@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cdp, page, userEvent } from 'vitest/browser'
-import { axeViolations, mount, pointerAway, settle } from '../test/utils'
+import { page, server, userEvent } from 'vitest/browser'
+import { axeViolations, emulate, mount, pointerAway, settle } from '../test/utils'
 import '../badge/badge'
 import '../button/button'
 import './table'
@@ -141,7 +141,9 @@ describe('lzt-table', () => {
       await layout()
       for (const button of buttons.slice(0, 20).reverse()) {
         button.focus()
-        expect(box(button).top).toBeGreaterThanOrEqual(box(part(host, '#head')).bottom)
+        // Firefox does not scroll to what is already visible in part
+        const edge = server.browser === 'firefox' ? box(button).bottom - 1 : box(button).top
+        expect(edge).toBeGreaterThanOrEqual(box(part(host, '#head')).bottom)
       }
     })
 
@@ -160,7 +162,8 @@ describe('lzt-table', () => {
       const last = rows(host)[199].querySelector('button')!
       expect(last.checkVisibility({ contentVisibilityAuto: true })).toBe(false)
       expect((window as unknown as { find(text: string): boolean }).find('行199')).toBe(true)
-      expect(getSelection()!.toString()).toBe('行199')
+      // Firefox leaves the text of buttons out of toString()
+      expect(last.contains(getSelection()!.anchorNode)).toBe(true)
       getSelection()!.removeAllRanges()
     })
   })
@@ -307,8 +310,6 @@ describe('lzt-table', () => {
   })
 
   describe('look', () => {
-    const emulate = (features: { name: string, value: string }[]) =>
-      (cdp() as unknown as { send(method: string, params: object): Promise<void> }).send('Emulation.setEmulatedMedia', { features })
     afterEach(() => emulate([]))
 
     it.each(['light', 'dark'])('can be read in every state: %s', async theme => {
