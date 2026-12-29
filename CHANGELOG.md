@@ -8,6 +8,10 @@
 
 - Icon(`<lzt-icon name="plus">`)。Lucide の図形のうち、アプリが使う45種類を含む。`lucide-react` や `lucide-solid` からの置き換え方は[移行ガイド](https://github.com/Logta/lzt/blob/main/docs/migration.md#icon) にある
 
+### 直したもの
+
+- Dialog を開いている間、後ろのページがホイールやキーでスクロールしていた([#130](https://github.com/Logta/lzt/issues/130))。開いている間は `<html>` に `overflow: hidden` を付け、閉じると元の指定へ戻す。アプリが同じことをしていたら、その処理は要らなくなる
+
 ## 0.1.0-beta.3 (2026-12-27)
 
 ### 見た目が変わるもの

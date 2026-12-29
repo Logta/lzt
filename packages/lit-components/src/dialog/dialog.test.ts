@@ -310,6 +310,121 @@ describe('lzt-dialog', () => {
     })
   })
 
+  describe('the page behind it', () => {
+    const root = document.documentElement
+    const styles = () => [root.getAttribute('style') ?? '', document.body.getAttribute('style') ?? '']
+    const wait = () => new Promise(resolve => setTimeout(resolve, 200))
+    const wheel = async (target: Element) => {
+      await userEvent.wheel(target, { delta: { y: 400 } })
+      await wait()
+    }
+    const renderLong = async (attributes = '', content?: string) => {
+      const rendered = await render(attributes, content)
+      rendered.root.insertAdjacentHTML('beforeend', '<div style="height: 3000px">long page</div>')
+      return rendered
+    }
+    const open = async (el: Dialog) => {
+      el.open = true
+      await settle()
+    }
+
+    afterEach(() => {
+      document.querySelectorAll('lzt-dialog').forEach(el => { el.open = false })
+      for (const element of [root, document.body]) element.removeAttribute('style')
+      document.head.querySelector('#page')?.remove()
+      scrollTo(0, 0)
+    })
+    const style = (css: string) => document.head.insertAdjacentHTML('beforeend', `<style id="page">${css}</style>`)
+
+    it('scrolls again only after it is closed', async () => {
+      const { el, root: main } = await renderLong()
+      scrollTo(0, 100)
+      await open(el)
+      await wheel(closeButton(el))
+      expect(scrollY).toBe(100)
+      closeButton(el).focus()
+      await userEvent.keyboard('{PageDown}{End}')
+      await wait()
+      expect(scrollY).toBe(100)
+      el.open = false
+      expect(scrollY).toBe(100)
+      expect(styles().join('')).toBe('')
+      await wheel(main.lastElementChild!)
+      expect(scrollY).toBeGreaterThan(100)
+    })
+
+    it('still lets a long body scroll', async () => {
+      const { el } = await renderLong('', '<p style="height: 3000px">x</p>')
+      await open(el)
+      await wheel(body(el))
+      expect([body(el).scrollTop > 0, scrollY]).toEqual([true, 0])
+    })
+
+    it('stays while another dialog is open, whichever closes first', async () => {
+      const { el, root: main } = await renderLong('', '<lzt-dialog label="Inner" id="inner">x</lzt-dialog>')
+      const second = main.querySelector<Dialog>('#inner')!
+      for (const [first, last] of [[second, el], [el, second]]) {
+        await open(el)
+        await open(second)
+        first.open = false
+        expect(getComputedStyle(root).overflowY).toBe('hidden')
+        last.open = false
+        expect(getComputedStyle(root).overflowY).toBe('visible')
+      }
+    })
+
+    it.each([
+      ['Escape', () => userEvent.keyboard('{Escape}')],
+      ['the close button', (el: Dialog) => userEvent.click(closeButton(el))],
+      ['being removed', async (el: Dialog) => el.remove()],
+      ['the browser', async (el: Dialog) => inner(el).close()],
+      ['the browser right before being removed', async (el: Dialog) => { inner(el).close(); el.remove() }]
+    ])('is released by %s', async (_name, close) => {
+      const { el } = await renderLong()
+      await open(el)
+      expect(getComputedStyle(root).overflowY).toBe('hidden')
+      await close(el)
+      await expect.poll(() => styles().join('')).toBe('')
+    })
+
+    it('gets the styles of the app back', async () => {
+      root.style.cssText = 'overflow: hidden scroll; padding-right: 3px'
+      const before = styles()
+      const { el } = await renderLong()
+      await open(el)
+      expect(getComputedStyle(root).overflowY).toBe('hidden')
+      el.open = false
+      expect(styles()).toEqual(before)
+    })
+
+    // Such a body would become a scroll container of its own, which starts at the top
+    it('does not jump if the overflow of the body is the one of the page', async () => {
+      style('html, body { height: 100% } body { overflow-x: hidden }')
+      const { el, root: main } = await renderLong()
+      scrollTo(0, 500)
+      const top = () => main.lastElementChild!.getBoundingClientRect().top
+      const before = top()
+      expect(scrollY).toBe(500)
+      await open(el)
+      expect([scrollY, top()]).toEqual([500, before])
+      await wheel(closeButton(el))
+      expect(top()).toBe(before)
+    })
+
+    // Headless browsers have no scrollbar that takes room, so the width comes from the test
+    it.each([['takes', 15], ['keeps', 0]])('has room in place of a scrollbar that %s its own', async (_name, scrollbar) => {
+      const width = () => getComputedStyle(root).overflowY === 'hidden' ? 1000 : 1000 - scrollbar
+      const rect = vi.spyOn(root, 'getBoundingClientRect').mockImplementation(() => new DOMRect(0, 0, width(), 1))
+      root.style.paddingRight = '3px'
+      const { el } = await renderLong()
+      await open(el)
+      expect(getComputedStyle(root).paddingRight).toBe(`${3 + scrollbar}px`)
+      el.open = false
+      expect(root.getAttribute('style')).toBe('padding-right: 3px;')
+      rect.mockRestore()
+    })
+  })
+
   it('submits a form in the body with a button in the footer', async () => {
     const root = await mount(`<main><lzt-dialog label="x" open><form id="f"><input name="a" value="1"></form>
       <lzt-button slot="footer" type="submit" form="f">Save</lzt-button></lzt-dialog></main>`)
