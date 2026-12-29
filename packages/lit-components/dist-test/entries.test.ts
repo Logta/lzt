@@ -22,7 +22,7 @@ describe('built package', () => {
   it('names the components the same for both, without a prefix or suffix', async () => {
     const expected: Record<string, string[]> = {
       button: ['Button'], dropdown: ['Dropdown', 'DropdownItem'], 'text-field': ['TextField'], textarea: ['Textarea'],
-      select: ['Select'], combobox: ['Combobox'], option: ['Option'], switch: ['Switch'], slider: ['Slider'],
+      select: ['Select'], combobox: ['Combobox'], option: ['Option'], switch: ['Switch'], checkbox: ['Checkbox'], slider: ['Slider'],
       dialog: ['Dialog'], tooltip: ['Tooltip'], badge: ['Badge'], card: ['Card'], icon: ['Icon']
     }
     const all = { wc: wcEntries, react: reactEntries }

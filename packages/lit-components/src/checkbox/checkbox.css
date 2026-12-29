@@ -1,0 +1,114 @@
+/* Checkbox styles */
+
+:host {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+/* 見える四角の周りの 3px も押せる。いちばん小さくても、押せる範囲は 24px ある */
+.row {
+  --box: 1.125rem;
+  --around: 3px;
+  --row: calc(var(--box) + 2 * var(--around));
+  display: flex;
+  gap: calc(var(--_space-sm) - var(--around));
+  min-height: var(--row);
+}
+
+.row.md {
+  --box: 1.25rem;
+}
+
+.row.lg {
+  --box: 1.5rem;
+}
+
+/* 長い文が折り返しても、四角は1行目の高さに置く */
+label {
+  margin-top: calc((var(--row) - 1.5em) / 2);
+  font-size: inherit;
+  font-weight: inherit;
+  cursor: pointer;
+}
+
+input {
+  flex: none;
+  appearance: none;
+  position: relative;
+  width: var(--box);
+  height: var(--box);
+  margin: var(--around);
+  border: 1px solid var(--_color-border-strong);
+  border-radius: min(var(--_radius-ui), 0.25rem);
+  background-color: var(--_color-bg);
+  cursor: pointer;
+  transition: var(--_duration-fast) var(--_easing-standard);
+  transition-property: background-color, border-color;
+}
+
+input::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1px - var(--around));
+}
+
+input:is(:checked, :indeterminate) {
+  border-color: var(--_color-accent);
+  background-color: var(--_color-accent);
+}
+
+/* 印は枠線で描く。背景の色と違い、色を強制する設定でも残る */
+input::before {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  margin: auto;
+  border: 0 solid var(--_color-on-accent);
+}
+
+input:checked::before {
+  content: '';
+  width: 35%;
+  height: 65%;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-10%) rotate(45deg);
+}
+
+/* 両方のときは、横線を見せる */
+input:indeterminate::before {
+  content: '';
+  width: 60%;
+  height: 2px;
+  border-width: 2px 0 0;
+  transform: none;
+}
+
+input.invalid {
+  border-color: var(--_color-danger);
+  box-shadow: 0 0 0 1px var(--_color-danger);
+}
+
+@media (forced-colors: active) {
+  input,
+  input::before {
+    forced-color-adjust: none;
+  }
+
+  input {
+    border-color: ButtonText;
+    background-color: ButtonFace;
+  }
+
+  input:is(:checked, :indeterminate) {
+    border-color: Highlight;
+    background-color: Highlight;
+  }
+
+  input::before {
+    border-color: HighlightText;
+  }
+
+  input:focus-visible {
+    outline-color: Highlight;
+  }
+}

@@ -12,7 +12,7 @@ lzt は Lit の Web Components で、部品の中身は Shadow DOM にある。�
 
 | 区分 | 部品 | 提供の仕方 |
 | --- | --- | --- |
-| 部品 | Button、入力部品、Select、Combobox、Switch、Slider、Dialog、Tooltip、**Badge、Card**、Icon | Web Components(`<lzt-badge>`)。React にはラッパーも出す |
+| 部品 | Button、入力部品、Select、Combobox、Switch、Checkbox、Slider、Dialog、Tooltip、**Badge、Card**、Icon | Web Components(`<lzt-badge>`)。React にはラッパーも出す |
 | レイアウトと文字組み | Box、Stack、Heading、Text | 提供しない。トークンを CSS 変数・Panda CSS・Tailwind のテーマで渡す |
 
 見た目だけの部品も、CSS クラスでは提供しない。

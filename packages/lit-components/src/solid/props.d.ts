@@ -3,6 +3,7 @@ import type { LitElement } from 'lit'
 import type { Badge } from '@logta/lzt/wc/badge'
 import type { Button } from '@logta/lzt/wc/button'
 import type { Card } from '@logta/lzt/wc/card'
+import type { Checkbox } from '@logta/lzt/wc/checkbox'
 import type { Combobox } from '@logta/lzt/wc/combobox'
 import type { Dialog } from '@logta/lzt/wc/dialog'
 import type { Icon } from '@logta/lzt/wc/icon'
@@ -19,6 +20,7 @@ export interface Elements {
   'lzt-badge': Badge
   'lzt-button': Button
   'lzt-card': Card
+  'lzt-checkbox': Checkbox
   'lzt-combobox': Combobox
   'lzt-dialog': Dialog
   'lzt-icon': Icon

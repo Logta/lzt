@@ -4,9 +4,11 @@ import { axeViolations, mount, settle } from '../test/utils'
 import '../text-field/text-field'
 import '../textarea/textarea'
 import '../switch/switch'
+import '../checkbox/checkbox'
 import '../slider/slider'
 import '../select/select'
 import '../combobox/combobox'
+import type { Checkbox } from '../checkbox/checkbox'
 import type { Combobox } from '../combobox/combobox'
 import type { Select } from '../select/select'
 import type { Slider } from '../slider/slider'
@@ -14,7 +16,7 @@ import type { Switch } from '../switch/switch'
 import type { TextField } from '../text-field/text-field'
 import type { Textarea } from '../textarea/textarea'
 
-type Control = TextField | Textarea | Switch | Select | Combobox | Slider
+type Control = TextField | Textarea | Switch | Checkbox | Select | Combobox | Slider
 const inner = (host: Element) => host.shadowRoot!.querySelector<HTMLInputElement | HTMLTextAreaElement>('#control')!
 const part = (host: Element, id: string) => host.shadowRoot!.querySelector<HTMLElement>(id)!
 const described = (host: Element) => (inner(host).getAttribute('aria-describedby') ?? '').split(' ').filter(Boolean)
@@ -29,16 +31,18 @@ const pick = (index: number) => async (host: Element) => {
   await userEvent.click(host.shadowRoot!.querySelectorAll('[role=option]')[index])
 }
 const textControl = { filled: 'a', initial: 'value="first"', first: 'first', none: '', content: '', fill: type('a'), clear: type('') }
+const checkedControl = {
+  filled: 'on', initial: 'checked', first: 'on', none: null, content: '',
+  fill: (host: Element) => userEvent.click(inner(host)),
+  clear: async (host: Element) => { if ((host as Switch | Checkbox).checked) await userEvent.click(inner(host)) }
+}
 
 /** What differs between the controls: how a user fills them in, and what the form then gets. */
 const controls = [
   { tag: 'lzt-text-field', ...textControl },
   { tag: 'lzt-textarea', ...textControl },
-  {
-    tag: 'lzt-switch', filled: 'on', initial: 'checked', first: 'on', none: null, content: '',
-    fill: (host: Element) => userEvent.click(inner(host)),
-    clear: async (host: Element) => { if ((host as Switch).checked) await userEvent.click(inner(host)) }
-  },
+  { tag: 'lzt-switch', ...checkedControl },
+  { tag: 'lzt-checkbox', ...checkedControl },
   { tag: 'lzt-slider', ...textControl, filled: '70', initial: 'value="30"', first: '30', fill: type('70') },
   {
     tag: 'lzt-select', ...textControl, fill: pick(1), clear: pick(0),
@@ -173,7 +177,7 @@ describe.each(controls)('$tag', ({ tag, filled, initial, first, none, content: o
       await fill(host)
       inner(host).blur()
       expect(seen).toEqual([filled, filled])
-      Object.assign(host, tag === 'lzt-switch' ? { checked: false } : { value: 'app' })
+      Object.assign(host, 'checked' in host ? { checked: false } : { value: 'app' })
       await settle()
       expect(seen).toHaveLength(2)
     })
@@ -317,9 +321,12 @@ describe.each(controls)('$tag', ({ tag, filled, initial, first, none, content: o
       expect(borderTopColor).not.toBe(getComputedStyle(document.body).backgroundColor)
     })
 
+    // The box of a checkbox is smaller than what can be pressed
+    const area = (host: Element) => tag === 'lzt-checkbox' ? host.shadowRoot!.querySelector('.row')! : box(host)
+
     it('is at least 24px high in every size, and md without a known one', async () => {
       const heights = []
-      for (const size of ['sm', 'md', 'lg', 'nope']) heights.push(box(await field(`size="${size}"`)).getBoundingClientRect().height)
+      for (const size of ['sm', 'md', 'lg', 'nope']) heights.push(area(await field(`size="${size}"`)).getBoundingClientRect().height)
       const [sm, md, lg, unknown] = heights
       expect(sm).toBeGreaterThanOrEqual(24)
       expect(md).toBeGreaterThan(sm)

@@ -44,6 +44,10 @@
       "types": "./dist/wc/switch.d.ts",
       "import": "./dist/wc/switch.js"
     },
+    "./wc/checkbox": {
+      "types": "./dist/wc/checkbox.d.ts",
+      "import": "./dist/wc/checkbox.js"
+    },
     "./wc/slider": {
       "types": "./dist/wc/slider.d.ts",
       "import": "./dist/wc/slider.js"
@@ -99,6 +103,10 @@
     "./react/switch": {
       "types": "./dist/react/switch.d.ts",
       "import": "./dist/react/switch.js"
+    },
+    "./react/checkbox": {
+      "types": "./dist/react/checkbox.d.ts",
+      "import": "./dist/react/checkbox.js"
     },
     "./react/slider": {
       "types": "./dist/react/slider.d.ts",

@@ -31,7 +31,7 @@ button:focus-visible {
 
 | 部品 | 使うか |
 | --- | --- |
-| フォーカスの当たる要素が1つだけ(Button、TextField、Textarea、Switch、Slider、Select) | 使う |
+| フォーカスの当たる要素が1つだけ(Button、TextField、Textarea、Switch、Checkbox、Slider、Select) | 使う |
 | 中に複数ある、または利用側の中身を入れる(Dialog、Card) | 使わない |
 | フォーカスを受けない(Badge、Icon、Tooltip) | 使わない |
 
@@ -166,6 +166,7 @@ if (event.isComposing || event.keyCode === 229) return
 | --- | --- | --- | --- |
 | Button | `button` | Enter、Space | 押す |
 | Switch | `switch` | Space | 切り替える |
+| Checkbox | `checkbox` | Space | 切り替える。一部だけ選んだ状態からは、選んでいる・いないのどちらかになる |
 | Slider | `slider` | → ↑ / ← ↓ | 1段階増やす / 減らす |
 | | | PageUp / PageDown | 大きく増やす / 減らす |
 | | | Home / End | 最小 / 最大にする |
