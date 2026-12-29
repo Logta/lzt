@@ -17,7 +17,7 @@ COPY demo-go/ .
 RUN CGO_ENABLED=0 GOOS=linux go build -o server .
 
 # 実行ステージ
-FROM alpine:3.24
+FROM alpine:3.25
 
 RUN apk --no-cache add ca-certificates
 
