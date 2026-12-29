@@ -20,7 +20,8 @@ describe('lzt-checkbox', () => {
     ['an outer label', '<div><label for="s">x</label><lzt-checkbox id="s"></lzt-checkbox></div>', (root: Element) => userEvent.click(root.querySelector('label')!)],
     ['a label around it', '<div><label><b>x</b><lzt-checkbox></lzt-checkbox></label></div>', (root: Element) => userEvent.click(root.querySelector('b')!)],
     ['itself in a label', '<div><label><b>x</b><lzt-checkbox></lzt-checkbox></label></div>', () => userEvent.click(page.getByRole('checkbox'))],
-    ['click()', '<div><lzt-checkbox></lzt-checkbox></div>', async (root: Element) => root.querySelector('lzt-checkbox')!.click()]
+    ['click()', '<div><lzt-checkbox></lzt-checkbox></div>', async (root: Element) => root.querySelector('lzt-checkbox')!.click()],
+    ['click() in a label', '<div><label><b>x</b><lzt-checkbox></lzt-checkbox></label></div>', async (root: Element) => root.querySelector('lzt-checkbox')!.click()]
   ])('is toggled once by %s', async (_name, markup, activate) => {
     const root = await mount(markup)
     const host = root.querySelector('lzt-checkbox')!
