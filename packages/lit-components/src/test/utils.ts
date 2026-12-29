@@ -1,5 +1,14 @@
 import axe from 'axe-core'
-import { userEvent } from 'vitest/browser'
+import { commands, server, userEvent } from 'vitest/browser'
+
+declare module 'vitest/browser' {
+  interface BrowserCommands {
+    emulateMedia(media: Record<string, string>): Promise<void>
+  }
+}
+
+/** Only Chromium lets a test read what a screen reader gets. */
+export const hasAccessibilityTree = server.browser === 'chromium'
 
 /** Lets pending Lit updates and MutationObserver callbacks run. */
 export const settle = () => new Promise<void>(resolve => setTimeout(resolve, 0))
@@ -14,6 +23,17 @@ export async function mount<T extends Element = HTMLElement>(markup: string): Pr
 /** Moves the pointer off the elements. It stays where the last test left it, which would hover what is mounted there. */
 export async function pointerAway() {
   await userEvent.hover(await mount('<div style="position: fixed; right: 0; bottom: 0; width: 8px; height: 8px"></div>'))
+}
+
+const media = { 'forced-colors': 'forcedColors', 'prefers-reduced-motion': 'reducedMotion', 'prefers-color-scheme': 'colorScheme' }
+
+/** Sets the display settings of the system. Those that are left out go back to the ones of the browser. */
+export async function emulate(features: { name: string, value: string }[]) {
+  await commands.emulateMedia(Object.fromEntries(features.map(({ name, value }) => [media[name as keyof typeof media], value])))
+  for (const { name, value } of features) {
+    // Otherwise a test of something that must not appear would pass without the setting
+    if (!matchMedia(`(${name}: ${value})`).matches) throw new Error(`${server.browser} does not emulate ${name}: ${value}`)
+  }
 }
 
 /** axe violations as readable strings, so that a failing assertion names the rule and node. */

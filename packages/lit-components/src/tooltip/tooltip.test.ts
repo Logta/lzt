@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { cdp, page, userEvent } from 'vitest/browser'
-import { axeViolations, mount, pointerAway, settle } from '../test/utils'
+import { axeViolations, hasAccessibilityTree, mount, pointerAway, settle } from '../test/utils'
 import '../button/button'
 import '../dialog/dialog'
 import '../text-field/text-field'
@@ -138,17 +138,17 @@ describe('lzt-tooltip', () => {
   })
 
   describe('description', () => {
-    it('is given to a component, although it is in another shadow root', async () => {
+    it.runIf(hasAccessibilityTree)('is given to a component, although it is in another shadow root', async () => {
       await render()
       expect(await description('button')).toBe('Saves right now')
     })
 
-    it('is given to a native element', async () => {
+    it.runIf(hasAccessibilityTree)('is given to a native element', async () => {
       await render('<lzt-tooltip><a id="trigger" href="#x">x</a><span slot="content">Tip</span></lzt-tooltip>')
       expect(await description('link')).toBe('Tip')
     })
 
-    it('is added to the one that the element has', async () => {
+    it.runIf(hasAccessibilityTree)('is added to the one that the element has', async () => {
       const { root } = await render('<lzt-tooltip><lzt-text-field id="trigger" label="a" help="Help"></lzt-text-field><span slot="content">Tip</span></lzt-tooltip>')
       expect(await description('textbox')).toBe('Help Tip')
       Object.assign(root.querySelector('#trigger')!, { invalid: true, error: 'Wrong' })
@@ -157,7 +157,7 @@ describe('lzt-tooltip', () => {
       expect(await description('textbox')).toBe('Help Wrong Tip')
     })
 
-    it('follows a changed text and a changed element', async () => {
+    it.runIf(hasAccessibilityTree)('follows a changed text and a changed element', async () => {
       const { el, trigger, root } = await render()
       root.querySelector('span')!.textContent = 'Other'
       expect(await description('button')).toBe('Other')

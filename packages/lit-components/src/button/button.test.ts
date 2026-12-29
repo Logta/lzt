@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cdp, userEvent } from 'vitest/browser'
-import { axeViolations, mount, pointerAway, settle } from '../test/utils'
+import { userEvent } from 'vitest/browser'
+import { axeViolations, emulate, mount, pointerAway, settle } from '../test/utils'
 import './button'
 import type { Button } from './button'
 
@@ -252,8 +252,6 @@ describe('lzt-button while loading', () => {
 })
 
 describe('lzt-button with display settings of the system', () => {
-  const emulate = (features: { name: string, value: string }[]) =>
-    (cdp() as unknown as { send(method: string, params: object): Promise<void> }).send('Emulation.setEmulatedMedia', { features })
   afterEach(() => emulate([]))
 
   it('stops the spinner with reduced motion', async () => {

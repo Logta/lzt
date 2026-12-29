@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cdp, userEvent } from 'vitest/browser'
-import { axeViolations, mount, settle } from '../test/utils'
+import { userEvent } from 'vitest/browser'
+import { axeViolations, emulate, mount, settle } from '../test/utils'
 import '../text-field/text-field'
 import '../textarea/textarea'
 import '../switch/switch'
@@ -301,8 +301,6 @@ describe.each(controls)('$tag', ({ tag, filled, initial, first, none, content: o
   })
 
   describe('look', () => {
-    const emulate = (features: { name: string, value: string }[]) =>
-      (cdp() as unknown as { send(method: string, params: object): Promise<void> }).send('Emulation.setEmulatedMedia', { features })
     afterEach(() => emulate([]))
     // The text field draws its border around the prefix and suffix too
     const box = (host: Element) => host.shadowRoot!.querySelector<HTMLElement>('.box') ?? inner(host)
