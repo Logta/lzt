@@ -99,6 +99,13 @@ export class Button extends BaseElement {
     this.addEventListener('click', this.handleClick)
   }
 
+  // As a click of the inner button. Firefox does not take the host for a control, so a label around it would click it again
+  click() {
+    const button = this.renderRoot?.querySelector('button')
+    if (button) button.click()
+    else super.click()
+  }
+
   formDisabledCallback(disabled: boolean) {
     this.formDisabled = disabled
   }

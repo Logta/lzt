@@ -193,13 +193,21 @@ docker-compose down -v
 
 ## テスト
 
-テストは実ブラウザ(Playwright の Chromium)で走ります。Shadow DOM・フォーカス・フォーム連携を確かめるためです。
+テストは実ブラウザ(Playwright)で走ります。Shadow DOM・フォーカス・フォーム連携を確かめるためです。手元では Chromium、CI では Chromium・Firefox・WebKit を使います。
 
 ```bash
 # 初回のみ: テスト用のブラウザを取得
 pnpm --filter @logta/lzt exec playwright install --only-shell chromium
 
 pnpm test
+```
+
+ほかのブラウザで確かめるときは、`TEST_BROWSER` で選びます。
+
+```bash
+pnpm --filter @logta/lzt exec playwright install firefox webkit
+TEST_BROWSER=firefox pnpm test
+TEST_BROWSER=webkit pnpm test
 ```
 
 配布物を読み込むテストは、ビルドしてから実行します。

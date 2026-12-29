@@ -1,16 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { cdp, userEvent } from 'vitest/browser'
+import { userEvent } from 'vitest/browser'
 import { tokens } from '../tokens'
 import publicTokens from './tokens.css?inline'
-import { axeViolations, mount, pointerAway, settle } from '../test/utils'
+import { axeViolations, emulate, mount, pointerAway, settle } from '../test/utils'
 import '../button/button'
 import '../dropdown/dropdown'
 import '../switch/switch'
 import '../text-field/text-field'
 import '../textarea/textarea'
 
-const emulate = (features: { name: string, value: string }[]) =>
-  (cdp() as unknown as { send(method: string, params: object): Promise<void> }).send('Emulation.setEmulatedMedia', { features })
 const system = (scheme: 'light' | 'dark') => emulate([{ name: 'prefers-color-scheme', value: scheme }])
 
 const rgb = (hex: string) => `rgb(${[1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(', ')})`

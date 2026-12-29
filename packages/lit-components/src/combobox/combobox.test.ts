@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cdp, userEvent } from 'vitest/browser'
-import { axeViolations, mount, settle } from '../test/utils'
+import { userEvent } from 'vitest/browser'
+import { axeViolations, emulate, mount, settle } from '../test/utils'
 import './combobox'
 import type { Combobox } from './combobox'
 
@@ -335,14 +335,13 @@ describe('lzt-combobox', () => {
     })
 
     it('shows the highlighted option with an outline, also in forced colors', async () => {
-      const client = cdp() as unknown as { send(method: string, params?: object): Promise<void> }
-      await client.send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'active' }] })
+      await emulate([{ name: 'forced-colors', value: 'active' }])
       const el = await render()
       el.focus()
       await press('{ArrowDown}')
       const style = getComputedStyle(options(el)[0])
       expect([style.outlineStyle, style.outlineWidth]).toEqual(['solid', '2px'])
-      await client.send('Emulation.setEmulatedMedia', { features: [] })
+      await emulate([])
     })
   })
 })

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cdp, userEvent } from 'vitest/browser'
-import { axeViolations, mount, pointerAway, settle } from '../test/utils'
+import { userEvent } from 'vitest/browser'
+import { axeViolations, emulate, forcesColors, mount, pointerAway, settle } from '../test/utils'
 import './button'
 import type { Button } from './button'
 
@@ -166,13 +166,15 @@ describe('lzt-button focus and name', () => {
   })
 
   it('draws an outline for the keyboard, and none for the mouse', async () => {
-    const button = await mount<Button>('<lzt-button>x</lzt-button>')
+    const root = await mount('<div><a href="#before">before</a><lzt-button>x</lzt-button></div>')
+    const button = root.querySelector('lzt-button')!
     await userEvent.click(button)
     expect(button.shadowRoot!.activeElement).toBe(inner(button))
     expect(getComputedStyle(inner(button)).outlineStyle).toBe('none')
     expect(getComputedStyle(inner(button)).boxShadow).toBe('none')
 
-    button.blur()
+    // Not from the button itself: in Firefox the focus would go on from there, out of the page
+    root.querySelector('a')!.focus()
     await userEvent.keyboard('{Tab}')
     const { outlineStyle, outlineWidth, outlineOffset } = getComputedStyle(inner(button))
     expect([outlineStyle, outlineWidth, outlineOffset]).toEqual(['solid', '2px', '2px'])
@@ -252,8 +254,6 @@ describe('lzt-button while loading', () => {
 })
 
 describe('lzt-button with display settings of the system', () => {
-  const emulate = (features: { name: string, value: string }[]) =>
-    (cdp() as unknown as { send(method: string, params: object): Promise<void> }).send('Emulation.setEmulatedMedia', { features })
   afterEach(() => emulate([]))
 
   it('stops the spinner with reduced motion', async () => {
@@ -264,7 +264,7 @@ describe('lzt-button with display settings of the system', () => {
     expect(animation()).toBe('none')
   })
 
-  it.each(variants)('keeps a visible border and focus outline with forced colors: %s', async variant => {
+  it.runIf(forcesColors).each(variants)('keeps a visible border and focus outline with forced colors: %s', async variant => {
     await emulate([{ name: 'forced-colors', value: 'active' }])
     const button = await mount<Button>(`<lzt-button variant="${variant}">x</lzt-button>`)
     await userEvent.keyboard('{Tab}')

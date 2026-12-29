@@ -55,7 +55,11 @@ lzt に何を入れ、何を入れないかと、どの環境で動かすかを�
 
 ## ブラウザ
 
-Chrome・Edge・Firefox・Safari の、今の安定版を対象にする。CI で確かめているのは Chromium だけなので、Firefox は部品を足すときに手元で確かめる。Safari は、まだ確かめていない。
+Chrome・Edge・Firefox・Safari の、今の安定版を対象にする。CI では、部品のテストを Playwright の Chromium・Firefox・WebKit で動かしている。
+
+- **Playwright の WebKit は Safari ではない。** エンジンは同じでも、OS と結びついた部分(フォーカスの移り方の設定、日本語入力、一覧などの OS の部品)は違う。Safari 本体と iOS は、まだ確かめていない
+- 読み上げに渡る内容(アクセシビリティツリー)を調べるテストは、Chromium だけで動く。ほかの2つには、テストから読み取る方法が無い
+- ビルドした配布物のテスト(`test:dist`)も、Chromium だけで動かす
 
 古い版で動きが変わる機能は、[ADR 0001](../adr/0001-behavior.md#対応するブラウザ)(`popover` など)と[トークン](tokens.md#light--dark)(`light-dark()`)に書いてある。
 
