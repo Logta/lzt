@@ -277,8 +277,6 @@ describe('lzt-button with display settings of the system', () => {
 })
 
 describe('a pressed lzt-button', () => {
-  const emulate = (features: { name: string, value: string }[]) =>
-    (cdp() as unknown as { send(method: string, params: object): Promise<void> }).send('Emulation.setEmulatedMedia', { features })
   const pressable = combinations.filter(({ variant }) => variant !== 'solid')
   const border = (host: Button) => getComputedStyle(inner(host)).borderTopWidth
 
