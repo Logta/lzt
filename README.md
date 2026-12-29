@@ -791,6 +791,18 @@ slider.format = value => `${(value * 100).toFixed(1)}%` // 0.95 を 95.0% と見
 
 どちらもネイティブと同じ `Event` で、値は `event.currentTarget.value`(Switch は `checked`)で読みます。React のラッパーの `onChange` も、入力のたびではなく確定したときに呼ばれます。入力のたびに受け取るには `onInput` を使います。
 
+**カーソルと選択範囲(TextField と Textarea):**
+
+`selectionStart` / `selectionEnd` / `selectionDirection`、`setSelectionRange()`、`select()` を、ネイティブの入力欄と同じように要素から使えます。属性はありません。React と Solid では `ref` で要素を受け取って呼びます。
+
+```js
+const at = field.selectionStart
+field.value = field.value.slice(0, at) + '、' + field.value.slice(field.selectionEnd)
+field.setSelectionRange(at + 1, at + 1)
+```
+
+`type` が `email` や `number` のときに使えないことも、ネイティブと同じです。値を書き換えるとカーソルは末尾へ移り、同じ値を入れ直しただけなら動きません。
+
 **エラーの表示:**
 
 - `required` や `type` などの検証に失敗すると、値を確定したときか送信しようとしたときにエラーを出し、直るとすぐに消します。文言は `error`、無ければブラウザの文言です
