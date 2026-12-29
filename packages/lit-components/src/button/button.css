@@ -33,22 +33,31 @@ button.loading {
   cursor: progress;
 }
 
-/* Sizes: the height is a minimum, so that enlarged or wrapped text is not cut off */
+/* Sizes: the height is a minimum, so that enlarged or wrapped text is not cut off.
+   A thicker border takes its room from the padding, so that the button keeps its size. */
+button {
+  --thicker: 0px;
+  padding: calc(var(--block) - var(--thicker)) calc(var(--inline) - var(--thicker));
+}
+
 button.sm {
   min-height: var(--_control-sm);
-  padding: var(--_space-xxs) var(--_space-md);
+  --block: var(--_space-xxs);
+  --inline: var(--_space-md);
   font-size: var(--_text-sm);
 }
 
 button.md {
   min-height: var(--_control-md);
-  padding: var(--_space-xs) var(--_space-lg);
+  --block: var(--_space-xs);
+  --inline: var(--_space-lg);
   font-size: var(--_text-md);
 }
 
 button.lg {
   min-height: var(--_control-lg);
-  padding: var(--_space-sm) var(--_space-2xl);
+  --block: var(--_space-sm);
+  --inline: var(--_space-2xl);
   font-size: var(--_text-lg);
 }
 
@@ -151,6 +160,27 @@ button:is(.outline, .ghost).danger:hover:not(:disabled, .loading) {
 
 button:is(.outline, .ghost).success:hover:not(:disabled, .loading) {
   color: var(--_color-success-hover);
+}
+
+/* Chosen among buttons that stand side by side. The border says so without the color, and accent
+   stays for the main action. A solid button has its color for another reason, so it is left alone. */
+button:is(.outline, .ghost)[aria-pressed='true'] {
+  --thicker: 1px;
+  border-width: 2px;
+  border-color: var(--_color-border-strong);
+  background-color: var(--_color-surface-strong);
+  color: var(--_color-fg);
+}
+
+button:is(.outline, .ghost)[aria-pressed='true']:hover:not(:disabled, .loading) {
+  background-color: var(--_color-surface-strong-hover);
+  color: var(--_color-fg);
+}
+
+@media (forced-colors: active) {
+  button:is(.outline, .ghost)[aria-pressed='true'] {
+    border-color: Highlight;
+  }
 }
 
 /* Icons */

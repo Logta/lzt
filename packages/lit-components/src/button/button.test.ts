@@ -276,6 +276,57 @@ describe('lzt-button with display settings of the system', () => {
   })
 })
 
+describe('a pressed lzt-button', () => {
+  const emulate = (features: { name: string, value: string }[]) =>
+    (cdp() as unknown as { send(method: string, params: object): Promise<void> }).send('Emulation.setEmulatedMedia', { features })
+  const pressable = combinations.filter(({ variant }) => variant !== 'solid')
+  const border = (host: Button) => getComputedStyle(inner(host)).borderTopWidth
+
+  it.each(pressable)('differs by its border and background, but not by its size: $variant $tone', async ({ variant, tone }) => {
+    const buttons = await mount(`<div>${['', 'aria-pressed="false"', 'aria-pressed="true"'].map(pressed =>
+      `<lzt-button variant="${variant}" tone="${tone}" ${pressed}>text</lzt-button>`).join('')}</div>`)
+    const [none, off, on] = buttons.children as unknown as Button[]
+    expect([look(off), border(off)]).toEqual([look(none), border(none)])
+    expect([border(off), border(on)]).toEqual(['1px', '2px'])
+    expect(look(on).backgroundColor).not.toBe(look(off).backgroundColor)
+    const size = (host: Button) => [inner(host).getBoundingClientRect().width, inner(host).getBoundingClientRect().height]
+    expect(size(on)).toEqual(size(off))
+    // The look of the main action
+    expect(look(on).backgroundColor).not.toBe((await lookOf('variant="solid" tone="accent"')).backgroundColor)
+  })
+
+  it('stays as the app chose it if it is solid', async () => {
+    for (const tone of tones) {
+      expect(await lookOf(`variant="solid" tone="${tone}" aria-pressed="true"`)).toEqual(await lookOf(`variant="solid" tone="${tone}"`))
+    }
+  })
+
+  it('can be read in light and dark, also while hovered', async () => {
+    for (const theme of ['light', 'dark']) {
+      const page = await mount(`<main data-lzt-theme="${theme}" style="background: var(--lzt-color-bg)">${pressable.map(({ variant, tone }) =>
+        `<lzt-button variant="${variant}" tone="${tone}" aria-pressed="true">x</lzt-button>`).join('')}</main>`)
+      for (const button of page.querySelectorAll<Button>('lzt-button')) {
+        inner(button).style.transition = 'none'
+        await userEvent.hover(button)
+        expect(await axeViolations(button)).toEqual([])
+      }
+    }
+  })
+
+  it.each(['outline', 'ghost'])('has a border in the color of a selection with forced colors: %s', async variant => {
+    await emulate([{ name: 'forced-colors', value: 'active' }])
+    try {
+      const page = await mount(`<div><lzt-button variant="${variant}" aria-pressed="true">x</lzt-button><lzt-button variant="${variant}" aria-pressed="false">x</lzt-button><i style="color: Highlight"></i></div>`)
+      const [on, off] = page.querySelectorAll<Button>('lzt-button')
+      const highlight = getComputedStyle(page.querySelector('i')!).color
+      expect([look(on).borderTopColor, border(on)]).toEqual([highlight, '2px'])
+      expect([look(off).borderTopColor === highlight, border(off)]).toEqual([false, '1px'])
+    } finally {
+      await emulate([])
+    }
+  })
+})
+
 // A name is reported once per page, so each one is used in a single test of this file
 describe('lzt-button deprecated names', () => {
   it.each([

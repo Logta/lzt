@@ -89,6 +89,17 @@ export const WithIcons: Story = {
   `
 }
 
+/** 選んでいるボタンには aria-pressed を付ける。並べ方は「Patterns/切り替えの並び」にある */
+export const Pressed: Story = {
+  render: () => html`
+    <div style=${row}>
+      ${(['outline', 'ghost'] as const).flatMap(variant => ['true', 'false'].map(pressed => html`
+        <lzt-button variant=${variant} aria-pressed=${pressed}>${variant} ${pressed}</lzt-button>
+      `))}
+    </div>
+  `
+}
+
 /** 強く見せるのは、場面ごとに1つだけにする */
 export const Usage: Story = {
   render: () => html`

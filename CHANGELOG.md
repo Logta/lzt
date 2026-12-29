@@ -4,6 +4,10 @@
 
 ## 未公開
 
+### 見た目が変わるもの
+
+- Button の `outline` と `ghost` が、`aria-pressed="true"` の間、選択中と分かる見た目(地の色と 2px の枠)になった([#129](https://github.com/Logta/lzt/issues/129))。大きさは変わらない。並べ方は[切り替えの並び](https://github.com/Logta/lzt/blob/main/docs/design/patterns/toggles.md) にある。選択中を `variant` で見せているアプリは、`aria-pressed` だけに置き換えられる
+
 ### 加えたもの
 
 - Icon(`<lzt-icon name="plus">`)。Lucide の図形のうち、アプリが使う45種類を含む。`lucide-react` や `lucide-solid` からの置き換え方は[移行ガイド](https://github.com/Logta/lzt/blob/main/docs/migration.md#icon) にある

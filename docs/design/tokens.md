@@ -189,12 +189,12 @@ css({ bg: 'lzt.surface', color: 'lzt.fg', p: 'lzt.lg', rounded: 'lzt.panel', fon
 | --- | --- | --- | --- | --- |
 | `--lzt-color-bg` | 画面と入力欄の背景 | `#ffffff` | `#111827` | Select・入力欄・`outline` のボタンの背景 |
 | `--lzt-color-surface` | カードなど、一段上の面 | `#f9fafb` | `#1f2937` | Card の背景 |
-| `--lzt-color-surface-strong` | 塗った面、ホバーした面 | `#e5e7eb` | `#374151` | `solid` + `neutral` のボタン、`outline` / `ghost` のボタンと Select の項目のホバー(`bg` との中間の色) |
+| `--lzt-color-surface-strong` | 塗った面、ホバーした面 | `#e5e7eb` | `#374151` | `solid` + `neutral` のボタン、選択中(`aria-pressed`)の `outline` / `ghost` のボタン、`outline` / `ghost` のボタンと Select の項目のホバー(`bg` との中間の色) |
 | `--lzt-color-fg` | 本文の文字 | `#111827` | `#f9fafb` | `neutral` のボタン、入力部品、Select の文字 |
 | `--lzt-color-fg-subtle` | 中くらいの強調の文字 | `#4b5563` | `#d1d5db` | まだ無い |
 | `--lzt-color-fg-muted` | 補足の文字 | `#6b7280` | `#9ca3af` | 入力部品の補足と `placeholder` |
 | `--lzt-color-border` | 区切りの線 | `#d1d5db` | `#374151` | Select の枠 |
-| `--lzt-color-border-strong` | 3:1 が必要な枠線 | `#6b7280` | `#6b7280` | `outline` + `neutral` のボタンと入力欄の枠 |
+| `--lzt-color-border-strong` | 3:1 が必要な枠線 | `#6b7280` | `#6b7280` | `outline` + `neutral` と、選択中のボタンと入力欄の枠 |
 | `--lzt-color-accent` | 主な操作、選択中の文字 | `#2563eb` | `#60a5fa` | `accent` のボタン、選択中の項目 |
 | `--lzt-color-accent-soft` | 選択中の背景 | `#eff6ff` | `#172554` | 選択中の項目 |
 | `--lzt-color-on-accent` | `accent` の上の文字 | `#ffffff` | `#111827` | `solid` + `accent` のボタン |
