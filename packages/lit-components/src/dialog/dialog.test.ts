@@ -356,8 +356,12 @@ describe('lzt-dialog', () => {
     it('still lets a long body scroll', async () => {
       const { el } = await renderLong('', '<p style="height: 3000px">x</p>')
       await open(el)
-      await wheel(body(el))
-      expect([body(el).scrollTop > 0, scrollY]).toEqual([true, 0])
+      // Firefox only scrolls what it has painted, also in a native dialog
+      await vi.waitFor(async () => {
+        await wheel(body(el))
+        expect(body(el).scrollTop).toBeGreaterThan(0)
+      }, { timeout: 5000 })
+      expect(scrollY).toBe(0)
     })
 
     it('stays while another dialog is open, whichever closes first', async () => {
