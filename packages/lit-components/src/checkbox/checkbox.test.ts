@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cdp, page, userEvent } from 'vitest/browser'
-import { axeViolations, mount, settle } from '../test/utils'
+import { page, userEvent } from 'vitest/browser'
+import { axeViolations, emulate, mount, settle } from '../test/utils'
 import './checkbox'
 import type { Checkbox } from './checkbox'
 
@@ -115,8 +115,6 @@ describe('lzt-checkbox', () => {
   })
 
   describe('look', () => {
-    const emulate = (features: { name: string, value: string }[]) =>
-      (cdp() as unknown as { send(method: string, params: object): Promise<void> }).send('Emulation.setEmulatedMedia', { features })
     afterEach(() => emulate([]))
 
     it.each([['the colors of the theme', []], ['forced colors', [{ name: 'forced-colors', value: 'active' }]]])('shows its state by a mark, not only by color, with %s', async (_name, features) => {
