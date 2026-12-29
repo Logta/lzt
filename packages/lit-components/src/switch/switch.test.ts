@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import { cdp, page, userEvent } from 'vitest/browser'
-import { mount, settle } from '../test/utils'
+import { page, userEvent } from 'vitest/browser'
+import { emulate, mount, settle } from '../test/utils'
 import './switch'
 import type { Switch } from './switch'
 
@@ -57,10 +57,7 @@ describe('lzt-switch', () => {
   })
 
   it('shows its state with forced colors', async () => {
-    const session = cdp() as unknown as { send(method: string, params: object): Promise<void> }
-    await session.send('Emulation.setEmulatedMedia', {
-      features: [{ name: 'forced-colors', value: 'active' }, { name: 'prefers-reduced-motion', value: 'reduce' }]
-    })
+    await emulate([{ name: 'forced-colors', value: 'active' }, { name: 'prefers-reduced-motion', value: 'reduce' }])
     try {
       const root = await mount('<div><lzt-switch></lzt-switch><lzt-switch checked></lzt-switch><i style="color: Highlight"></i></div>')
       const [off, on] = [...root.querySelectorAll('lzt-switch')].map(inner)
@@ -69,7 +66,7 @@ describe('lzt-switch', () => {
       expect(background(off)).not.toBe(background(on))
       for (const input of [off, on]) expect(background(input, '::before')).not.toBe(background(input))
     } finally {
-      await session.send('Emulation.setEmulatedMedia', { features: [] })
+      await emulate([])
     }
   })
 
