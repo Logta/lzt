@@ -12,7 +12,7 @@ lzt は Lit の Web Components で、部品の中身は Shadow DOM にある。�
 
 | 区分 | 部品 | 提供の仕方 |
 | --- | --- | --- |
-| 部品 | Button、入力部品、Select、Combobox、Switch、Checkbox、Slider、Dialog、Tooltip、**Badge、Card**、Icon | Web Components(`<lzt-badge>`)。React にはラッパーも出す |
+| 部品 | Button、入力部品、Select、Combobox、Switch、Checkbox、Slider、Dialog、Tooltip、**Badge、Card**、Icon、Table | Web Components(`<lzt-badge>`)。React にはラッパーも出す |
 | レイアウトと文字組み | Box、Stack、Heading、Text | 提供しない。トークンを CSS 変数・Panda CSS・Tailwind のテーマで渡す |
 
 見た目だけの部品も、CSS クラスでは提供しない。
@@ -55,6 +55,25 @@ lzt は Lit の Web Components で、部品の中身は Shadow DOM にある。�
 | 同じ数の `<div>` | 2ms | 3ms |
 
 素の要素の3〜6倍かかるが、数百個なら1〜2フレームに収まる。
+
+## Table の決まり
+
+([#135](https://github.com/Logta/lzt/issues/135) で追加)
+
+- **HTML の `<table>` は使わない。** 画面の外の行の描画をブラウザに省かせる `content-visibility` が、`<tr>` には効かない。行ごとに `display: grid` にし、`role` は属性で付ける。列の幅を中身によらない長さと `fr` に限ることで、別々の grid でも列がそろう
+- **セルは Lit の部品にせず、Shadow DOM も持たせない。** セルは行の数だけ増える。Lit の部品にした試作では、1,000行の表示が 239ms から 370ms に延びた。見た目は行の側で付ける
+- ソートできる見出しだけは、Shadow DOM を持つ。中に置くボタンを、アプリが書いた子要素に混ぜると、React や Solid の更新で消える。数は列の数までなので、遅さには響かない
+- 行はすべてアプリが書く。見える行だけを書く仕組みは、数千行の画面が必要になったら考える
+
+8列で、各行に Badge と Button が1つずつある表を、CPU を1/4の速さにした Chromium 159 で表示した時間。3回の中央値で、Apple M3 Pro での値。
+
+| 行数 | 省く(今の作り) | 省かない |
+| --- | --- | --- |
+| 200 | 121ms | 152ms |
+| 1,000 | 250ms | 475ms |
+| 3,000 | 634ms | 1,285ms |
+
+`content-visibility` が使えないブラウザでは、「省かない」の時間になる。
 
 ## Shadow DOM のために、アプリからできなくなること
 

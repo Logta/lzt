@@ -1,0 +1,91 @@
+/* Table row styles. The cells have no shadow root of their own, so the row styles them. */
+
+/* 画面の外の行は、ブラウザが描画を省く。使えないブラウザでは、すべて描く */
+:host {
+  display: block;
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 3rem;
+}
+
+:host([hidden]) {
+  display: none !important;
+}
+
+div {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--columns);
+  grid-auto-flow: column;
+  align-items: center;
+  border-bottom: 1px solid var(--_color-border);
+  transition: background-color var(--_duration-fast) var(--_easing-standard);
+}
+
+.interactive {
+  cursor: pointer;
+}
+
+.interactive:hover {
+  background-color: var(--_color-item-hover);
+}
+
+/* 色だけに頼らず、行頭の線でも示す */
+.current {
+  background-color: var(--_color-accent-soft);
+}
+
+.current::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  border-inline-start: 4px solid var(--_color-accent);
+}
+
+/* 見出しのセルは、表の側の1つの grid に直接並べる */
+:host([slot='header']),
+:host([slot='header']) div {
+  display: contents;
+}
+
+:host([slot='header']) {
+  content-visibility: visible;
+}
+
+::slotted(*) {
+  display: block;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: var(--_space-sm) var(--_space-md);
+  overflow-wrap: anywhere;
+}
+
+::slotted(lzt-table-header) {
+  font-weight: 500;
+}
+
+:host([slot='header']) ::slotted(*) {
+  align-content: end;
+  border-bottom: 1px solid var(--_color-border-strong);
+}
+
+::slotted([align='center']) {
+  text-align: center;
+}
+
+::slotted([align='end']) {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  div {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .current::before {
+    border-color: Highlight;
+  }
+}

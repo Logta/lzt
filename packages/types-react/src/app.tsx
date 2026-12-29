@@ -10,6 +10,7 @@ import { Option, type OptionProps } from '@logta/lzt/react/option'
 import { Select, type SelectProps } from '@logta/lzt/react/select'
 import { Slider, type SliderProps } from '@logta/lzt/react/slider'
 import { Switch, type SwitchProps } from '@logta/lzt/react/switch'
+import { Table, TableCell, TableHeader, TableRow, type TableCellProps, type TableHeaderProps, type TableProps, type TableRowProps } from '@logta/lzt/react/table'
 import { TextField, type TextFieldProps } from '@logta/lzt/react/text-field'
 import { Textarea, type TextareaProps } from '@logta/lzt/react/textarea'
 import { Tooltip, type TooltipProps } from '@logta/lzt/react/tooltip'
@@ -29,6 +30,10 @@ interface Wrappers {
   'lzt-select': SelectProps
   'lzt-slider': SliderProps
   'lzt-switch': SwitchProps
+  'lzt-table': TableProps
+  'lzt-table-cell': TableCellProps
+  'lzt-table-header': TableHeaderProps
+  'lzt-table-row': TableRowProps
   'lzt-text-field': TextFieldProps
   'lzt-textarea': TextareaProps
   'lzt-tooltip': TooltipProps
@@ -52,6 +57,10 @@ export function Works() {
     <Combobox form="f"><Option value="1">x</Option></Combobox>
     <Dialog open={open} closedBy="any" onOpenChange={event => setOpen(event.currentTarget.open)}>x</Dialog>
     <Card padding="none"><Tooltip><Badge tone="warning">x</Badge></Tooltip></Card>
+    <Table label="x" columns="2fr 6rem" style={{ height: 300 }}>
+      <TableRow slot="header"><TableHeader sort="none" align="end" colSpan={2} onSortChange={event => event.currentTarget.sort === event.detail.sort}>x</TableHeader></TableRow>
+      <TableRow key="1" interactive current><TableHeader>x</TableHeader><TableCell align="end">1</TableCell></TableRow>
+    </Table>
     <Button><Icon slot="prefix" name="play" />x</Button><Icon name="check" label="x" className="big" />
   </>
 }
@@ -61,6 +70,8 @@ export const fails = <>
   <Button variant="sold">x</Button>
   {/* @ts-expect-error Badge だけの値 */}
   <Button tone="warning">x</Button>
+  {/* @ts-expect-error 値の書き間違い */}
+  <TableHeader sort="asc" />
   {/* @ts-expect-error 名前の書き間違い */}
   <Icon name="plya" />
 </>

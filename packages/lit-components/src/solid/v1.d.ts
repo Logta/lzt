@@ -2,7 +2,7 @@
 // 式で渡す値は、名前を小文字にしたプロパティになる。名前に大文字があるもの(readOnly など)は、
 // `readonly={…}` と書いても黙って無視されるので、`prop:readOnly` だけを許す
 import type { JSX } from 'solid-js'
-import type { Elements, InForm, OpenChangeEvent, Opens, PropName, Value } from './props.js'
+import type { Elements, InForm, OpenChangeEvent, Opens, PropName, SortChangeEvent, Sorts, Value } from './props.js'
 
 type Attributes<E> = JSX.HTMLAttributes<E>
   & { [K in PropName<E> as K extends Lowercase<K> ? K : never]?: Value<E[K]> }
@@ -10,6 +10,10 @@ type Attributes<E> = JSX.HTMLAttributes<E>
   & Opens<E, {
     onOpenChange?: JSX.EventHandlerUnion<E, OpenChangeEvent>
     'on:openchange'?: JSX.EventHandlerWithOptionsUnion<E, OpenChangeEvent>
+  }>
+  & Sorts<E, {
+    onSortChange?: JSX.EventHandlerUnion<E, SortChangeEvent>
+    'on:sortchange'?: JSX.EventHandlerWithOptionsUnion<E, SortChangeEvent>
   }>
   & InForm<E, { 'attr:form'?: string }>
 

@@ -8,6 +8,7 @@
 
 - Icon(`<lzt-icon name="plus">`)。Lucide の図形のうち、アプリが使う45種類を含む。`lucide-react` や `lucide-solid` からの置き換え方は[移行ガイド](https://github.com/Logta/lzt/blob/main/docs/migration.md#icon) にある
 - Checkbox(`<lzt-checkbox label="同意する">`)。一部だけ選んだ状態(`indeterminate`)も出せる([#134](https://github.com/Logta/lzt/issues/134))。Switch との使い分けは [README](https://github.com/Logta/lzt/blob/main/README.md#checkbox) にある
+- Table(`<lzt-table label="論文の一覧" columns="2fr 6rem">`)。読むための表で、ソートの操作、見出しの固定、行を押す操作、今の行の表示ができる([#135](https://github.com/Logta/lzt/issues/135))。使い方は [README](https://github.com/Logta/lzt/blob/main/README.md#table) にある
 
 ## 0.1.0-beta.3 (2026-12-27)
 

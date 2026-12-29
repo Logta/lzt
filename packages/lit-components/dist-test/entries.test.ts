@@ -23,7 +23,7 @@ describe('built package', () => {
     const expected: Record<string, string[]> = {
       button: ['Button'], dropdown: ['Dropdown', 'DropdownItem'], 'text-field': ['TextField'], textarea: ['Textarea'],
       select: ['Select'], combobox: ['Combobox'], option: ['Option'], switch: ['Switch'], checkbox: ['Checkbox'], slider: ['Slider'],
-      dialog: ['Dialog'], tooltip: ['Tooltip'], badge: ['Badge'], card: ['Card'], icon: ['Icon']
+      dialog: ['Dialog'], table: ['Table', 'TableCell', 'TableHeader', 'TableRow'], tooltip: ['Tooltip'], badge: ['Badge'], card: ['Card'], icon: ['Icon']
     }
     const all = { wc: wcEntries, react: reactEntries }
     for (const [kind, entries] of Object.entries(all)) {
@@ -179,6 +179,38 @@ describe('built package', () => {
     container.remove()
   })
 
+  it('follows the rows that React adds, removes and moves, and gives it the next direction of a sort', async () => {
+    const { Table, TableRow, TableHeader, TableCell } = await import('@logta/lzt/react/table')
+    const container = document.body.appendChild(document.createElement('div'))
+    const root = createRoot(container)
+    const seen: unknown[] = []
+    const show = (names: string[], sort: 'none' | 'ascending', current: string) => flushSync(() => root.render(createElement(Table, { label: 'X', columns: '2fr 6rem' },
+      createElement(TableRow, { key: 'head', slot: 'header' },
+        createElement(TableHeader, { sort, onSortChange: event => seen.push(event.detail.sort, event.currentTarget.sort) }, 'Name'), createElement(TableHeader, { align: 'end' }, 'Year')),
+      names.map(name => createElement(TableRow, { key: name, interactive: true, current: name === current },
+        createElement(TableHeader, null, createElement('button', { onClick: () => seen.push(name) }, name)), createElement(TableCell, { align: 'end' }, 1)))
+    )))
+    const wait = () => new Promise(resolve => setTimeout(resolve, 50))
+    const rows = () => [...container.querySelectorAll('lzt-table-row:not([slot])')]
+    const look = () => rows().map(row => [row.textContent, row.ariaCurrent])
+    show(['a', 'b', 'c'], 'none', 'a')
+    await wait()
+    const [a] = rows()
+    expect(look()).toEqual([['a1', 'true'], ['b1', null], ['c1', null]])
+    container.querySelector('lzt-table-header')!.shadowRoot!.querySelector('button')!.click()
+    show(['d', 'c', 'a'], 'ascending', 'c')
+    await wait()
+    expect(look()).toEqual([['d1', null], ['c1', 'true'], ['a1', null]])
+    expect(rows()[2]).toBe(a)
+    const [header, end] = container.querySelectorAll('lzt-table-header')
+    expect([header.ariaSort, end.getAttribute('align')]).toEqual(['ascending', 'end'])
+    expect(rows()[0].lastElementChild!.getBoundingClientRect().left).toBe(end.getBoundingClientRect().left)
+    rows()[0].querySelector<HTMLElement>('lzt-table-cell')!.click()
+    expect(seen).toEqual(['ascending', 'none', 'd'])
+    root.unmount()
+    container.remove()
+  })
+
   // A plain page has no process.env, which some dependencies ask for
   it('runs as a single script in a page without a bundler', async () => {
     const { default: bundle } = await import('../dist/bundle/lzt-components.iife.js?raw')
@@ -188,12 +220,13 @@ describe('built package', () => {
     frame.contentWindow!.addEventListener('error', event => errors.push(event.message))
     frame.contentWindow!.addEventListener('unhandledrejection', event => errors.push(String(event.reason)))
     page.body.innerHTML = ['select', 'combobox'].map(name =>
-      `<lzt-${name} value="a"><lzt-option value="a">Apple</lzt-option></lzt-${name}>`).join('') + '<lzt-icon name="play"></lzt-icon>'
+      `<lzt-${name} value="a"><lzt-option value="a">Apple</lzt-option></lzt-${name}>`).join('') + '<lzt-icon name="play"></lzt-icon><lzt-table><lzt-table-row><lzt-table-cell>x</lzt-table-cell></lzt-table-row></lzt-table>'
     page.body.appendChild(Object.assign(page.createElement('script'), { textContent: bundle }))
     await new Promise(resolve => setTimeout(resolve, 100))
     expect(errors).toEqual([])
     expect(page.querySelector('lzt-select')!.shadowRoot!.querySelector<HTMLElement>('#control')!.innerText.trim()).toBe('Apple')
     expect(page.querySelector('lzt-combobox')!.shadowRoot!.querySelector('input')!.value).toBe('Apple')
+    expect(page.querySelector('lzt-table-cell')!.getAttribute('role')).toBe('cell')
     expect(page.querySelector('lzt-icon')!.shadowRoot!.querySelector('svg path')).not.toBeNull()
     frame.remove()
   })

@@ -22,6 +22,10 @@ export const works = () => <>
   <lzt-checkbox name="x" value="a" checked={on()} indeterminate={on()} onChange={event => setOn(event.currentTarget.checked)}></lzt-checkbox>
   <lzt-slider value={5} min={0} max={10} prop:format={value => value.toFixed(1)}></lzt-slider>
   <lzt-dialog open={on()} label="x" closedby="any" onOpenChange={event => setOn(event.currentTarget.open)}></lzt-dialog>
+  <lzt-table label="x" columns="2fr 6rem" style={{ height: '20rem' }}>
+    <lzt-table-row slot="header"><lzt-table-header sort={on() ? 'ascending' : 'none'} colspan={2} onSortChange={event => setOn(event.detail.sort === event.currentTarget.sort)}>x</lzt-table-header></lzt-table-row>
+    <lzt-table-row interactive current={on()}><lzt-table-header>x</lzt-table-header><lzt-table-cell align="end">x</lzt-table-cell></lzt-table-row>
+  </lzt-table>
   <lzt-tooltip><lzt-badge tone="warning">x</lzt-badge><span slot="content">x</span></lzt-tooltip>
   <lzt-button><lzt-icon slot="prefix" name={on() ? 'pause' : 'play'}></lzt-icon>x</lzt-button>
   <lzt-icon name="check" label="x" class="big"></lzt-icon>
@@ -29,6 +33,10 @@ export const works = () => <>
 </>
 
 export const fails = () => <>
+  {/* @ts-expect-error 値の書き間違い */}
+  <lzt-table-header sort="asc"></lzt-table-header>
+  {/* @ts-expect-error 見出しだけのイベント */}
+  <lzt-table onSortChange={() => {}}></lzt-table>
   {/* @ts-expect-error 値の書き間違い */}
   <lzt-button variant="sold">x</lzt-button>
   {/* @ts-expect-error Badge だけの値 */}

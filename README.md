@@ -376,7 +376,7 @@ const ref = useRef<ButtonElement>(null);
 
 Vitest や Jest と Testing Library の、普段の設定で動きます。happy-dom でも同じです。部品の中身は Shadow DOM にあるので、書き方が2つ変わります。
 
-- `getByRole` は中のボタンや入力欄を見つけられません。文言か要素の名前で部品を探し、値の入力は中の `#control` に送ります
+- `getByRole` は中のボタンや入力欄を見つけられません(Table の `row`・`columnheader`・`rowheader`・`cell` は見つけられます)。文言か要素の名前で部品を探し、値の入力は中の `#control` に送ります
 - 部品の描画は非同期です。中身を見る前に `updateComplete` を待ちます
 
 ```tsx
@@ -727,6 +727,53 @@ Card は、読み上げに意味を伝えません。一覧にするときは、
   .above { position: relative; } /* 広げたリンクより手前に出す */
 </style>
 ```
+
+### Table
+
+読むための表です。並べ替え(ソート)、行を押す操作、今の行の表示、見出しの固定ができます。
+
+```html
+<lzt-table label="論文の一覧" columns="2fr 6rem 8rem" style="height: 30rem">
+  <lzt-table-row slot="header">
+    <lzt-table-header sort="none">題名</lzt-table-header>
+    <lzt-table-header sort="descending" align="end">年</lzt-table-header>
+    <lzt-table-header>状態</lzt-table-header>
+  </lzt-table-row>
+
+  <lzt-table-row interactive current>
+    <lzt-table-header><button type="button">群れの創発</button></lzt-table-header>
+    <lzt-table-cell align="end">2024</lzt-table-cell>
+    <lzt-table-cell><lzt-badge>読了</lzt-badge></lzt-table-cell>
+  </lzt-table-row>
+</lzt-table>
+```
+
+4つの要素は、`@logta/lzt/wc/table` か `@logta/lzt/react/table`(`Table`・`TableRow`・`TableHeader`・`TableCell`)からまとめて読み込みます。
+
+| 要素 | 名前 | 動き |
+| --- | --- | --- |
+| `lzt-table` | `label` | 表の名前。画面には出さず、読み上げに使う。必ず付ける |
+| | `columns` | 列の幅を左から並べる。長さ(`8rem`)か、残りを分ける比(`2fr`)で書く。比の列は 6rem より狭くならず、収まらなければ表の中で横にスクロールする。無ければ等分 |
+| `lzt-table-row` | `slot="header"` | 見出しの行。2行まで書ける |
+| | `interactive` | 行の余白を押しても、行の中の最初のリンクかボタンを押したことになる |
+| | `current` | 今の行。背景と左端の線で示し、読み上げにも伝える |
+| `lzt-table-header` | `sort` | `none` / `ascending` / `descending`。付けると見出しがボタンになる |
+| | `colspan` / `rowspan`(プロパティは `colSpan` / `rowSpan`) | 2段の見出しで、列や行をまたぐ |
+| `lzt-table-header` / `lzt-table-cell` | `align` | `start`(既定)/ `center` / `end`。`end` では数字の幅をそろえる |
+
+本文の行に置いた `lzt-table-header` は、その行の見出しになります(HTML の `<th scope="row">` と同じ)。行ごとに1つ置くと、読み上げで、どの行のセルかが伝わります。
+
+**ソート:** 見出しを押すと、その見出しから `sortchange` が出ます。`event.detail.sort` は次の向きで、`ascending` のときは `descending`、それ以外は `ascending` です。**部品は行を並べ替えず、`sort` も書き換えません。** アプリが、行の順と `sort` を一緒に変えます。
+
+```tsx
+<TableHeader sort={by === 'year' ? sort : 'none'} onSortChange={event => { setBy('year'); setSort(event.detail.sort) }}>年</TableHeader>
+```
+
+**行を押す操作:** 行そのものはボタンになりません。キーボードと読み上げのために、行の中にリンクかボタンを必ず置きます。行の中のほかの操作を押したとき、文字を選択したとき、修飾キーを押しているときは何もしません。
+
+**高さ:** `height` か `max-height` を決めると、表の中でスクロールし、見出しが上に残ります。決めなければ行の数だけ伸び、ページをスクロールしても見出しは残りません。
+
+画面の外の行は、ブラウザが描画を省きます。ページ内検索は、すべての行に届きます。1,000行くらいまでを目安にし、それより多いときはページを分けてください。空のときの表示、絞り込み、行の選択、列幅の変更はありません。
 
 ### Dropdown(非推奨)
 

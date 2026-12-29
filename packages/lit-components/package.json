@@ -56,6 +56,10 @@
       "types": "./dist/wc/dialog.d.ts",
       "import": "./dist/wc/dialog.js"
     },
+    "./wc/table": {
+      "types": "./dist/wc/table.d.ts",
+      "import": "./dist/wc/table.js"
+    },
     "./wc/tooltip": {
       "types": "./dist/wc/tooltip.d.ts",
       "import": "./dist/wc/tooltip.js"
@@ -115,6 +119,10 @@
     "./react/dialog": {
       "types": "./dist/react/dialog.d.ts",
       "import": "./dist/react/dialog.js"
+    },
+    "./react/table": {
+      "types": "./dist/react/table.d.ts",
+      "import": "./dist/react/table.js"
     },
     "./react/tooltip": {
       "types": "./dist/react/tooltip.d.ts",
