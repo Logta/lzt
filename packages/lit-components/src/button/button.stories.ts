@@ -1,15 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/web-components'
-import { html, svg } from 'lit'
+import { html } from 'lit'
+import '../icon/icon'
 import './button'
-
-const icon = (slot: 'prefix' | 'suffix', path: string) => html`
-  <svg slot=${slot} viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
-    ${svg`<path d=${path}></path>`}
-  </svg>
-`
-const plus = 'M8 3v10M3 8h10'
-const cross = 'M4 4l8 8M12 4l-8 8'
-const chevron = 'M4 6l4 4 4-4'
 
 const meta: Meta = {
   title: 'Components/Button',
@@ -87,11 +79,11 @@ export const Sizes: Story = {
 export const WithIcons: Story = {
   render: () => html`
     <div style=${row}>
-      <lzt-button>${icon('prefix', plus)}追加</lzt-button>
-      <lzt-button>並べ替え${icon('suffix', chevron)}</lzt-button>
-      <lzt-button variant="ghost">${icon('prefix', plus)}条件を追加</lzt-button>
+      <lzt-button><lzt-icon slot="prefix" name="plus"></lzt-icon>追加</lzt-button>
+      <lzt-button>並べ替え<lzt-icon slot="suffix" name="chevron-down"></lzt-icon></lzt-button>
+      <lzt-button variant="ghost"><lzt-icon slot="prefix" name="plus"></lzt-icon>条件を追加</lzt-button>
       ${(['sm', 'md', 'lg'] as const).map(size => html`
-        <lzt-button variant="ghost" size=${size} aria-label="閉じる">${icon('prefix', cross)}</lzt-button>
+        <lzt-button variant="ghost" size=${size} aria-label="閉じる"><lzt-icon slot="prefix" name="x"></lzt-icon></lzt-button>
       `)}
     </div>
   `

@@ -23,7 +23,7 @@ describe('built package', () => {
     const expected: Record<string, string[]> = {
       button: ['Button'], dropdown: ['Dropdown', 'DropdownItem'], 'text-field': ['TextField'], textarea: ['Textarea'],
       select: ['Select'], combobox: ['Combobox'], option: ['Option'], switch: ['Switch'], slider: ['Slider'],
-      dialog: ['Dialog'], tooltip: ['Tooltip'], badge: ['Badge'], card: ['Card']
+      dialog: ['Dialog'], tooltip: ['Tooltip'], badge: ['Badge'], card: ['Card'], icon: ['Icon']
     }
     const all = { wc: wcEntries, react: reactEntries }
     for (const [kind, entries] of Object.entries(all)) {
@@ -188,12 +188,13 @@ describe('built package', () => {
     frame.contentWindow!.addEventListener('error', event => errors.push(event.message))
     frame.contentWindow!.addEventListener('unhandledrejection', event => errors.push(String(event.reason)))
     page.body.innerHTML = ['select', 'combobox'].map(name =>
-      `<lzt-${name} value="a"><lzt-option value="a">Apple</lzt-option></lzt-${name}>`).join('')
+      `<lzt-${name} value="a"><lzt-option value="a">Apple</lzt-option></lzt-${name}>`).join('') + '<lzt-icon name="play"></lzt-icon>'
     page.body.appendChild(Object.assign(page.createElement('script'), { textContent: bundle }))
     await new Promise(resolve => setTimeout(resolve, 100))
     expect(errors).toEqual([])
     expect(page.querySelector('lzt-select')!.shadowRoot!.querySelector<HTMLElement>('#control')!.innerText.trim()).toBe('Apple')
     expect(page.querySelector('lzt-combobox')!.shadowRoot!.querySelector('input')!.value).toBe('Apple')
+    expect(page.querySelector('lzt-icon')!.shadowRoot!.querySelector('svg path')).not.toBeNull()
     frame.remove()
   })
 
@@ -236,6 +237,23 @@ describe('built package', () => {
     expect(card.shadowRoot!.querySelector('footer')!.hidden).toBe(true)
     expect(card.shadowRoot!.querySelector('#card')!.className).toBe('none')
     expect(card.querySelector('lzt-badge')!.shadowRoot!.querySelector('span')!.className).toBe('warning')
+    root.unmount()
+    container.remove()
+  })
+
+  it('renders the icon from React, and follows its name', async () => {
+    const { Button } = await import('@logta/lzt/react/button')
+    const { Icon } = await import('@logta/lzt/react/icon')
+    const container = document.body.appendChild(document.createElement('div'))
+    const root = createRoot(container)
+    const drawn = async (name: 'play' | 'pause') => {
+      flushSync(() => root.render(createElement(Button, null, createElement(Icon, { slot: 'prefix', name }), 'x')))
+      await new Promise(resolve => setTimeout(resolve, 50))
+      return container.querySelector('lzt-button > lzt-icon')!.shadowRoot!.querySelector('svg')!.innerHTML
+    }
+    const play = await drawn('play')
+    expect(play).toContain('<path')
+    expect(await drawn('pause')).not.toBe(play)
     root.unmount()
     container.remove()
   })

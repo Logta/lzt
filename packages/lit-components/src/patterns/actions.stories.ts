@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/web-components'
-import { html, svg } from 'lit'
+import { html } from 'lit'
 import '../button/button'
+import '../icon/icon'
 import '../text-field/text-field'
 import { example, invoices } from './example'
 
@@ -8,12 +9,6 @@ const meta: Meta = { title: 'Patterns/主となる操作と画面の出し方' }
 
 export default meta
 type Story = StoryObj
-
-const icon = (path: string) => html`
-  <svg slot="prefix" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
-    ${svg`<path d=${path}></path>`}
-  </svg>
-`
 
 /** 塗りのボタンは「請求書を作成」だけ。行ごとの操作は控えめにする */
 export const PrimaryAction: Story = {
@@ -23,14 +18,14 @@ export const PrimaryAction: Story = {
         <h2>請求書</h2>
         <div class="actions">
           <lzt-button>書き出す</lzt-button>
-          <lzt-button variant="solid" tone="accent">${icon('M8 3v10M3 8h10')}請求書を作成</lzt-button>
+          <lzt-button variant="solid" tone="accent"><lzt-icon slot="prefix" name="plus"></lzt-icon>請求書を作成</lzt-button>
         </div>
       </div>
       <ul>
         ${invoices.map(({ id, to, amount }) => html`
           <li>
             <span>${to} <span class="muted">${id}</span></span>
-            <span class="bar">${amount} <lzt-button variant="ghost" size="sm" aria-label="${id} を複製">${icon('M6 6h7v7H6zM3 10V3h7')}複製</lzt-button></span>
+            <span class="bar">${amount} <lzt-button variant="ghost" size="sm" aria-label="${id} を複製"><lzt-icon slot="prefix" name="copy"></lzt-icon>複製</lzt-button></span>
           </li>
         `)}
       </ul>

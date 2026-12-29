@@ -41,9 +41,20 @@ try {
     if (!files.includes(file) || !read(file).includes(`## ${bundled} `)) problems.push(`${file} に ${bundled} の著作権表示が無い`)
   }
 
+  // Icon の図形。Lucide(ISC)の一部は Feather(MIT)から来ているので、両方の許諾文が要る
+  for (const build of ['wc', 'bundle']) {
+    const file = `dist/${build}/third-party-licenses.md`
+    const notice = files.includes(file) ? read(file) : ''
+    for (const text of ['## lucide ', 'Lucide Icons and Contributors', 'Cole Bemis']) {
+      if (!notice.includes(text)) problems.push(`${file} に Lucide の「${text.trim()}」が無い`)
+    }
+  }
+
   // 型だけが、依存に無いパッケージを指していても、アプリでは黙って any になる
-  const strays = files.filter(file => file.endsWith('.d.ts') && read(file).includes('@lit/react'))
-  if (strays.length) problems.push(`依存に無い @lit/react を型が指している: ${strays.join(', ')}`)
+  for (const missing of ['@lit/react', 'lucide']) {
+    const strays = files.filter(file => file.endsWith('.d.ts') && new RegExp(`['"]${missing}['"]`).test(read(file)))
+    if (strays.length) problems.push(`依存に無い ${missing} を型が指している: ${strays.join(', ')}`)
+  }
 
   const extra = files.filter(file => !file.startsWith('dist/') && !['package.json', 'LICENSE', 'README.md'].includes(file))
   const maps = files.filter(file => file.endsWith('.map'))

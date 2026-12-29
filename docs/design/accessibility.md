@@ -33,7 +33,7 @@ button:focus-visible {
 | --- | --- |
 | フォーカスの当たる要素が1つだけ(Button、TextField、Textarea、Switch、Slider、Select) | 使う |
 | 中に複数ある、または利用側の中身を入れる(Dialog、Card) | 使わない |
-| フォーカスを受けない(Badge、Tooltip) | 使わない |
+| フォーカスを受けない(Badge、Icon、Tooltip) | 使わない |
 
 使うと、`host.focus()`、外側の `<label>` のクリック、検証エラー時のフォーカスが、中の要素に届く。使わないと、外側の `<label>` を押してもフォーカスは移らない。
 

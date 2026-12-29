@@ -4,6 +4,7 @@ import { Button, type ButtonProps } from '@logta/lzt/react/button'
 import { Card, type CardProps } from '@logta/lzt/react/card'
 import { Combobox, type ComboboxProps } from '@logta/lzt/react/combobox'
 import { Dialog, type DialogProps } from '@logta/lzt/react/dialog'
+import { Icon, type IconProps } from '@logta/lzt/react/icon'
 import { Option, type OptionProps } from '@logta/lzt/react/option'
 import { Select, type SelectProps } from '@logta/lzt/react/select'
 import { Slider, type SliderProps } from '@logta/lzt/react/slider'
@@ -21,6 +22,7 @@ interface Wrappers {
   'lzt-card': CardProps
   'lzt-combobox': ComboboxProps
   'lzt-dialog': DialogProps
+  'lzt-icon': IconProps
   'lzt-option': OptionProps
   'lzt-select': SelectProps
   'lzt-slider': SliderProps
@@ -47,6 +49,7 @@ export function Works() {
     <Combobox form="f"><Option value="1">x</Option></Combobox>
     <Dialog open={open} closedBy="any" onOpenChange={event => setOpen(event.currentTarget.open)}>x</Dialog>
     <Card padding="none"><Tooltip><Badge tone="warning">x</Badge></Tooltip></Card>
+    <Button><Icon slot="prefix" name="play" />x</Button><Icon name="check" label="x" className="big" />
   </>
 }
 
@@ -55,4 +58,6 @@ export const fails = <>
   <Button variant="sold">x</Button>
   {/* @ts-expect-error Badge だけの値 */}
   <Button tone="warning">x</Button>
+  {/* @ts-expect-error 名前の書き間違い */}
+  <Icon name="plya" />
 </>

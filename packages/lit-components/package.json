@@ -64,6 +64,10 @@
       "types": "./dist/wc/card.d.ts",
       "import": "./dist/wc/card.js"
     },
+    "./wc/icon": {
+      "types": "./dist/wc/icon.d.ts",
+      "import": "./dist/wc/icon.js"
+    },
     "./react/button": {
       "types": "./dist/react/button.d.ts",
       "import": "./dist/react/button.js"
@@ -115,6 +119,10 @@
     "./react/card": {
       "types": "./dist/react/card.d.ts",
       "import": "./dist/react/card.js"
+    },
+    "./react/icon": {
+      "types": "./dist/react/icon.d.ts",
+      "import": "./dist/react/icon.js"
     },
     "./solid/v1": {
       "types": "./dist/wc/solid/v1.d.ts"
@@ -189,6 +197,7 @@
     "@typescript/typescript6": "^6.0.2",
     "@vitest/browser-playwright": "^5.1.2",
     "axe-core": "^4.14.1",
+    "lucide": "1.96.0",
     "playwright": "^1.66.1",
     "react": "catalog:",
     "react-dom": "catalog:",

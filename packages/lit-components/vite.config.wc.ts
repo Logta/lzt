@@ -53,6 +53,7 @@ export default defineConfig({
         tooltip: resolve(__dirname, 'src/tooltip/tooltip.ts'),
         badge: resolve(__dirname, 'src/badge/badge.ts'),
         card: resolve(__dirname, 'src/card/card.ts'),
+        icon: resolve(__dirname, 'src/icon/icon.ts'),
         tokens: resolve(__dirname, 'src/tokens.ts'),
         'panda-preset': resolve(__dirname, 'src/panda-preset.ts')
       },

@@ -484,10 +484,10 @@ import '@logta/lzt/wc/text-field'
 <lzt-button>キャンセル</lzt-button>
 <lzt-button variant="outline" tone="danger">請求書を削除</lzt-button>
 <lzt-button variant="ghost">
-  <svg slot="prefix" aria-hidden="true">…</svg>
+  <lzt-icon slot="prefix" name="plus"></lzt-icon>
   条件を追加
 </lzt-button>
-<lzt-button variant="ghost" aria-label="閉じる"><svg slot="prefix" aria-hidden="true">…</svg></lzt-button>
+<lzt-button variant="ghost" aria-label="閉じる"><lzt-icon slot="prefix" name="x"></lzt-icon></lzt-button>
 ```
 
 幅は、指定しなければ文言に合わせます。広げるときは `width: 100%` などを付けます。グリッドの中や、縦に並べる flex の中では、指定しなくても広がります。
@@ -508,7 +508,7 @@ import '@logta/lzt/wc/text-field'
 **slot:**
 
 - (既定): 文言
-- `prefix` / `suffix`: 文言の前後のアイコン。`<svg>` の大きさは `size` に合わせて決まる。`loading` の間、`prefix` は処理中の表示に置き換わる
+- `prefix` / `suffix`: 文言の前後のアイコン。[`<lzt-icon>`](#icon) か `<svg>` を置く。大きさは `size` に合わせて決まる。`loading` の間、`prefix` は処理中の表示に置き換わる
 
 **イベント:**
 
@@ -673,6 +673,25 @@ confirm.addEventListener('openchange', event => {
 - `prefix` の slot: 文字の前のアイコン
 
 色だけでは伝わらない人がいるので、必ず文字を入れてください。押せる部品ではありません。
+
+### Icon
+
+図形です。ボタンや入力欄の中でも、文章の中でも使えます。
+
+```html
+<lzt-button><lzt-icon slot="prefix" name="plus"></lzt-icon>追加</lzt-button>
+<lzt-button variant="ghost" aria-label="閉じる"><lzt-icon slot="prefix" name="x"></lzt-icon></lzt-button>
+<lzt-icon name="check" label="支払い済み"></lzt-icon>
+```
+
+- `name`: 図形の名前。知らない名前では何も出ず、コンソールに警告が出る
+- `label`: 読み上げる名前。無ければ飾りとして扱い、読み上げない。隣に文字があるときと、`aria-label` の付いたボタンの中では付けない
+
+大きさと色は、周りの文字に合わせます。大きく見せるときは `font-size` を付けます。
+
+使える名前: `activity`、`arrow-left`、`arrow-left-to-line`、`arrow-up-down`、`bird`、`bookmark`、`chart-column`、`check`、`chevron-down`、`chevron-right`、`chevron-up`、`copy`、`corner-down-right`、`disc-3`、`divide`、`external-link`、`house`、`magnet`、`mic`、`mic-off`、`minus`、`moon`、`mouse-pointer`、`pause`、`pen-line`、`play`、`plus`、`refresh-cw`、`rotate-ccw`、`rotate-cw`、`save`、`search`、`settings`、`square`、`step-forward`、`sun`、`trash`、`user`、`user-plus`、`users`、`volume-2`、`volume-x`、`vote`、`x`、`zap`
+
+図形は [Lucide](https://lucide.dev/) のもので、部品に含めて配っています。アプリに Lucide を入れる必要はありません。一覧に無い図形は、`<svg slot="prefix" aria-hidden="true">` のように直接置けます。足す基準は [対象範囲](docs/design/scope.md#部品) にあります。
 
 ### Card
 
@@ -869,3 +888,5 @@ function App() {
 ## ライセンス
 
 [MITNC-1.1(MIT + No Capture License)](LICENSE)。MIT に近い条件で、商用を含めて使えます。ただし、ライセンスの定める AI 企業などには許諾しません。OSI の定義するオープンソースではありません。
+
+Icon の図形は Lucide のもので、[ISC と MIT](https://github.com/lucide-icons/lucide/blob/main/LICENSE) です。配布物に含めたほかのコードと合わせて、`dist/*/third-party-licenses.md` に著作権表示があります。

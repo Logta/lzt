@@ -6,6 +6,7 @@ import { Button } from '@logta/lzt/react/button'
 import { Card } from '@logta/lzt/react/card'
 import { Combobox } from '@logta/lzt/react/combobox'
 import { Dialog } from '@logta/lzt/react/dialog'
+import { Icon } from '@logta/lzt/react/icon'
 import { Option } from '@logta/lzt/react/option'
 import { Select } from '@logta/lzt/react/select'
 import { Slider } from '@logta/lzt/react/slider'
@@ -43,6 +44,7 @@ describe('an app that is tested without a browser', () => {
     expect((await show(<Switch checked>通知</Switch>)).control.checked).toBe(true)
     expect((await show(<Button disabled>保存</Button>)).host.shadowRoot!.querySelector('button')!.disabled).toBe(true)
     expect((await show(<Badge tone="danger">失敗</Badge>)).host.shadowRoot!.querySelector('.danger')).not.toBeNull()
+    expect((await show(<Icon name="check" label="完了" />)).host.shadowRoot!.querySelector('svg[aria-label="完了"] path')).not.toBeNull()
     expect((await show(<Card padding="none">中身</Card>)).host.shadowRoot!.querySelector('.none')).not.toBeNull()
     expect((await show(<Dialog label="確認">中身</Dialog>)).host.shadowRoot!.textContent).toContain('確認')
   })
