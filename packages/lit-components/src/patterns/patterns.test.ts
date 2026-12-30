@@ -6,6 +6,7 @@ import * as destructive from './destructive.stories'
 import * as forms from './forms.stories'
 import * as layout from './layout.stories'
 import * as states from './states.stories'
+import * as toggles from './toggles.stories'
 
 type Example = { args?: object, render?: unknown }
 
@@ -28,7 +29,7 @@ beforeEach(async () => {
   await pointerAway()
 })
 
-const stories = Object.entries({ actions, forms, states, destructive, layout })
+const stories = Object.entries({ actions, forms, states, destructive, layout, toggles })
   .flatMap(([file, { default: _, ...rest }]) => Object.entries(rest as Record<string, Example>).map(([name, story]) => ({ name: `${file} ${name}`, story })))
 
 describe('patterns', () => {
@@ -45,6 +46,25 @@ describe('patterns', () => {
   it('actions: show one strong button only', async () => {
     const root = await show(actions.PrimaryAction)
     expect(root.querySelectorAll('[variant=solid]')).toHaveLength(1)
+  })
+
+  it('toggles: have a name together, say which one is chosen, and leave the strong look to the main action', async () => {
+    const root = await show(toggles.View)
+    await expect.element(page.getByRole('group', { name: '表示' })).toBeVisible()
+    const pressed = () => [...root.querySelectorAll('.toggles lzt-button')].map(element => element.getAttribute('aria-pressed'))
+    expect(pressed()).toEqual(['true', 'false'])
+    await userEvent.click(button('合計'))
+    expect(pressed()).toEqual(['false', 'true'])
+    expect(focused()).toBe('合計')
+    expect(root.querySelectorAll('.toggles [variant=solid]')).toHaveLength(0)
+  })
+
+  it('toggles: send the choice with the form', async () => {
+    const root = await show(toggles.Choice)
+    await expect.element(page.getByRole('group', { name: '書き出す期間' })).toBeVisible()
+    await userEvent.click(button('3か月'))
+    await userEvent.click(button('書き出す'))
+    await expect.poll(() => root.querySelector('[role=status]')!.textContent).toBe('3か月分を書き出しました')
   })
 
   it('inline edit: saves or cancels in place and gives the focus back', async () => {

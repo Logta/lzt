@@ -22,7 +22,7 @@ lzt に何を入れ、何を入れないかと、どの環境で動かすかを�
 | 部品 | アプリ数 | 判断 | 今の状態 |
 | --- | --- | --- | --- |
 | Button | 6 | 入れる | ある |
-| Badge / Chip | 5 | 入れる | Badge がある。押せる Chip は、必要になったら決める |
+| Badge / Chip | 5 | 入れる | Badge がある。切り替えの並びは [Button と `aria-pressed`](patterns/toggles.md) で作る。Chip は、まだ必要になっていない |
 | Slider | 4 | 入れる | ある |
 | Card | 4 | 入れる | ある |
 | TextField / Textarea | 3 | 入れる | ある |
