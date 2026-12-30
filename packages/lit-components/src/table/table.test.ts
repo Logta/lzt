@@ -24,8 +24,8 @@ const scroller = (host: Element) => part(host, '#scroll')
 const rows = (host: Element) => [...host.querySelectorAll<TableRow>('lzt-table-row:not([slot])')]
 const box = (element: Element) => element.getBoundingClientRect()
 const edges = (cells: Iterable<Element>) => [...cells].map(cell => [box(cell).left, box(cell).right].map(Math.round))
-/** The observers of the size run after the layout. */
-const layout = () => new Promise<void>(resolve => requestAnimationFrame(() => setTimeout(resolve)))
+/** The observers of the size run after the layout, and the table looks at it in the frame after that. */
+const layout = () => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve))))
 const show = async (markup: string) => {
   const host = await mount<Table>(markup)
   await layout()
@@ -64,6 +64,23 @@ describe('lzt-table', () => {
     })
     expect(looks('[slot=header] > *')).toEqual(Array(3).fill('8px 12px / 1px'))
     expect(looks('lzt-table-row:not([slot]) > *')).toEqual(Array(3).fill('8px 12px / 0px'))
+  })
+
+  it('reports no error to the page while its rows come into view', async () => {
+    const errors: string[] = []
+    const onError = (event: ErrorEvent) => errors.push(event.message)
+    addEventListener('error', onError)
+    try {
+      const host = await show(table(Array.from({ length: 300 }, (_, index) => row(`行${index}`)).join(''), 'columns="2fr 6rem 8rem" style="height: 400px"'))
+      for (let step = 0; step < 20; step++) {
+        scroller(host).scrollTop += 400
+        await layout()
+      }
+      expect(scroller(host).scrollTop).toBeGreaterThan(7000)
+      expect(errors).toEqual([])
+    } finally {
+      removeEventListener('error', onError)
+    }
   })
 
   describe('columns', () => {

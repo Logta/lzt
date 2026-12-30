@@ -26,7 +26,8 @@ async function show(count = 5, attributes?: string, { follows = true, head = hea
   await page.viewport(1000, 700)
   const root = await mount(wrap(table(count, attributes, head)))
   const host = root.matches('lzt-table') ? root as Table : root.querySelector<Table>('lzt-table')!
-  await frames()
+  // The table looks at its size in the frame after the layout
+  await frames(3)
   const onMove = vi.fn()
   host.addEventListener('rowmove', event => {
     const { from, to } = (event as CustomEvent).detail
