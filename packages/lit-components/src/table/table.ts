@@ -85,6 +85,15 @@ export class Table extends BaseElement {
     scroll.style.scrollPaddingTop = `${this.byId('head').offsetHeight}px`
   }
 
+  // WebKit ignores the scroll padding for the focus, and Firefox does for what is visible in part.
+  // Not for a click, whose target must not move away from the pointer
+  private revealFocused = (event: FocusEvent) => {
+    const target = event.composedPath()[0] as Element
+    if (!target.matches(':focus-visible')) return
+    const covered = this.byId('head').getBoundingClientRect().bottom - target.getBoundingClientRect().top
+    if (covered > 0) this.byId('scroll').scrollTop -= Math.ceil(covered)
+  }
+
   private rowsOf(id: string) {
     return this.byId(id).querySelector('slot')!.assignedElements({ flatten: true }).filter(row => row instanceof TableRow)
   }
@@ -115,7 +124,7 @@ export class Table extends BaseElement {
       >
         <div id="content" role="table" aria-label="${this.label || nothing}">
           <div id="head" role="rowgroup" ?hidden="${!this.hasHeader}"><slot name="header" @slotchange="${this.updateRows}"></slot></div>
-          <div id="body" role="rowgroup" ?hidden="${!this.hasBody}"><slot @slotchange="${this.updateRows}"></slot></div>
+          <div id="body" role="rowgroup" ?hidden="${!this.hasBody}" @focusin="${this.revealFocused}"><slot @slotchange="${this.updateRows}"></slot></div>
         </div>
       </div>
     `

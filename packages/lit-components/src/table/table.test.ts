@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { page, server, userEvent } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 import { axeViolations, emulate, mount, pointerAway, settle } from '../test/utils'
 import '../badge/badge'
 import '../button/button'
@@ -141,10 +141,22 @@ describe('lzt-table', () => {
       await layout()
       for (const button of buttons.slice(0, 20).reverse()) {
         button.focus()
-        // Firefox does not scroll to what is already visible in part
-        const edge = server.browser === 'firefox' ? box(button).bottom - 1 : box(button).top
-        expect(edge).toBeGreaterThanOrEqual(box(part(host, '#head')).bottom)
+        expect(box(button).top).toBeGreaterThanOrEqual(box(part(host, '#head')).bottom)
       }
+    })
+
+    it('does not move what is clicked, also if the header covers a part of it', async () => {
+      const host = await show(table(row('A').repeat(30), 'columns="2fr 6rem 8rem" style="height: 300px"'))
+      const button = rows(host)[3].querySelector('button')!
+      const onClick = vi.fn()
+      button.addEventListener('click', onClick)
+      scroller(host).scrollTop += box(button).top - box(part(host, '#head')).bottom + 5
+      await layout()
+      const { scrollTop } = scroller(host)
+      expect(box(button).top).toBeLessThan(box(part(host, '#head')).bottom)
+      await userEvent.click(button, { position: { x: 5, y: box(button).height - 4 } })
+      expect(onClick).toHaveBeenCalledOnce()
+      expect(scroller(host).scrollTop).toBe(scrollTop)
     })
 
     it('scrolls sideways in itself in a narrow window', async () => {
