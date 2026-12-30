@@ -52,11 +52,15 @@ div {
   content-visibility: visible;
 }
 
+/*
+ * セルはアプリの側の要素なので、アプリの CSS がこの指定に勝つ。Tailwind などは、すべての要素の
+ * 余白と枠線を消すので、消えては困るものに !important を付ける
+ */
 ::slotted(*) {
   display: block;
   box-sizing: border-box;
   min-width: 0;
-  padding: var(--_space-sm) var(--_space-md);
+  padding: var(--_space-sm) var(--_space-md) !important;
   overflow-wrap: anywhere;
 }
 
@@ -66,7 +70,7 @@ div {
 
 :host([slot='header']) ::slotted(*) {
   align-content: end;
-  border-bottom: 1px solid var(--_color-border-strong);
+  border-bottom: 1px solid var(--_color-border-strong) !important;
 }
 
 ::slotted([align='center']) {
