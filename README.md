@@ -10,7 +10,7 @@ WAI-ARIAのパターンに沿ったWeb Componentsを提供します。
 
 - `packages/lit-components`: Litで開発されたWeb Componentsライブラリ(パッケージ名は `@logta/lzt`)
 - `packages/react-demo`: ReactでLitコンポーネントを使用するデモアプリケーション
-- `packages/test-jsdom`・`packages/types-*`: 配布物を、アプリと同じ使い方で確かめるためのパッケージ
+- `packages/test-jsdom`・`packages/test-solid-*`・`packages/types-*`: 配布物を、アプリと同じ使い方で確かめるためのパッケージ
 - `demo-go`: Goのテンプレートから使うデモサーバー
 
 ## セットアップ
@@ -215,6 +215,7 @@ TEST_BROWSER=webkit pnpm test
 ```bash
 pnpm build
 pnpm --filter @logta/lzt test:dist
+pnpm --filter '@lzt/test-*' check  # jsdom・happy-dom と、Solid 1.9・2 のアプリから使う
 ```
 
 公開する形のファイルを作り、ライセンス・入口・中身を確かめるには、続けて次を実行します。
