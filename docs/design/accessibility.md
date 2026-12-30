@@ -141,6 +141,7 @@ if (event.isComposing || event.keyCode === 229) return
 - 開いた元の要素が消えているときは、行き先をアプリが決める
 - Dialog は、`autofocus` の付いた要素、本文の最初の操作、下のボタン、右上の「×」の順に、最初のフォーカスを決める。短い本文を飛ばしてボタンへ移るときは、本文を `aria-describedby` で読ませる
 - Dialog の外側を押して閉じるのは、`closedby="any"` のときだけにする。処理を実行している間は `closedby="none"` で閉じられなくする。「×」は `disabled` にせず、フォーカスを残す
+- Dialog を開いている間は、後ろのページをスクロールさせない。`showModal()` は、後ろの操作は止めるが、スクロールは止めない。重ねた Dialog では、最後の1つが閉じるまで止める
 - Dialog には必ず見出しを付け、`aria-labelledby` で関連付ける
 - Tooltip は、ホバーとキーボードフォーカスの両方で出す。ポインターを Tooltip の上に移しても消さない。操作できるものと、読めないと困る内容は入れない。タッチにはホバーが無いので出さない
 - 開いた Tooltip の Escape は、Tooltip だけを閉じる。外側の Dialog は、次の Escape で閉じる
