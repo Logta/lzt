@@ -20,6 +20,7 @@
 | Button | `<button>` | フォームの送信とリセット(実装済み) |
 | TextField、Textarea | `<input>`、`<textarea>` | フォーム連携(実装済み) |
 | Switch | `<input type="checkbox" role="switch">` | フォーム連携(実装済み) |
+| Checkbox | `<input type="checkbox">` | フォーム連携(Switch と共通) |
 | Slider | `<input type="range">` | 現在値の表示、フォーム連携 |
 | Dialog | `<dialog>` の `showModal()` | 見出しの関連付け、背景を押したときの扱い |
 | Tooltip | `popover="manual"`、anchor positioning | 出すきっかけと消すきっかけ、説明としての関連付け |

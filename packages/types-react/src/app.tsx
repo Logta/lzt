@@ -2,6 +2,7 @@
 import { Badge, type BadgeProps } from '@logta/lzt/react/badge'
 import { Button, type ButtonProps } from '@logta/lzt/react/button'
 import { Card, type CardProps } from '@logta/lzt/react/card'
+import { Checkbox, type CheckboxProps } from '@logta/lzt/react/checkbox'
 import { Combobox, type ComboboxProps } from '@logta/lzt/react/combobox'
 import { Dialog, type DialogProps } from '@logta/lzt/react/dialog'
 import { Icon, type IconProps } from '@logta/lzt/react/icon'
@@ -20,6 +21,7 @@ interface Wrappers {
   'lzt-badge': BadgeProps
   'lzt-button': ButtonProps
   'lzt-card': CardProps
+  'lzt-checkbox': CheckboxProps
   'lzt-combobox': ComboboxProps
   'lzt-dialog': DialogProps
   'lzt-icon': IconProps
@@ -45,6 +47,7 @@ export function Works() {
     <Button ref={button} variant="solid" className="wide" id="save" aria-label="x" title="x" form="f" slot="footer" aria-pressed={true} aria-expanded="true" aria-haspopup="listbox" onClick={event => event.currentTarget.loading}>x</Button>
     <TextField name="to" form="f" value={text} readOnly maxLength={5} onInput={event => setText(event.currentTarget.value)} onChange={event => setText(event.currentTarget.value)} />
     <Textarea form="f" rows={5} /><Slider form="f" value={5} format={value => value.toFixed(1)} /><Switch form="f" checked onChange={event => event.currentTarget.checked} />
+    <Checkbox form="f" checked indeterminate onChange={event => event.currentTarget.indeterminate} />
     <Select form="f" options={[{ value: '1', label: 'x' }]} open={open} onOpenChange={event => setOpen(event.detail.open)} />
     <Combobox form="f"><Option value="1">x</Option></Combobox>
     <Dialog open={open} closedBy="any" onOpenChange={event => setOpen(event.currentTarget.open)}>x</Dialog>

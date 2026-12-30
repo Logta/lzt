@@ -27,7 +27,8 @@ describe('lzt-switch', () => {
     ['an outer label', '<div><label for="s">x</label><lzt-switch id="s"></lzt-switch></div>', (root: Element) => userEvent.click(root.querySelector('label')!)],
     ['a label around it', '<div><label><b>x</b><lzt-switch></lzt-switch></label></div>', (root: Element) => userEvent.click(root.querySelector('b')!)],
     ['itself in a label', '<div><label><b>x</b><lzt-switch></lzt-switch></label></div>', () => userEvent.click(page.getByRole('switch'))],
-    ['click()', '<div><lzt-switch></lzt-switch></div>', async (root: Element) => root.querySelector('lzt-switch')!.click()]
+    ['click()', '<div><lzt-switch></lzt-switch></div>', async (root: Element) => root.querySelector('lzt-switch')!.click()],
+    ['click() in a label', '<div><label><b>x</b><lzt-switch></lzt-switch></label></div>', async (root: Element) => root.querySelector('lzt-switch')!.click()]
   ])('is toggled once by %s', async (_name, markup, activate) => {
     const root = await mount(markup)
     const host = root.querySelector('lzt-switch')!

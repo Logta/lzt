@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Badge } from '@logta/lzt/react/badge'
 import { Button } from '@logta/lzt/react/button'
 import { Card } from '@logta/lzt/react/card'
+import { Checkbox } from '@logta/lzt/react/checkbox'
 import { Combobox } from '@logta/lzt/react/combobox'
 import { Dialog } from '@logta/lzt/react/dialog'
 import { Icon } from '@logta/lzt/react/icon'
@@ -42,6 +43,8 @@ describe('an app that is tested without a browser', () => {
 
   it('gives the props to the other components', async () => {
     expect((await show(<Switch checked>通知</Switch>)).control.checked).toBe(true)
+    const { control: some } = await show(<Checkbox checked indeterminate>すべて</Checkbox>)
+    expect([some.checked, some.indeterminate]).toEqual([true, true])
     expect((await show(<Button disabled>保存</Button>)).host.shadowRoot!.querySelector('button')!.disabled).toBe(true)
     expect((await show(<Badge tone="danger">失敗</Badge>)).host.shadowRoot!.querySelector('.danger')).not.toBeNull()
     expect((await show(<Icon name="check" label="完了" />)).host.shadowRoot!.querySelector('svg[aria-label="完了"] path')).not.toBeNull()

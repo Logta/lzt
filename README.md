@@ -824,6 +824,30 @@ field.setSelectionRange(at + 1, at + 1)
 - TextField で Enter を押すと、フォームの送信ボタンを押したのと同じ動きをします。`lzt-button type="submit"` も送信ボタンとして扱います。送信ボタンが無効なら送信しません。日本語の変換を確定する Enter では送信しません
 - 外側の `<label>` とホストの `aria-label` でも名前が付きます。`label` があれば、そちらを優先します
 
+### Checkbox
+
+選んだかどうかを示す四角です。1つだけでも、同じ `name` でいくつか並べても使えます。
+
+```html
+<lzt-checkbox name="agree" label="利用規約に同意する" required></lzt-checkbox>
+
+<fieldset>
+  <legend>知らせる相手</legend>
+  <lzt-checkbox name="notify" value="accounting" label="経理" checked></lzt-checkbox>
+  <lzt-checkbox name="notify" value="sales" label="営業"></lzt-checkbox>
+</fieldset>
+```
+
+- `checked`、`value`(選んでいるときに送る値。デフォルト: `'on'`)
+- `indeterminate`: 一部だけ選んでいることを横線で見せる。`checked` より優先して見える。フォームでは送らず、押すと `false` になる
+- `name`、`label` / `help` / `error`、`required` / `disabled` / `invalid`、`size`、イベント、フォームの動きは、[Switch などと共通](#textfieldtextareaswitchslider)
+
+選んだ値は、`new FormData(form).getAll('notify')` のように、選んだ数だけ受け取れます。
+
+**Switch との使い分け:** 押すとすぐに反映する設定は Switch、送信して確定する選択と、いくつかを選ぶ並びは Checkbox にします。
+
+並びの見出し、「1つ以上選ぶ」の検証、「すべて選ぶ」と各項目の連動は、部品には含みません。連動は、`change` を受け取って `checked` と `indeterminate` を書き換えます。
+
 ## テーマ(色と書体を変える)
 
 色と書体は `--lzt-color-*` と `--lzt-font-body` で変えられます。`:root` か、任意の祖先要素で指定してください。指定が無ければ、既定の見た目になります。高さ・余白・角丸は変えられません。

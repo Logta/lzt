@@ -8,7 +8,7 @@
 
 ## 使う部品
 
-`lzt-text-field`、`lzt-textarea`、`lzt-switch`、`lzt-slider`、`lzt-select`、`lzt-button type="submit"`。検証の時期とエラー文の出し方は、部品が受け持つ([検証の見せ方](../accessibility.md#検証の見せ方))。
+`lzt-text-field`、`lzt-textarea`、`lzt-switch`、`lzt-checkbox`、`lzt-slider`、`lzt-select`、`lzt-button type="submit"`。検証の時期とエラー文の出し方は、部品が受け持つ([検証の見せ方](../accessibility.md#検証の見せ方))。
 
 ## 決まり
 
@@ -18,6 +18,11 @@
 - 見出しは入力欄の上に置く(部品の `label` を使う)。見出しの無い欄を作らない
 - 幅は、入力する文字の長さに合わせる。フォーム全体は 32rem 程度までにする
 - 関係の近い項目はまとめ、まとまりには見出しを付ける
+
+**Switch と Checkbox**
+
+- 押すとすぐに反映する設定は `lzt-switch`、送信して確定する選択と、いくつかを選ぶ並びは `lzt-checkbox` にする
+- Checkbox の並びは `<fieldset>` で囲み、`<legend>` で見出しを付ける
 
 **必須**
 

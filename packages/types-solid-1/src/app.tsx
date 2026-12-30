@@ -18,6 +18,7 @@ export const works = () => <>
   <lzt-select options={[{ value: '1', label: 'x' }]} open={on()} onOpenChange={event => setOn(event.detail.open)}></lzt-select>
   <lzt-combobox prop:options={[{ value: '1', label: 'x' }]} on:openchange={event => event.currentTarget.value}><lzt-option value="1" disabled>x</lzt-option></lzt-combobox>
   <lzt-switch checked={on()} onChange={event => setOn(event.currentTarget.checked)}></lzt-switch>
+  <lzt-checkbox name="x" value="a" checked={on()} indeterminate={on()} onChange={event => setOn(event.currentTarget.checked)}></lzt-checkbox>
   <lzt-slider value={5} min={0} max={10} format={value => value.toFixed(1)}></lzt-slider>
   <lzt-dialog open={on()} label="x" prop:closedBy="any" onOpenChange={event => setOn(event.currentTarget.open)}></lzt-dialog>
   <lzt-tooltip><lzt-badge tone="warning">x</lzt-badge><span slot="content">x</span></lzt-tooltip>
