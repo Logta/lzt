@@ -651,7 +651,7 @@ confirm.addEventListener('openchange', event => {
 
 開いたときのフォーカスは、`autofocus` の付いた要素、本文の最初の操作、`footer` の最初の操作の順に探し、どれも無ければ「×」に移ります。本文のフォームを `footer` のボタンから送信するには、ボタンに `type="submit" form="フォームの id"` を付けます。`<form method="dialog">` では閉じません。
 
-開いている間、後ろのページはスクロールしません。`<html>` のインラインの `overflow` を `hidden` にし、スクロールバーが消えて空く幅は `padding-right` で埋めます。閉じるか、要素を取り除くと、元の指定に戻します。
+開いている間、後ろのページはスクロールしません。`<html>` のインラインの `overflow` を `hidden` にし、スクロールバーが消えて空く幅は `padding-right` で埋めます。`<html>` ではなく `<body>` だけに `overflow` を指定しているページでは、`<body>` の側で同じことをします。閉じるか、要素を取り除くと、元の指定に戻します。
 
 ### Tooltip
 
