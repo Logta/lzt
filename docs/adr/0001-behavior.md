@@ -26,7 +26,7 @@
 | Tooltip | `popover="manual"`、anchor positioning | 出すきっかけと消すきっかけ、説明としての関連付け |
 | Select | `<button>`、`popover`、anchor positioning | `listbox` / `option` の role、キーボード操作、文字での移動、フォーム連携 |
 | Combobox | `<input>`、`popover`、Zag.js(`@zag-js/combobox`、`@zag-js/vanilla`) | 候補の絞り込み、フォーム連携、Lit とのつなぎ |
-| Table | `display: grid` の行と `content-visibility: auto`([ADR 0003](0003-delivery.md#table-の決まり)) | `role`、行を押す操作、固定した見出しの高さの分のスクロール |
+| Table | `display: grid` の行と `content-visibility: auto`([ADR 0003](0003-delivery.md#table-の決まり)) | `role`、行を押す操作、固定した見出しの高さの分のスクロール、行を動かす操作(ポインターのイベントで書く。HTML の `draggable` は、タッチで動かないブラウザがある) |
 | Badge、Card、Icon | 振る舞いは無い | 見た目だけ([ADR 0003](0003-delivery.md)) |
 
 ## 比べた案

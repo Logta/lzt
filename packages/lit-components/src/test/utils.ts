@@ -5,6 +5,8 @@ import { commands, server, userEvent } from 'vitest/browser'
 declare module 'vitest/browser' {
   interface BrowserCommands {
     emulateMedia(media: Record<string, string>): Promise<void>
+    mouse(step: 'move' | 'down' | 'up', x?: number, y?: number): Promise<void>
+    touch(type: 'touchStart' | 'touchMove' | 'touchEnd', x?: number, y?: number): Promise<void>
   }
 }
 

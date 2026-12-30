@@ -37,3 +37,90 @@
   grid-template-columns: var(--columns);
   background-color: var(--_color-surface);
 }
+
+#body {
+  position: relative;
+}
+
+/* 行の並べ替え */
+
+.dragging {
+  cursor: grabbing;
+}
+
+/* 動かしている行の入る位置。色を強制する設定でも残るように、枠線で描く */
+#line {
+  position: absolute;
+  inset-inline: 0;
+  border-top: 2px solid var(--_color-accent);
+  pointer-events: none;
+  transition: top var(--_duration-fast) var(--_easing-standard);
+}
+
+#moves {
+  position: fixed;
+  display: flex;
+  flex-wrap: wrap;
+  box-sizing: border-box;
+  max-width: calc(100vw - 2 * var(--_space-sm));
+  margin: 0;
+  padding: var(--_space-xxs);
+  border: 1px solid var(--_color-border);
+  border-radius: var(--_radius-ui);
+  background-color: var(--_color-bg);
+  box-shadow: var(--_shadow-panel);
+}
+
+#moves button {
+  min-height: var(--_control-sm);
+  padding: var(--_space-xxs) var(--_space-sm);
+  border: 0;
+  border-radius: var(--_radius-ui);
+  background: none;
+  color: var(--_color-fg);
+  font: inherit;
+  font-size: var(--_text-sm);
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+#moves button:hover {
+  background-color: var(--_color-item-hover);
+}
+
+#moves button:focus-visible {
+  outline: 2px solid var(--_color-focus);
+  outline-offset: -2px;
+}
+
+#moves button[aria-disabled='true'] {
+  background: none;
+  color: var(--_color-fg-muted);
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+#status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #line {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  #line {
+    border-color: Highlight;
+  }
+
+  #moves button[aria-disabled='true'] {
+    color: GrayText;
+  }
+}

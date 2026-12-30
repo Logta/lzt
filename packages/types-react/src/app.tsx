@@ -57,7 +57,7 @@ export function Works() {
     <Combobox form="f"><Option value="1">x</Option></Combobox>
     <Dialog open={open} closedBy="any" onOpenChange={event => setOpen(event.currentTarget.open)}>x</Dialog>
     <Card padding="none"><Tooltip><Badge tone="warning">x</Badge></Tooltip></Card>
-    <Table label="x" columns="2fr 6rem" style={{ height: 300 }}>
+    <Table label="x" columns="2fr 6rem" style={{ height: 300 }} reorderable onRowMove={event => event.currentTarget.reorderable && event.detail.from + event.detail.to}>
       <TableRow slot="header"><TableHeader sort="none" align="end" colSpan={2} onSortChange={event => event.currentTarget.sort === event.detail.sort}>x</TableHeader></TableRow>
       <TableRow key="1" interactive current><TableHeader>x</TableHeader><TableCell align="end">1</TableCell></TableRow>
     </Table>

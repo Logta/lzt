@@ -43,6 +43,7 @@ select.addEventListener('change', event => { console.log(event.currentTarget.val
 | `align` | 中身を寄せる向き(Table のセル) | `start` / `center` / `end` | `start` |
 | `sort` | この列での行の順(Table の見出し。`aria-sort` と同じ) | `none` / `ascending` / `descending` | 指定なし(並べ替えられない) |
 | `current` | 今いる所(Table の行。`aria-current` と同じ) | 真偽値 | `false` |
+| `reorderable` | 利用者が行の順番を変えられる(Table) | 真偽値 | `false` |
 | `placeholder` | 未入力・未選択のときの表示 | 文字列 | 空文字列 |
 
 - 形と意味は分ける。`variant="danger"` のように、1つの属性に両方を持たせない
@@ -97,7 +98,7 @@ Button の既定は `variant="outline" tone="neutral"` にする。何も指定�
 - 利用者が操作したら、部品が自分で `value` や `open` を更新し、その後でイベントを出す
 - アプリがプロパティを変えたときは、イベントを出さない
 - アプリは、必要なら値を入れ直す。入れ直さなくても、部品は動き続ける
-- **例外は、Table の `sort`。** 部品は書き換えず、押されたことだけを `sortchange` で伝える。行を並べ替えるのはアプリなので、部品が先に印だけを変えると、行の順と食い違う
+- **例外は、Table の `sort` と行の順番。** 部品は書き換えず、`sortchange` と `rowmove` でアプリに頼む。行はアプリのものなので、部品が先に印だけを変えたり、行を動かしたりすると、アプリの持つ順と食い違う
 
 ### `disabled` と `loading`
 
@@ -121,6 +122,7 @@ Button の既定は `variant="outline" tone="neutral"` にする。何も指定�
 | `change` | 値が確定したとき | `Event` | `event.currentTarget.value` |
 | `openchange` | 利用者の操作で開閉した後 | `CustomEvent` | `event.detail.open` |
 | `sortchange` | Table の見出しを押したとき。値はまだ変わっていない | `CustomEvent` | `event.detail.sort`(次の向き) |
+| `rowmove` | Table の行を、利用者が動かし終えたとき。行はまだ動いていない | `CustomEvent` | `event.detail.from` と `event.detail.to`(動かす行を除いた並びでの位置) |
 
 `click`・`input`・`change` は、3つの版すべてで `onClick`・`onInput`・`onChange` と書ける。独自イベントは、版ごとに書き方が変わる。
 

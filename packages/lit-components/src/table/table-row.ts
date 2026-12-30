@@ -1,5 +1,5 @@
-import { css, html, unsafeCSS, type PropertyValues } from 'lit'
-import { customElement, property } from 'lit/decorators.js'
+import { css, html, nothing, svg, unsafeCSS, type PropertyValues } from 'lit'
+import { customElement, property, state } from 'lit/decorators.js'
 import { BaseElement } from '../utils/base-element.js'
 import { TableHeader } from './table-cell.js'
 import type { Table } from './table.js'
@@ -22,6 +22,13 @@ export class TableRow extends BaseElement {
   /** 今の行。詳細を開いている行などに付ける */
   @property({ type: Boolean })
   current = false
+
+  // Told by the table. The number is how many rows the header has, or which one of the others it is
+  @state()
+  private handle?: { kind: 'header' | 'button' | 'empty', number: number, name: string }
+
+  @state()
+  private isDragged = false
 
   constructor() {
     super()
@@ -62,13 +69,72 @@ export class TableRow extends BaseElement {
     this.querySelector<HTMLElement>(pressable)?.click()
   }
 
+  /** @internal Shows the column to move the rows by, which the table has if it is `reorderable`. */
+  showHandle(kind: 'header' | 'button' | 'empty' | undefined, number: number) {
+    const name = kind === 'button' ? this.name || `${number}行目` : ''
+    const { handle } = this
+    if (handle?.kind === kind && (!kind || (handle?.number === number && handle.name === name))) return
+    this.handle = kind && { kind, number, name }
+  }
+
+  /** @internal */
+  showDragged(isDragged: boolean) {
+    this.isDragged = isDragged
+  }
+
+  /** @internal */
+  showExpanded(isExpanded: boolean) {
+    this.handleButton?.setAttribute('aria-expanded', `${isExpanded}`)
+  }
+
+  /** @internal */
+  focusHandle() {
+    this.handleButton?.focus({ preventScroll: true })
+  }
+
+  /** @internal */
+  isHandle(node: EventTarget) {
+    return !!this.handleButton && node === this.handleButton
+  }
+
+  /** @internal */
+  get handleLabel() {
+    return `${this.handle?.name ?? ''} を移動`
+  }
+
+  private get handleButton() {
+    return this.renderRoot?.querySelector<HTMLElement>('#handle')
+  }
+
+  /** What the row is about: its header, or else its first cell. */
+  private get name() {
+    const cell = [...this.children].find(child => child instanceof TableHeader) ?? this.firstElementChild
+    return cell?.textContent?.replace(/\s+/g, ' ').trim() ?? ''
+  }
+
   private handleSlotchange = () => {
     (this.parentElement as Partial<Table> | null)?.countCells?.(this)
   }
 
   render() {
-    const classes = `${this.interactive ? 'interactive' : ''} ${this.current ? 'current' : ''}`
-    return html`<div class="${classes}"><slot @slotchange="${this.handleSlotchange}"></slot></div>`
+    const classes = `${this.interactive ? 'interactive' : ''} ${this.current ? 'current' : ''} ${this.isDragged ? 'dragged' : ''}`
+    return html`<div class="${classes}">${this.handle ? this.renderHandle(this.handle) : nothing}<slot @slotchange="${this.handleSlotchange}"></slot></div>`
+  }
+
+  private renderHandle({ kind, number }: { kind: string, number: number }) {
+    if (kind === 'header') {
+      return html`<span role="columnheader" aria-rowspan="${number > 1 ? number : nothing}" style="grid-row: span ${number}"><span class="text">移動</span></span>`
+    }
+    if (kind === 'empty') return html`<span role="cell"></span>`
+    return html`
+      <span role="cell">
+        <button id="handle" type="button" aria-label="${this.handleLabel}" aria-expanded="false">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            ${[4, 8, 12].map(y => svg`<circle cx="5.5" cy="${y}" r="1.25"></circle><circle cx="10.5" cy="${y}" r="1.25"></circle>`)}
+          </svg>
+        </button>
+      </span>
+    `
   }
 }
 

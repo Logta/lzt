@@ -192,10 +192,16 @@ if (event.isComposing || event.keyCode === 229) return
 | Tooltip | `tooltip` | Escape | 閉じる |
 | Table | `table` | (スクロールするとき)矢印、PageUp / PageDown、Home / End | スクロールする |
 | Table のソートできる見出し | `columnheader` の中の `button` | Enter、Space | 並べ替えをアプリに頼む |
+| Table の行を動かすボタン(`reorderable`) | `button` | Enter、Space | 「先頭へ」「上へ」「下へ」「末尾へ」を開く。もう一度押すと閉じる |
+| 行を動かすボタンを押して開いたもの | `group` の中の `button` | Enter、Space | 行を動かす。開いたままなので、続けて押せる |
+| | | Tab、Escape | 端のボタンから Tab で出るか、Escape で閉じ、行のボタンへ戻る |
+| 行をつかんでいる間 | — | Escape | 取り消す |
 
 Select のボタンの role を `combobox` にするのは、`button` では必須であることと選択中の値を伝えられないため。ネイティブの `<select>` も同じ role になる。
 
 Table は `grid` にしない。読むための表なので、セルの間を矢印キーで動く操作は要らない。スクロールする枠は、表の外側で名前の付いた `group` にし、フォーカスを受ける。行を押す操作は、行の中のリンクかボタンの代わりとしてポインターだけに付ける。
+
+Table の行を動かす操作には、ドラッグと、押すだけの操作の両方を付ける(WCAG 2.2 の [2.5.7](https://www.w3.org/TR/WCAG22/#dragging-movements))。キーボードの操作は、押すだけの操作が兼ねる。`menu` にしないのは、`menu` は選ぶと閉じるもので、続けて押す使い方に合わないため。端に着いたときの「上へ」などは `aria-disabled` にし、フォーカスを失わせない。結果は `role="status"` で「3行目に移動しました」と伝える。
 
 Combobox のフォーカスは入力欄に置いたままにし、強調した項目を `aria-activedescendant` で伝える。
 

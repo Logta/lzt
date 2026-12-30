@@ -1,15 +1,19 @@
-import { css, html, nothing, unsafeCSS } from 'lit'
+import { css, html, nothing, unsafeCSS, type PropertyValues } from 'lit'
 import { customElement, property, state } from 'lit/decorators.js'
 import { BaseElement } from '../utils/base-element.js'
+import { Reorder } from './reorder.js'
 import styles from './table.css?inline'
 import { TableRow } from './table-row.js'
 
 export { TableRow } from './table-row.js'
 export { TableCell, TableHeader } from './table-cell.js'
+export type { RowMoveEvent } from './reorder.js'
 export type { SortChangeEvent, TableAlign, TableSort } from './table-cell.js'
 
 /** A column that shares what is left would otherwise shrink until its text cannot be read. */
 const narrowest = '6rem'
+/** The column of the handles, which the app does not count. */
+const handleWidth = '2.5rem'
 
 /** 読むための表。行と列は `lzt-table-row` と `lzt-table-header` / `lzt-table-cell` で書く。 */
 @customElement('lzt-table')
@@ -26,6 +30,13 @@ export class Table extends BaseElement {
    */
   @property()
   columns = ''
+
+  /**
+   * 利用者が、本文の行を並べ替えられるようにする。行の先頭に、つかむためのボタンの列が出る。
+   * 部品は行を動かさず、`rowmove` でアプリに頼む。どれかの列で並べ替えている間は、ボタンを出さない
+   */
+  @property({ type: Boolean })
+  reorderable = false
 
   private firstRow?: TableRow
 
@@ -44,27 +55,41 @@ export class Table extends BaseElement {
   @state()
   private isScrollable = false
 
+  private reorder = new Reorder(this, id => this.byId(id), () => this.rowsOf('body'))
+
+  // The names of the rows, and the columns that sort
+  private contentObserver = new MutationObserver(() => this.updateHandles())
+
   // jsdom has none, and apps test their screens there
   private resizeObserver = globalThis.ResizeObserver && new ResizeObserver(() => this.checkSize())
 
   connectedCallback() {
     super.connectedCallback()
-    if (this.hasUpdated) this.observeSize()
+    if (!this.hasUpdated) return
+    this.observeSize()
+    this.observeContent()
   }
 
   disconnectedCallback() {
     super.disconnectedCallback()
     this.resizeObserver?.disconnect()
+    this.contentObserver.disconnect()
+    this.reorder.stop()
   }
 
   protected firstUpdated() {
     this.observeSize()
   }
 
-  protected updated() {
+  protected updated(changed: PropertyValues<this>) {
+    if (changed.has('reorderable') && (this.reorderable || changed.get('reorderable'))) {
+      this.observeContent()
+      this.updateHandles()
+    }
     // Every row is a grid of its own, which lines up because the widths do not depend on the content
     const widths = (this.columns ?? '').split(/\s+/).filter(Boolean).map(width => /^(\d*\.)?\d+[a-z]+$/.test(width) ? width : '1fr')
     while (widths.length < this.cellCount) widths.push('1fr')
+    if (this.reorderable) widths.unshift(handleWidth)
     const { style } = this.byId('content')
     style.setProperty('--columns', widths.map(width => width.endsWith('fr') ? `minmax(${narrowest}, ${width})` : width).join(' ') || 'none')
     style.minWidth = widths.length ? `calc(${widths.map(width => width.endsWith('fr') ? narrowest : width).join(' + ')})` : ''
@@ -76,6 +101,25 @@ export class Table extends BaseElement {
 
   private observeSize() {
     for (const id of ['scroll', 'content', 'head']) this.resizeObserver?.observe(this.byId(id))
+  }
+
+  private observeContent() {
+    this.contentObserver.disconnect()
+    if (!this.reorderable) return
+    this.contentObserver.observe(this, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['sort'] })
+  }
+
+  // The order of the user and the one of a column would be in the way of each other
+  private get isSorted() {
+    return this.rowsOf('head').some(row => row.querySelector(':scope > [sort=ascending], :scope > [sort=descending]'))
+  }
+
+  private updateHandles() {
+    const header = this.rowsOf('head')
+    const canMove = this.reorderable && !this.isSorted
+    if (!canMove) this.reorder.stop()
+    header.forEach((row, index) => row.showHandle(this.reorderable && !index ? 'header' : undefined, header.length))
+    this.rowsOf('body').forEach((row, index) => row.showHandle(canMove ? 'button' : this.reorderable ? 'empty' : undefined, index + 1))
   }
 
   private checkSize() {
@@ -98,6 +142,11 @@ export class Table extends BaseElement {
     return this.byId(id).querySelector('slot')!.assignedElements({ flatten: true }).filter(row => row instanceof TableRow)
   }
 
+  private updateBody = () => {
+    this.updateRows()
+    if (this.reorderable) this.reorder.rowsChanged()
+  }
+
   private updateRows = () => {
     const header = this.rowsOf('head')
     const body = this.rowsOf('body')
@@ -105,6 +154,7 @@ export class Table extends BaseElement {
     this.hasBody = body.length > 0
     this.firstRow = header[0] ?? body[0]
     this.countCells(this.firstRow)
+    if (this.reorderable) this.updateHandles()
   }
 
   /** @internal Called by every row, whose cells can come later. The first one says how many columns there are. */
@@ -124,9 +174,13 @@ export class Table extends BaseElement {
       >
         <div id="content" role="table" aria-label="${this.label || nothing}">
           <div id="head" role="rowgroup" ?hidden="${!this.hasHeader}"><slot name="header" @slotchange="${this.updateRows}"></slot></div>
-          <div id="body" role="rowgroup" ?hidden="${!this.hasBody}" @focusin="${this.revealFocused}"><slot @slotchange="${this.updateRows}"></slot></div>
+          <div id="body" role="rowgroup" ?hidden="${!this.hasBody}" @focusin="${this.revealFocused}">
+            <slot @slotchange="${this.updateBody}"></slot>
+            ${this.reorderable ? html`<div id="line" aria-hidden="true" hidden></div>` : nothing}
+          </div>
         </div>
       </div>
+      ${this.reorderable ? this.reorder.render() : nothing}
     `
   }
 }

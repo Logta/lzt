@@ -4,7 +4,7 @@ import { repeat } from 'lit/directives/repeat.js'
 import '../badge/badge'
 import '../button/button'
 import './table'
-import type { SortChangeEvent, TableSort } from './table'
+import type { RowMoveEvent, SortChangeEvent, TableSort } from './table'
 
 const meta: Meta = {
   title: 'Components/Table',
@@ -78,6 +78,32 @@ export const Sortable: Story = {
       </lzt-table>
     `
   })
+}
+
+/**
+ * 行の先頭のボタンをつかんで動かすか、押して「上へ」「下へ」などを選ぶ。部品は行を動かさず、アプリが並べ替える。
+ * 行の key には、並びの番号ではなく行の id を使う
+ */
+export const Reorderable: Story = {
+  render: () => stateful({ rows: Array.from({ length: 12 }, (_, i) => ({ ...papers[i % 3], id: i, title: `${papers[i % 3].title} ${i + 1}` })) }, ({ rows }, set) => html`
+    <lzt-table
+      label="読む順番"
+      columns="2fr 6rem 8rem"
+      style="max-height: 24rem"
+      reorderable
+      @rowmove=${({ detail: { from, to } }: RowMoveEvent) => {
+        const moved = rows.toSpliced(from, 1)
+        set({ rows: moved.toSpliced(to, 0, rows[from]) })
+      }}
+    >
+      <lzt-table-row slot="header">
+        <lzt-table-header>題名</lzt-table-header>
+        <lzt-table-header align="end">年</lzt-table-header>
+        <lzt-table-header>状態</lzt-table-header>
+      </lzt-table-row>
+      ${repeat(rows, paper => paper.id, paper => html`<lzt-table-row>${cells(paper)}</lzt-table-row>`)}
+    </lzt-table>
+  `)
 }
 
 /** 行の余白を押しても、題名のボタンを押したことになる。キーボードでは、題名のボタンを使う */
