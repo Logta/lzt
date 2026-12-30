@@ -16,10 +16,6 @@
       "types": "./dist/wc/button.d.ts",
       "import": "./dist/wc/button.js"
     },
-    "./wc/dropdown": {
-      "types": "./dist/wc/dropdown.d.ts",
-      "import": "./dist/wc/dropdown.js"
-    },
     "./wc/text-field": {
       "types": "./dist/wc/text-field.d.ts",
       "import": "./dist/wc/text-field.js"
@@ -79,10 +75,6 @@
     "./react/button": {
       "types": "./dist/react/button.d.ts",
       "import": "./dist/react/button.js"
-    },
-    "./react/dropdown": {
-      "types": "./dist/react/dropdown.d.ts",
-      "import": "./dist/react/dropdown.js"
     },
     "./react/text-field": {
       "types": "./dist/react/text-field.d.ts",

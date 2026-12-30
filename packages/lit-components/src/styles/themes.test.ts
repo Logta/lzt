@@ -4,7 +4,7 @@ import { tokens } from '../tokens'
 import publicTokens from './tokens.css?inline'
 import { axeViolations, emulate, mount, pointerAway, settle } from '../test/utils'
 import '../button/button'
-import '../dropdown/dropdown'
+import '../select/select'
 import '../switch/switch'
 import '../text-field/text-field'
 import '../textarea/textarea'
@@ -114,20 +114,20 @@ describe.each([
     const root = await mount(`
       <main data-lzt-theme="${theme}" style="background: ${page}">
         ${variants.map(attributes => `<lzt-button ${attributes}>Label</lzt-button>`).join('')}
-        <lzt-dropdown value="a"><lzt-dropdown-item value="a">Apple</lzt-dropdown-item><lzt-dropdown-item value="b">Banana</lzt-dropdown-item></lzt-dropdown>
+        <lzt-select label="Fruit" value="a"><lzt-option value="a">Apple</lzt-option><lzt-option value="b">Banana</lzt-option></lzt-select>
       </main>`)
     for (const host of root.querySelectorAll('lzt-button')) {
       background(host)
       await userEvent.hover(host)
       expect(await axeViolations(host)).toEqual([])
     }
-    const dropdown = root.querySelector('lzt-dropdown')!
-    dropdown.shadowRoot!.querySelector<HTMLElement>('.dropdown-trigger')!.click()
+    const select = root.querySelector('lzt-select')!
+    select.shadowRoot!.querySelector<HTMLElement>('#control')!.click()
     await settle()
-    const items = dropdown.shadowRoot!.querySelectorAll<HTMLElement>('.dropdown-item')
+    const items = select.shadowRoot!.querySelectorAll<HTMLElement>('[role=option]')
     items.forEach(item => { item.style.transition = 'none' })
     await userEvent.hover(items[1])
-    expect(await axeViolations(dropdown)).toEqual([])
+    expect(await axeViolations(select)).toEqual([])
   })
 })
 

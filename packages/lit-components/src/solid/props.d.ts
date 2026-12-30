@@ -16,7 +16,6 @@ import type { TextField } from '@logta/lzt/wc/text-field'
 import type { Textarea } from '@logta/lzt/wc/textarea'
 import type { Tooltip } from '@logta/lzt/wc/tooltip'
 
-/** 非推奨の Dropdown は含めない。 */
 export interface Elements {
   'lzt-badge': Badge
   'lzt-button': Button

@@ -1,6 +1,5 @@
 // 単体のバンドルに入れる部品。アプリは、部品ごとの入口から読み込む
 export { Button } from './button/button.js'
-export { Dropdown, DropdownItem } from './dropdown/dropdown.js'
 export { TextField } from './text-field/text-field.js'
 export { Textarea } from './textarea/textarea.js'
 export { Select } from './select/select.js'

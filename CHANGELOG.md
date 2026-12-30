@@ -4,7 +4,17 @@
 
 ## 未公開
 
-**非推奨の名前は、次の 0.2.0 で消える**([#133](https://github.com/Logta/lzt/issues/133))。Button の `label`・`button-click`・旧い `variant` と `size` の値と、`lzt-dropdown`・`lzt-dropdown-item`。書き換え方は README の [Button](https://github.com/Logta/lzt/blob/main/README.md#button) と [Dropdown](https://github.com/Logta/lzt/blob/main/README.md#dropdown非推奨) にある
+次の版は 0.2.0。旧い名前を消した、壊れる変更を含む。
+
+### 消したもの
+
+非推奨にしていた名前を消した([#133](https://github.com/Logta/lzt/issues/133))。**残っていても例外にはならず、見た目や操作が黙って変わる。** 上げる前に、アプリの中を探して書き換える。1つずつの対応は[移行ガイド](https://github.com/Logta/lzt/blob/main/docs/migration.md#02-に上げる旧い名前からの書き換え) にある
+
+- Button の `variant` の `default` / `primary` / `secondary` / `success` / `danger` → `variant` と `tone` に分ける(`primary` は `variant="solid" tone="accent"`)。残すと `outline` になる
+- Button の `size` の `small` / `medium` / `large` → `sm` / `md` / `lg`。残すと `md` になる
+- Button の `label` → 中身に書く。残すと、文言の無いボタンになる
+- Button の `button-click`(React は `onButtonClick`)→ `click`(`onClick`)。残すと呼ばれない
+- `lzt-dropdown` / `lzt-dropdown-item` と、入口の `wc/dropdown`・`react/dropdown` → `lzt-select` / `lzt-option`
 
 ### 見た目が変わるもの
 
@@ -62,7 +72,7 @@
 
 - パッケージ名が `@lzt/lit-components` から `@logta/lzt` に変わった。まとめて読み込む入口は無くなり、部品ごとに読み込む
 - **`variant` を指定していない Button は、灰色の塗りから枠線に変わる。** 前の見た目を残すには `variant="solid"` を付ける
-- Button の `label`・`button-click`・旧い `variant` と `size` の値、`lzt-dropdown` は非推奨。今は動く。書き換え方は [README](https://github.com/Logta/lzt/blob/main/README.md#コンポーネント) にある
+- Button の `label`・`button-click`・旧い `variant` と `size` の値、`lzt-dropdown` は非推奨。今は動く。書き換え方は[移行ガイド](https://github.com/Logta/lzt/blob/main/docs/migration.md#02-に上げる旧い名前からの書き換え) にある
 
 ### 確かめていないこと
 

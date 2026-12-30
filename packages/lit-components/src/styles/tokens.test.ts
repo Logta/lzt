@@ -5,7 +5,7 @@ import publicTokens from './tokens.css?inline'
 import { colorRows, contrast, fixedRows, fromHex, pairRows, tokensDoc } from '../test/tokens-doc'
 import { axeViolations, mount, pointerAway, settle } from '../test/utils'
 import '../button/button'
-import '../dropdown/dropdown'
+import '../select/select'
 
 const variants = ['solid', 'outline', 'ghost'] as const
 const tones = ['neutral', 'accent', 'danger', 'success'] as const
@@ -40,15 +40,15 @@ beforeEach(async () => {
 const buttons = () => mount(`<div>${combinations.map(({ variant, tone, name }) =>
   `<lzt-button variant="${variant}" tone="${tone}">${name}</lzt-button>`).join('')}</div>`)
 
-async function openDropdown() {
-  const dropdown = await mount(`
-    <lzt-dropdown value="a">
-      <lzt-dropdown-item value="a">Apple</lzt-dropdown-item>
-      <lzt-dropdown-item value="b">Banana</lzt-dropdown-item>
-    </lzt-dropdown>`)
-  shadow(dropdown, '.dropdown-trigger').click()
+async function openSelect() {
+  const select = await mount(`
+    <lzt-select label="Fruit" value="a">
+      <lzt-option value="a">Apple</lzt-option>
+      <lzt-option value="b">Banana</lzt-option>
+    </lzt-select>`)
+  shadow(select, '#control').click()
   await settle()
-  return dropdown
+  return select
 }
 
 /** The [background, text, border] of each combination at rest and while hovered. */
@@ -94,18 +94,20 @@ describe('tokens: defaults without any --lzt-* value', () => {
     })
   })
 
-  it('colors the dropdown', async () => {
-    const dropdown = await openDropdown()
-    expect(styleOf(shadow(dropdown, '.dropdown-trigger')).borderTopColor).toBe(rgb('#2563eb'))
-    expect(styleOf(shadow(dropdown, '.dropdown-trigger-label')).color).toBe(rgb('#111827'))
-    expect(styleOf(shadow(dropdown, '.dropdown-content')).backgroundColor).toBe(rgb('#ffffff'))
-    const [selected, other] = dropdown.shadowRoot!.querySelectorAll<HTMLElement>('.dropdown-item')
+  it('colors the select and its list', async () => {
+    const select = await openSelect()
+    expect(styleOf(shadow(select, '#control')).borderTopColor).toBe(rgb('#6b7280'))
+    expect(styleOf(shadow(select, '.value')).color).toBe(rgb('#111827'))
+    expect(styleOf(shadow(select, '#list')).backgroundColor).toBe(rgb('#ffffff'))
+    const [selected, other] = select.shadowRoot!.querySelectorAll<HTMLElement>('[role=option]')
+    // The list opens with the focus on the selected option, which then looks like a hovered one
+    other.focus()
     expect([styleOf(selected).backgroundColor, styleOf(selected).color]).toEqual([rgb('#eff6ff'), rgb('#2563eb')])
     expect(styleOf(other).color).toBe(rgb('#111827'))
   })
 
-  it('has no accessibility violations in the open dropdown', async () => {
-    expect(await axeViolations(await openDropdown())).toEqual([])
+  it('has no accessibility violations in the open list', async () => {
+    expect(await axeViolations(await openSelect())).toEqual([])
   })
 })
 
@@ -150,15 +152,17 @@ describe('tokens: values given by the app', () => {
     }
   })
 
-  it('uses each color token for its role in the dropdown and the focus ring', async () => {
+  it('uses each color token for its role in the list and the focus ring', async () => {
     giveAll()
-    const dropdown = await openDropdown()
-    const trigger = styleOf(shadow(dropdown, '.dropdown-trigger'))
-    expect([trigger.backgroundColor, trigger.borderTopColor]).toEqual([given('bg'), given('focus')])
-    expect(styleOf(shadow(dropdown, '.dropdown-trigger-label')).color).toBe(given('fg'))
-    const content = styleOf(shadow(dropdown, '.dropdown-content'))
+    const select = await openSelect()
+    const trigger = styleOf(shadow(select, '#control'))
+    expect([trigger.backgroundColor, trigger.borderTopColor]).toEqual([given('bg'), given('border-strong')])
+    expect(styleOf(shadow(select, '.value')).color).toBe(given('fg'))
+    const content = styleOf(shadow(select, '#list'))
     expect([content.backgroundColor, content.borderTopColor]).toEqual([given('bg'), given('border')])
-    const [selected, other] = dropdown.shadowRoot!.querySelectorAll<HTMLElement>('.dropdown-item')
+    const [selected, other] = select.shadowRoot!.querySelectorAll<HTMLElement>('[role=option]')
+    // The list opens with the focus on the selected option, which then looks like a hovered one
+    other.focus()
     expect([styleOf(selected).backgroundColor, styleOf(selected).color]).toEqual([given('accent-soft'), given('accent')])
     expect(styleOf(other).color).toBe(given('fg'))
     await userEvent.hover(page.getByRole('option', { name: 'Banana' }))
@@ -197,20 +201,20 @@ describe('tokens: values given by the app', () => {
     expect(button.backgroundColor).toBe(rgb('#2563eb'))
     expect(button.color).toBe(rgb('#ffffff'))
 
-    const dropdown = await openDropdown()
-    expect(getComputedStyle(shadow(dropdown, '.dropdown-content')).boxShadow).not.toBe('none')
+    const select = await openSelect()
+    expect(getComputedStyle(shadow(select, '#list')).boxShadow).not.toBe('none')
   })
 })
 
 // The outline of an item is drawn inside it, so it has to stand out from the hover background (WCAG 1.4.11)
-describe('tokens: a dropdown item that is hovered and keyboard focused', () => {
+describe('tokens: an option that is hovered and keyboard focused', () => {
   it.each([
     ['without any token', ''],
     ['with the documented defaults set', '--lzt-color-bg: #ffffff; --lzt-color-surface-strong: #e5e7eb; --lzt-color-focus: #2563eb']
   ])('keeps its focus outline at 3:1 %s', async (_, declarations) => {
     if (declarations) addRootStyle(declarations)
-    const dropdown = await openDropdown()
-    const [, item] = dropdown.shadowRoot!.querySelectorAll<HTMLElement>('.dropdown-item')
+    const select = await openSelect()
+    const [, item] = select.shadowRoot!.querySelectorAll<HTMLElement>('[role=option]')
     await userEvent.hover(page.getByRole('option', { name: 'Banana' }))
     await userEvent.keyboard('{ArrowDown}')
     expect([item.matches(':hover'), item.matches(':focus-visible')]).toEqual([true, true])
@@ -220,8 +224,8 @@ describe('tokens: a dropdown item that is hovered and keyboard focused', () => {
   })
 
   it('looks as it did before the tokens without any token', async () => {
-    const dropdown = await openDropdown()
-    const [, item] = dropdown.shadowRoot!.querySelectorAll<HTMLElement>('.dropdown-item')
+    const select = await openSelect()
+    const [, item] = select.shadowRoot!.querySelectorAll<HTMLElement>('[role=option]')
     await userEvent.hover(page.getByRole('option', { name: 'Banana' }))
     expect(styleOf(item).backgroundColor).toBe(rgb('#f3f4f6'))
   })
