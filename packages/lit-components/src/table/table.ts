@@ -60,8 +60,16 @@ export class Table extends BaseElement {
   // The names of the rows, and the columns that sort
   private contentObserver = new MutationObserver(() => this.updateHandles())
 
-  // jsdom has none, and apps test their screens there
-  private resizeObserver = globalThis.ResizeObserver && new ResizeObserver(() => this.checkSize())
+  private sizeFrame = 0
+
+  // jsdom has none, and apps test their screens there.
+  // Not at once: Firefox reports an error to the page if the layout is read here while rows come into view
+  private resizeObserver = globalThis.ResizeObserver && new ResizeObserver(() => {
+    this.sizeFrame ||= requestAnimationFrame(() => {
+      this.sizeFrame = 0
+      this.checkSize()
+    })
+  })
 
   connectedCallback() {
     super.connectedCallback()
@@ -73,6 +81,8 @@ export class Table extends BaseElement {
   disconnectedCallback() {
     super.disconnectedCallback()
     this.resizeObserver?.disconnect()
+    cancelAnimationFrame(this.sizeFrame)
+    this.sizeFrame = 0
     this.contentObserver.disconnect()
     this.reorder.stop()
   }
