@@ -53,6 +53,19 @@ describe('lzt-table', () => {
     await expect.element(page.getByRole('table', { name: '本の一覧' })).toBeVisible()
   })
 
+  it.each([
+    ['no styles', ''],
+    ['the reset of Tailwind', '@layer base { * { box-sizing: border-box; margin: 0; padding: 0; border: 0 solid } }']
+  ])('keeps the space and the lines of its cells in an app with %s', async (_, styles) => {
+    const root = await show(`<div><style>${styles}</style>${table(row('A'))}</div>`)
+    const looks = (selector: string) => [...root.querySelectorAll(selector)].map(cell => {
+      const { padding, borderBottomWidth } = getComputedStyle(cell)
+      return `${padding} / ${borderBottomWidth}`
+    })
+    expect(looks('[slot=header] > *')).toEqual(Array(3).fill('8px 12px / 1px'))
+    expect(looks('lzt-table-row:not([slot]) > *')).toEqual(Array(3).fill('8px 12px / 0px'))
+  })
+
   describe('columns', () => {
     it('line up in all rows, whatever they contain', async () => {
       const host = await show(`<div style="width: 800px">${table(row('短い') + row('とても長い題名'.repeat(20)))}</div>`).then(root => root.firstElementChild!)
