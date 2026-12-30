@@ -2,12 +2,15 @@ import React from 'react'
 import { createComponent } from '@lit/react'
 import {
   Table as TableElement, TableCell as TableCellElement, TableHeader as TableHeaderElement, TableRow as TableRowElement,
-  type SortChangeEvent, type TableAlign, type TableSort
+  type RowMoveEvent, type SortChangeEvent, type TableAlign, type TableSort
 } from './table.js'
 
 export interface TableProps extends React.HTMLAttributes<TableElement> {
   label?: string
   columns?: string
+  reorderable?: boolean
+  /** 利用者が行を動かすと呼ばれる。部品は行を動かさないので、アプリが並べ替える */
+  onRowMove?: (event: RowMoveEvent & { currentTarget: TableElement }) => void
 }
 
 export interface TableRowProps extends React.HTMLAttributes<TableRowElement> {
@@ -31,7 +34,10 @@ export interface TableCellProps extends React.HTMLAttributes<TableCellElement> {
 export const Table = createComponent({
   tagName: 'lzt-table',
   elementClass: TableElement,
-  react: React
+  react: React,
+  events: {
+    onRowMove: 'rowmove'
+  }
 }) as unknown as React.ForwardRefExoticComponent<TableProps & React.RefAttributes<TableElement>>
 
 export const TableRow = createComponent({

@@ -1,5 +1,5 @@
 // Loads the built package by its public names, as an app would. Run `pnpm build` first.
-import { createElement } from 'react'
+import { createElement, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import { describe, expect, it } from 'vitest'
@@ -316,5 +316,42 @@ describe('built package', () => {
 
     expect(packages).toContain('react')
     expect([...new Set(packages)].filter(name => !declared.includes(name))).toEqual([])
+  })
+
+  it('lets React move the rows of a table, with the focus on the same one', async () => {
+    const { Table, TableCell, TableRow } = await import('@logta/lzt/react/table')
+    const container = document.body.appendChild(document.createElement('div'))
+    const root = createRoot(container)
+    function App() {
+      const [rows, setRows] = useState(['a', 'b', 'c'])
+      return createElement(Table, {
+        label: 'x', reorderable: true,
+        onRowMove: ({ detail: { from, to } }) => setRows(rows.toSpliced(from, 1).toSpliced(to, 0, rows[from]))
+      }, rows.map(row => createElement(TableRow, { key: row }, createElement(TableCell, null, row))))
+    }
+    flushSync(() => root.render(createElement(App)))
+    const frame = () => new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve)))
+    await frame()
+    const table = container.querySelector('lzt-table')!
+    const [first, , last] = table.children
+    const handle = first.shadowRoot!.querySelector<HTMLElement>('#handle')!
+    const { x, y } = handle.getBoundingClientRect()
+    // The browser knows no such pointer to capture
+    table.shadowRoot!.querySelector('#scroll')!.setPointerCapture = () => {}
+    const send = (type: string, clientY: number) => handle.dispatchEvent(new PointerEvent(type, { bubbles: true, composed: true, isPrimary: true, clientX: x, clientY }))
+    send('pointerdown', y)
+    send('pointermove', y + 20)
+    send('pointerup', last.getBoundingClientRect().bottom)
+    await frame()
+    expect(table.textContent).toBe('bca')
+    expect([table.children[2], document.activeElement, first.shadowRoot!.activeElement]).toEqual([first, first, handle])
+
+    handle.click()
+    await frame()
+    ;[...table.shadowRoot!.querySelectorAll<HTMLElement>('#moves button')].find(button => button.textContent === '上へ')!.click()
+    await frame()
+    expect([table.textContent, table.children[1]]).toEqual(['bac', first])
+    root.unmount()
+    container.remove()
   })
 })

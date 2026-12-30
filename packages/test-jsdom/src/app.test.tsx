@@ -90,6 +90,22 @@ describe('an app that is tested without a browser', () => {
     expect(onClick).toHaveBeenCalledOnce()
   })
 
+  it('moves a row of a table by its buttons', async () => {
+    const onRowMove = vi.fn()
+    const { host } = await show(
+      <Table label="順番" reorderable onRowMove={event => onRowMove(event.detail)}>
+        <TableRow><TableHeader>a</TableHeader></TableRow>
+        <TableRow><TableHeader>b</TableHeader></TableRow>
+      </Table>
+    )
+    await act(async () => { await new Promise(resolve => setTimeout(resolve)) })
+    const handle = host.children[1].shadowRoot!.querySelector('button')!
+    expect(handle.getAttribute('aria-label')).toBe('b を移動')
+    await act(async () => { fireEvent.click(handle); await new Promise(resolve => setTimeout(resolve)) })
+    fireEvent.click([...host.shadowRoot!.querySelectorAll('button')].find(button => button.textContent === '上へ')!)
+    expect(onRowMove.mock.calls).toEqual([[{ from: 1, to: 0 }]])
+  })
+
   it('renders a closed dialog again', async () => {
     const { rerender, container } = render(<Dialog label="確認" open={false}>中身</Dialog>)
     const host = container.firstElementChild as Element

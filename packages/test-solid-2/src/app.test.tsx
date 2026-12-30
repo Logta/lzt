@@ -1,16 +1,18 @@
 /// <reference types="@logta/lzt/solid/v2" />
-import { createSignal, flush } from 'solid-js'
+import { createSignal, For, flush } from 'solid-js'
 import { render, type JSX } from '@solidjs/web'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Button } from '@logta/lzt/wc/button'
 import type { Dialog } from '@logta/lzt/wc/dialog'
 import type { Select } from '@logta/lzt/wc/select'
 import type { Switch } from '@logta/lzt/wc/switch'
+import type { Table } from '@logta/lzt/wc/table'
 import type { TextField } from '@logta/lzt/wc/text-field'
 import '@logta/lzt/wc/button'
 import '@logta/lzt/wc/dialog'
 import '@logta/lzt/wc/select'
 import '@logta/lzt/wc/switch'
+import '@logta/lzt/wc/table'
 import '@logta/lzt/wc/text-field'
 
 let dispose = () => {}
@@ -18,7 +20,7 @@ let dispose = () => {}
 /** 部品の描画は非同期なので、終わるまで待つ */
 const settle = async () => {
   flush()
-  for (const element of document.querySelectorAll<Button>('lzt-button, lzt-dialog, lzt-select, lzt-switch, lzt-text-field')) await element.updateComplete
+  for (const element of document.querySelectorAll<Button>('lzt-button, lzt-dialog, lzt-select, lzt-switch, lzt-table, lzt-table-row, lzt-text-field')) await element.updateComplete
 }
 
 const show = async <E extends HTMLElement>(app: () => JSX.Element, tag: string) => {
@@ -135,5 +137,27 @@ describe('an app of Solid 2', () => {
     setName('cc')
     await settle()
     expect(host.getAttribute('name')).toBe('cc')
+  })
+
+  it('moves the rows of a table when it is asked to, and keeps their elements', async () => {
+    const [rows, setRows] = createSignal(['a', 'b', 'c'])
+    const { host } = await show<Table>(() => (
+      <lzt-table label="順番" columns="1fr" reorderable={true} onRowMove={({ detail: { from, to } }) => setRows(rows().toSpliced(from, 1).toSpliced(to, 0, rows()[from]))}>
+        <For each={rows()}>{row => <lzt-table-row><lzt-table-cell>{row}</lzt-table-cell></lzt-table-row>}</For>
+      </lzt-table>
+    ), 'lzt-table')
+    await settle()
+    const [first] = host.children
+    const handle = first.shadowRoot!.querySelector<HTMLElement>('#handle')!
+    for (const [text, order] of [['下へ', 'bac'], ['末尾へ', 'bca'], ['先頭へ', 'abc']]) {
+      // happy-dom tells of the new rows while they are still moving, which closes the buttons
+      if (handle.getAttribute('aria-expanded') === 'false') handle.click()
+      await settle()
+      const buttons = [...host.shadowRoot!.querySelectorAll<HTMLElement>('#moves button')]
+      buttons.find(button => button.textContent === text)!.click()
+      await settle()
+      expect([rows().join(''), host.textContent]).toEqual([order, order])
+      expect(host.children[order.indexOf('a')]).toBe(first)
+    }
   })
 })
