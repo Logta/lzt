@@ -75,6 +75,7 @@ describe('lzt-tooltip', () => {
     it('stays for the focus when the pointer leaves', async () => {
       const { el, trigger, root } = await render()
       await userEvent.keyboard('{Tab}')
+      expect(document.activeElement?.id).toBe('trigger')
       await userEvent.hover(trigger)
       await userEvent.hover(root.querySelector('#after')!)
       await later(300)
@@ -118,7 +119,7 @@ describe('lzt-tooltip', () => {
       const dialog = root.querySelector('lzt-dialog')!
       const el = root.querySelector('lzt-tooltip')!
       await userEvent.keyboard('{Tab}')
-      expect(shown(el)).toBe(true)
+      expect([document.activeElement?.id, shown(el)]).toEqual(['trigger', true])
       await userEvent.keyboard('{Escape}')
       await settle()
       expect([shown(el), dialog.open]).toEqual([false, true])
@@ -130,6 +131,7 @@ describe('lzt-tooltip', () => {
     it('ignores the keys of an input method', async () => {
       const { el } = await render()
       await userEvent.keyboard('{Tab}')
+      expect(document.activeElement?.id).toBe('trigger')
       for (const init of [{ isComposing: true }, { keyCode: 229 }]) {
         document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, ...init }))
       }
@@ -178,7 +180,7 @@ describe('lzt-tooltip', () => {
       await settle()
       const el = root.querySelector('lzt-tooltip')!
       await userEvent.keyboard('{Tab}')
-      expect(shown(el)).toBe(true)
+      expect([document.activeElement?.id, shown(el)]).toEqual(['trigger', true])
       return [root.querySelector('#trigger')!, tip(el)].map(element => element.getBoundingClientRect())
     }
 
@@ -207,6 +209,7 @@ describe('lzt-tooltip', () => {
       await page.viewport(320, 500)
       const root = await mount(`<main style="padding-top: 200px; text-align: right"><lzt-tooltip><button id="trigger">x</button><span slot="content">${'long text '.repeat(20)}</span></lzt-tooltip></main>`)
       await userEvent.keyboard('{Tab}')
+      expect(document.activeElement?.id).toBe('trigger')
       const { left, right } = tip(root.querySelector('lzt-tooltip')!).getBoundingClientRect()
       expect(left).toBeGreaterThanOrEqual(8)
       expect(right).toBeLessThanOrEqual(312)
@@ -226,7 +229,7 @@ describe('lzt-tooltip', () => {
     expect(shown(el)).toBe(false)
     document.querySelector<HTMLElement>('#after')!.focus()
     await userEvent.keyboard('{Shift>}{Tab}{/Shift}')
-    expect(shown(el)).toBe(true)
+    expect([document.activeElement?.id, shown(el)]).toEqual(['trigger', true])
   })
 
   it.each(['light', 'dark'])('has no accessibility violations: %s', async theme => {
@@ -236,7 +239,7 @@ describe('lzt-tooltip', () => {
     root.dataset.lztTheme = theme
     expect(await axeViolations(root)).toEqual([])
     await userEvent.keyboard('{Tab}')
-    expect(shown(el)).toBe(true)
+    expect([document.activeElement?.id, shown(el)]).toEqual(['trigger', true])
     expect(await axeViolations(root)).toEqual([])
   })
 })

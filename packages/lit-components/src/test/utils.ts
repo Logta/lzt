@@ -21,8 +21,14 @@ export const settle = () => new Promise<void>(resolve => setTimeout(resolve, 0))
 
 /** Replaces the page content with the given markup and returns its first element. */
 export async function mount<T extends Element = HTMLElement>(markup: string): Promise<T> {
-  // Firefox keeps the bubble of a validation error over the page until the field loses the focus, and it takes the clicks
-  if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+  // The focus leaves the old content by a script, for 2 browsers.
+  // Firefox keeps the bubble of a validation error over the page until the field loses the focus, and it takes the clicks.
+  // WebKit lets the Tab key start from an element that is gone, if it was in a shadow root and the browser itself took
+  // the focus from it, as from a hidden one: the key would leave the page until a script moves the focus
+  document.body.tabIndex = -1
+  document.body.focus({ preventScroll: true })
+  document.body.blur()
+  document.body.removeAttribute('tabindex')
   document.body.innerHTML = markup
   await settle()
   return document.body.firstElementChild as T
