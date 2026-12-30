@@ -5,7 +5,9 @@ import styles from './form-control.css?inline'
 
 export type FieldSize = 'sm' | 'md' | 'lg'
 
-type NativeControl = HTMLInputElement | HTMLTextAreaElement | HTMLButtonElement
+type TextControl = HTMLInputElement | HTMLTextAreaElement
+type NativeControl = TextControl | HTMLButtonElement
+type SelectionDirection = 'forward' | 'backward' | 'none'
 
 /** Text that a wrapping <label> gives, without the content of the controls inside it. */
 function labelText(label: Node, control: Element) {
@@ -312,6 +314,9 @@ export abstract class FormControlElement extends BaseElement {
 export abstract class TextControlElement extends FormControlElement {
   private currentValue = ''
 
+  // What the app did to the selection before there was a native control
+  private pendingSelection: ((control: TextControl) => void)[] = []
+
   @property()
   placeholder = ''
 
@@ -340,6 +345,66 @@ export abstract class TextControlElement extends FormControlElement {
   set value(value: string) {
     this.currentValue = `${value ?? ''}`
     this.syncValue()
+  }
+
+  /** 選択範囲の始まり。何も選んでいないときは、カーソルの位置。`email` や `number` では、ネイティブと同じく使えない */
+  get selectionStart(): number | null {
+    return this.textControl?.selectionStart ?? null
+  }
+
+  set selectionStart(position: number | null) {
+    this.changeSelection(control => { control.selectionStart = position })
+  }
+
+  /** 選択範囲の終わり */
+  get selectionEnd(): number | null {
+    return this.textControl?.selectionEnd ?? null
+  }
+
+  set selectionEnd(position: number | null) {
+    this.changeSelection(control => { control.selectionEnd = position })
+  }
+
+  /** 選択した向き */
+  get selectionDirection(): SelectionDirection | null {
+    return this.textControl?.selectionDirection ?? null
+  }
+
+  set selectionDirection(direction: SelectionDirection | null) {
+    this.changeSelection(control => { control.selectionDirection = direction as SelectionDirection })
+  }
+
+  /** 選択範囲を決める。始まりと終わりを同じにすると、カーソルがそこに移る */
+  setSelectionRange(start: number | null, end: number | null, direction?: SelectionDirection) {
+    this.changeSelection(control => control.setSelectionRange(start, end, direction))
+  }
+
+  /** 文字をすべて選ぶ */
+  select() {
+    this.changeSelection(control => control.select())
+  }
+
+  /** Straight to the native control: through delegatesFocus, Chromium selects the whole text. */
+  focus(options?: FocusOptions) {
+    if (this.textControl) this.textControl.focus(options)
+    else super.focus(options)
+  }
+
+  private get textControl() {
+    return this.control as TextControl | null
+  }
+
+  private changeSelection(change: (control: TextControl) => void) {
+    if (this.textControl) change(this.textControl)
+    else this.pendingSelection.push(change)
+  }
+
+  protected updated(changed: PropertyValues<this>) {
+    super.updated(changed)
+    for (const change of this.pendingSelection.splice(0)) {
+      // The app cannot catch what the native control says about its type anymore
+      try { change(this.textControl!) } catch { /* as if not called */ }
+    }
   }
 
   protected get formValue() {

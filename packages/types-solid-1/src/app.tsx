@@ -47,4 +47,8 @@ export const fails = () => <>
   <lzt-button onOpenChange={() => {}}>x</lzt-button>
   {/* @ts-expect-error メソッド */}
   <lzt-text-field checkValidity={() => true}></lzt-text-field>
+  {/* @ts-expect-error 選択範囲は ref で扱う */}
+  <lzt-text-field prop:selectionStart={1}></lzt-text-field>
 </>
+
+export const insert = () => field?.setSelectionRange(field.selectionStart, field.selectionEnd)

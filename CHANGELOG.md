@@ -10,6 +10,7 @@
 
 ### 加えたもの
 
+- TextField と Textarea の `selectionStart` / `selectionEnd` / `selectionDirection`、`setSelectionRange()`、`select()`([#131](https://github.com/Logta/lzt/issues/131))。併せて、アプリが `focus()` を呼んだときに、文字がすべて選ばれないようにした。ネイティブの入力欄と同じ動きになる
 - Icon(`<lzt-icon name="plus">`)。Lucide の図形のうち、アプリが使う45種類を含む。`lucide-react` や `lucide-solid` からの置き換え方は[移行ガイド](https://github.com/Logta/lzt/blob/main/docs/migration.md#icon) にある
 
 ## 0.1.0-beta.3 (2026-12-27)
