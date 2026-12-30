@@ -13,6 +13,47 @@ function findFocused() {
   return element as HTMLElement | null
 }
 
+// A modal dialog keeps the page from being operated, but not from being scrolled
+const openDialogs = new Set<Dialog>()
+let unlockPage: (() => void) | undefined
+
+/** Stops the scrolling of the page, and gives back what puts the inline styles of the app back. */
+function lockPage() {
+  const root = document.documentElement
+  const { body } = document
+  const visible = (element: Element) => {
+    const { overflowX, overflowY } = getComputedStyle(element)
+    return overflowX === 'visible' && overflowY === 'visible'
+  }
+  // The page scrolls by the overflow of the body if only the body has one. It would become a scroll
+  // container of its own once the root has one too, and the page would jump to the top.
+  const scroller = visible(root) && !visible(body) ? body : root
+  const { overflow } = scroller.style
+  const { paddingRight } = root.style
+  // Not clientWidth, which grows even if scrollbar-gutter keeps the room of the scrollbar
+  const width = () => root.getBoundingClientRect().width
+  const before = width()
+  scroller.style.overflow = 'hidden'
+  const scrollbar = width() - before
+  if (scrollbar > 0) root.style.paddingRight = `calc(${getComputedStyle(root).paddingRight} + ${scrollbar}px)`
+  return () => {
+    scroller.style.overflow = overflow
+    root.style.paddingRight = paddingRight
+  }
+}
+
+function holdPage(dialog: Dialog) {
+  openDialogs.add(dialog)
+  unlockPage ??= lockPage()
+}
+
+function releasePage(dialog: Dialog) {
+  openDialogs.delete(dialog)
+  if (openDialogs.size > 0) return
+  unlockPage?.()
+  unlockPage = undefined
+}
+
 @customElement('lzt-dialog')
 export class Dialog extends BaseElement {
   static styles = [...BaseElement.styles, css`${unsafeCSS(styles)}`]
@@ -58,7 +99,7 @@ export class Dialog extends BaseElement {
   set open(open: boolean) {
     this.isOpen = !!open
     // Not later with the rendering, so that the app can move the focus elsewhere right away
-    if (!this.isOpen) this.dialog?.close?.()
+    if (!this.isOpen) this.close()
   }
 
   private get dialog() {
@@ -67,6 +108,11 @@ export class Dialog extends BaseElement {
 
   private get body() {
     return this.renderRoot.querySelector<HTMLElement>('#body')!
+  }
+
+  private close() {
+    this.dialog?.close?.()
+    releasePage(this)
   }
 
   connectedCallback() {
@@ -78,8 +124,9 @@ export class Dialog extends BaseElement {
   disconnectedCallback() {
     super.disconnectedCallback()
     this.resizeObserver?.disconnect()
-    if (!this.dialog?.open) return
-    this.dialog.close()
+    const wasOpen = this.dialog?.open
+    this.close()
+    if (!wasOpen) return
     // The browser gives the focus back only while the dialog is in the page
     if (document.activeElement === document.body) this.opener?.focus()
   }
@@ -89,6 +136,7 @@ export class Dialog extends BaseElement {
     if (!this.isConnected || !this.isOpen || dialog.open) return
     this.opener = findFocused()
     dialog.showModal()
+    holdPage(this)
     this.observeSize()
     void this.moveFocusIn()
   }
