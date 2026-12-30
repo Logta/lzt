@@ -52,6 +52,9 @@ export class TableRow extends BaseElement {
   }
 
   protected updated(changed: PropertyValues<this>) {
+    // Not as an attribute in the template, which the content security policy of an app can forbid
+    const header = this.renderRoot.querySelector<HTMLElement>('[role=columnheader]')
+    if (header) header.style.gridRow = `span ${this.handle?.number ?? 1}`
     if (!changed.has('current')) return
     if (this.current) this.setAttribute('aria-current', 'true')
     else if (changed.get('current')) this.removeAttribute('aria-current')
@@ -123,7 +126,7 @@ export class TableRow extends BaseElement {
 
   private renderHandle({ kind, number }: { kind: string, number: number }) {
     if (kind === 'header') {
-      return html`<span role="columnheader" aria-rowspan="${number > 1 ? number : nothing}" style="grid-row: span ${number}"><span class="text">移動</span></span>`
+      return html`<span role="columnheader" aria-rowspan="${number > 1 ? number : nothing}"><span class="text">移動</span></span>`
     }
     if (kind === 'empty') return html`<span role="cell"></span>`
     return html`

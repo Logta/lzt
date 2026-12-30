@@ -314,6 +314,10 @@ pnpm add https://github.com/Logta/lzt/releases/download/v0.1.0-beta.3/logta-lzt-
 
 読み込みを忘れた `<lzt-*>` は、エラーを出さずに中身だけが表示されます。`lzt-option` は、`wc/select` か `wc/combobox` を読み込めば使えます。
 
+### Content Security Policy
+
+インラインのスタイルを禁じる CSP(`style-src 'self'`)のアプリでも、すべての部品が動きます。`'unsafe-inline'` も `style-src-attr` も要りません。部品の CSS はスクリプトから入れるので、CSP の対象になりません。スクリプトの側も、`'unsafe-inline'` と `'unsafe-eval'` を使いません。
+
 ### 1. Vanilla JavaScript / HTML (Web Components)
 
 ```html
