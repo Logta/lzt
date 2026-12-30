@@ -32,7 +32,7 @@ button:focus-visible {
 | 部品 | 使うか |
 | --- | --- |
 | フォーカスの当たる要素が1つだけ(Button、TextField、Textarea、Switch、Checkbox、Slider、Select) | 使う |
-| 中に複数ある、または利用側の中身を入れる(Dialog、Card) | 使わない |
+| 中に複数ある、または利用側の中身を入れる(Dialog、Card、Table) | 使わない |
 | フォーカスを受けない(Badge、Icon、Tooltip) | 使わない |
 
 使うと、`host.focus()`、外側の `<label>` のクリック、検証エラー時のフォーカスが、中の要素に届く。使わないと、外側の `<label>` を押してもフォーカスは移らない。
@@ -190,8 +190,12 @@ if (event.isComposing || event.keyCode === 229) return
 | Dialog | `dialog` | Tab | 中だけを移動する |
 | | | Escape | 閉じる |
 | Tooltip | `tooltip` | Escape | 閉じる |
+| Table | `table` | (スクロールするとき)矢印、PageUp / PageDown、Home / End | スクロールする |
+| Table のソートできる見出し | `columnheader` の中の `button` | Enter、Space | 並べ替えをアプリに頼む |
 
 Select のボタンの role を `combobox` にするのは、`button` では必須であることと選択中の値を伝えられないため。ネイティブの `<select>` も同じ role になる。
+
+Table は `grid` にしない。読むための表なので、セルの間を矢印キーで動く操作は要らない。スクロールする枠は、表の外側で名前の付いた `group` にし、フォーカスを受ける。行を押す操作は、行の中のリンクかボタンの代わりとしてポインターだけに付ける。
 
 Combobox のフォーカスは入力欄に置いたままにし、強調した項目を `aria-activedescendant` で伝える。
 

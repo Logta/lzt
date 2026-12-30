@@ -51,6 +51,7 @@ export default defineConfig({
         checkbox: resolve(__dirname, 'src/checkbox/checkbox.ts'),
         slider: resolve(__dirname, 'src/slider/slider.ts'),
         dialog: resolve(__dirname, 'src/dialog/dialog.ts'),
+        table: resolve(__dirname, 'src/table/table.ts'),
         tooltip: resolve(__dirname, 'src/tooltip/tooltip.ts'),
         badge: resolve(__dirname, 'src/badge/badge.ts'),
         card: resolve(__dirname, 'src/card/card.ts'),

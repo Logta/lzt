@@ -11,6 +11,7 @@ import type { Option } from '@logta/lzt/wc/option'
 import type { Select } from '@logta/lzt/wc/select'
 import type { Slider } from '@logta/lzt/wc/slider'
 import type { Switch } from '@logta/lzt/wc/switch'
+import type { SortChangeEvent, Table, TableCell, TableHeader, TableRow } from '@logta/lzt/wc/table'
 import type { TextField } from '@logta/lzt/wc/text-field'
 import type { Textarea } from '@logta/lzt/wc/textarea'
 import type { Tooltip } from '@logta/lzt/wc/tooltip'
@@ -28,6 +29,10 @@ export interface Elements {
   'lzt-select': Select
   'lzt-slider': Slider
   'lzt-switch': Switch
+  'lzt-table': Table
+  'lzt-table-cell': TableCell
+  'lzt-table-header': TableHeader
+  'lzt-table-row': TableRow
   'lzt-text-field': TextField
   'lzt-textarea': Textarea
   'lzt-tooltip': Tooltip
@@ -61,5 +66,8 @@ export type Value<T> = undefined | (
 export type OpenChangeEvent = CustomEvent<{ open: boolean }>
 /** `openchange` を出す部品。 */
 export type Opens<E, Props> = E extends { open: boolean } ? Props : unknown
+export type { SortChangeEvent }
+/** `sortchange` を出す部品。 */
+export type Sorts<E, Props> = E extends TableHeader ? Props : unknown
 /** フォームの外に置いても、`form` の id で結び付けられる部品。 */
 export type InForm<E, Props> = E extends { name: string, checkValidity(): boolean } | Button ? Props : unknown

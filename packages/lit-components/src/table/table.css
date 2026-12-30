@@ -1,0 +1,39 @@
+/* Table styles */
+
+/* 高さか最大の高さを決めたときだけ、中の #scroll が縮んでスクロールする */
+:host {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+:host([hidden]),
+[hidden] {
+  display: none !important;
+}
+
+#scroll {
+  min-height: 0;
+  overflow: auto;
+  background-color: var(--_color-bg);
+  color: var(--_color-fg);
+  font-size: var(--_text-sm);
+  line-height: 1.5;
+  text-align: start;
+  white-space: normal;
+}
+
+#scroll:focus-visible {
+  outline: 2px solid var(--_color-focus);
+  outline-offset: 2px;
+}
+
+/* 見出しは2行でも1つの grid にまとめる。行をまたぐ見出しが作れる */
+#head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: var(--columns);
+  background-color: var(--_color-surface);
+}

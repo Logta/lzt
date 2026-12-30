@@ -40,6 +40,9 @@ select.addEventListener('change', event => { console.log(event.currentTarget.val
 | `closedby` | 利用者が閉じられる方法(HTML の `<dialog>` と同じ) | `closerequest` / `any` / `none` | `closerequest` |
 | `name` / `value` | フォームでの名前と値 | 文字列 | 空文字列 |
 | `label` / `help` / `error` | 入力部品の見出し・補足・エラー文 | 文字列 | 空文字列 |
+| `align` | 中身を寄せる向き(Table のセル) | `start` / `center` / `end` | `start` |
+| `sort` | この列での行の順(Table の見出し。`aria-sort` と同じ) | `none` / `ascending` / `descending` | 指定なし(並べ替えられない) |
+| `current` | 今いる所(Table の行。`aria-current` と同じ) | 真偽値 | `false` |
 | `placeholder` | 未入力・未選択のときの表示 | 文字列 | 空文字列 |
 
 - 形と意味は分ける。`variant="danger"` のように、1つの属性に両方を持たせない
@@ -94,6 +97,7 @@ Button の既定は `variant="outline" tone="neutral"` にする。何も指定�
 - 利用者が操作したら、部品が自分で `value` や `open` を更新し、その後でイベントを出す
 - アプリがプロパティを変えたときは、イベントを出さない
 - アプリは、必要なら値を入れ直す。入れ直さなくても、部品は動き続ける
+- **例外は、Table の `sort`。** 部品は書き換えず、押されたことだけを `sortchange` で伝える。行を並べ替えるのはアプリなので、部品が先に印だけを変えると、行の順と食い違う
 
 ### `disabled` と `loading`
 
@@ -116,6 +120,7 @@ Button の既定は `variant="outline" tone="neutral"` にする。何も指定�
 | `input` | 値を変えている途中(文字の入力、つまみの移動) | `Event` | `event.currentTarget.value` |
 | `change` | 値が確定したとき | `Event` | `event.currentTarget.value` |
 | `openchange` | 利用者の操作で開閉した後 | `CustomEvent` | `event.detail.open` |
+| `sortchange` | Table の見出しを押したとき。値はまだ変わっていない | `CustomEvent` | `event.detail.sort`(次の向き) |
 
 `click`・`input`・`change` は、3つの版すべてで `onClick`・`onInput`・`onChange` と書ける。独自イベントは、版ごとに書き方が変わる。
 
@@ -138,7 +143,7 @@ Button の既定は `variant="outline" tone="neutral"` にする。何も指定�
 - 独自イベントは `composed: false` にする。部品はホスト要素から出すので、アプリには届く
 - 中のネイティブの `change` は Shadow DOM の外に出ない。値を持つ部品は、ホストから出し直す。`input` はそのまま外に出るので、二重に出さない
 - バブルするので、入れ子にした部品(Dialog の中の Select など)の `openchange` は外側にも届く。受ける側は `event.target === event.currentTarget` で見分ける
-- 取り消しは、ネイティブのイベントの `preventDefault()` に任せる。独自イベントは、起きた後の通知だけに使う
+- 取り消しは、ネイティブのイベントの `preventDefault()` に任せる。独自イベントは、起きた後の通知だけに使う(`sortchange` は、アプリへの依頼なので例外)
 
 ## 差し込み
 
@@ -147,7 +152,7 @@ Button の既定は `variant="outline" tone="neutral"` にする。何も指定�
 | (既定) | 中身。ボタンの文言など |
 | `prefix` / `suffix` | 文字の前後のアイコンや単位 |
 | `content` | Tooltip の文言 |
-| `header` | Card の見出し。要素の段階(`<h2>` など)はアプリが選ぶ |
+| `header` | Card の見出し。要素の段階(`<h2>` など)はアプリが選ぶ。Table では見出しの行 |
 | `footer` | Dialog と Card の下に並べるボタン |
 | `label` / `help` / `error` | 同じ名前の属性では足りないとき(リンクや強調を含む場合)に使う。両方あれば slot を優先する |
 

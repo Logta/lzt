@@ -12,6 +12,7 @@ import { Option } from '@logta/lzt/react/option'
 import { Select } from '@logta/lzt/react/select'
 import { Slider } from '@logta/lzt/react/slider'
 import { Switch } from '@logta/lzt/react/switch'
+import { Table, TableCell, TableHeader, TableRow } from '@logta/lzt/react/table'
 import { TextField } from '@logta/lzt/react/text-field'
 import { Textarea } from '@logta/lzt/react/textarea'
 import { Tooltip } from '@logta/lzt/react/tooltip'
@@ -68,6 +69,25 @@ describe('an app that is tested without a browser', () => {
     const tooltip = await show(<Tooltip><button>?</button><span slot="content">説明</span></Tooltip>)
     await act(async () => { tooltip.host.querySelector('button')!.focus() })
 
+  })
+
+  it('finds the rows and cells of a table by their role', async () => {
+    const onSortChange = vi.fn()
+    const onClick = vi.fn()
+    const { host } = await show(
+      <Table label="論文" columns="2fr 6rem">
+        <TableRow slot="header"><TableHeader sort="none" onSortChange={event => onSortChange(event.detail.sort)}>題名</TableHeader><TableHeader>年</TableHeader></TableRow>
+        <TableRow interactive current><TableHeader><button onClick={onClick}>群れの創発</button></TableHeader><TableCell align="end">2024</TableCell></TableRow>
+      </Table>
+    )
+    expect(host.shadowRoot!.querySelector('[role=table]')!.getAttribute('aria-label')).toBe('論文')
+    expect(screen.getAllByRole('row')).toHaveLength(2)
+    const [header] = screen.getAllByRole('columnheader')
+    expect(header.getAttribute('aria-sort')).toBe('none')
+    fireEvent.click(header.shadowRoot!.querySelector('button')!)
+    expect(onSortChange).toHaveBeenCalledWith('ascending')
+    fireEvent.click(screen.getByRole('cell'))
+    expect(onClick).toHaveBeenCalledOnce()
   })
 
   it('renders a closed dialog again', async () => {
