@@ -3,6 +3,7 @@
 `@logta/lzt` の、使う側に影響する変更を書く。版の付け方は [ADR 0002](docs/adr/0002-distribution.md#版の付け方) にある。0.x の間は、壊れる変更で真ん中の数字を上げる。
 
 ## 未公開
+**非推奨の名前は、次の 0.2.0 で消える**([#133](https://github.com/Logta/lzt/issues/133))。Button の `label`・`button-click`・旧い `variant` と `size` の値と、`lzt-dropdown`・`lzt-dropdown-item`。書き換え方は README の [Button](https://github.com/Logta/lzt/blob/main/README.md#button) と [Dropdown](https://github.com/Logta/lzt/blob/main/README.md#dropdown非推奨) にある
 
 ### 見た目が変わるもの
 
