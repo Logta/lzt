@@ -120,6 +120,11 @@ div {
   overflow-wrap: anywhere;
 }
 
+/* アプリが隠したセル。その列は、表が幅の計算から外す */
+::slotted([hidden]) {
+  display: none !important;
+}
+
 ::slotted(lzt-table-header) {
   font-weight: 500;
 }

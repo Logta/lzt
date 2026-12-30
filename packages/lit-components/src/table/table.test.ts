@@ -111,6 +111,64 @@ describe('lzt-table', () => {
       expect([result.getAttribute('colspan'), result.ariaColSpan]).toEqual(['1', null])
     })
 
+    describe('that the app hides', () => {
+      const cells = (name: string, year: string, state: string, tag = 'lzt-table-cell') =>
+        `<lzt-table-header>${name}</lzt-table-header><${tag} class="wide" align="end">${year}</${tag}><${tag} class="state">${state}</${tag}>`
+      const markup = (attributes = '', header = `<lzt-table-row slot="header">${cells('題名', '年', '状態', 'lzt-table-header')}</lzt-table-row>`) => `
+        <div style="width: 800px"><style>.narrow .wide { display: none }</style>
+          <lzt-table label="論文の一覧" columns="2fr 6rem 8rem" ${attributes}>${header}
+            <lzt-table-row>${cells('A', '2024', '読了')}</lzt-table-row><lzt-table-row>${cells('B', '2025', '未読')}</lzt-table-row>
+          </lzt-table>
+        </div>`
+      /** The widths of the cells that are shown, row by row. */
+      const widths = (host: Element) => [...host.children].map(element =>
+        [...element.children].filter(cell => box(cell).width > 0).map(cell => Math.round(box(cell).width)).join(' '))
+      const all = (widths: string) => [widths, widths, widths]
+
+      it('are left out, by the CSS of the app or by the attribute, and come back', async () => {
+        const root = await show(markup())
+        const host = root.querySelector('lzt-table')!
+        expect(widths(host)).toEqual(all('576 96 128'))
+        root.classList.add('narrow')
+        await vi.waitFor(() => expect(widths(host)).toEqual(all('672 128')))
+        expect(edges(rows(host)[0].children).filter(([left, right]) => right > left)).toEqual(edges(host.children[0].children).filter(([left, right]) => right > left))
+        expect(await axeViolations(host)).toEqual([])
+        expect(page.getByRole('columnheader').elements().map(header => header.textContent)).toEqual(['題名', '状態'])
+        expect(page.getByRole('cell').elements().map(cell => cell.textContent)).toEqual(['読了', '未読'])
+        for (const cell of host.querySelectorAll('.state')) cell.setAttribute('hidden', '')
+        await vi.waitFor(() => expect(widths(host)).toEqual(all('800')))
+        root.classList.remove('narrow')
+        await vi.waitFor(() => expect(widths(host)).toEqual(all('704 96')))
+        for (const cell of host.querySelectorAll('.state')) cell.removeAttribute('hidden')
+        await vi.waitFor(() => expect(widths(host)).toEqual(all('576 96 128')))
+      })
+
+      it('are told by the first row, also without a header and when it is replaced', async () => {
+        const root = await show(markup('', ''))
+        const host = root.querySelector('lzt-table')!
+        root.classList.add('narrow')
+        await vi.waitFor(() => expect(widths(host)).toEqual(['672 128', '672 128']))
+        rows(host)[0].remove()
+        await vi.waitFor(() => expect(widths(host)).toEqual(['672 128']))
+        root.classList.remove('narrow')
+        await vi.waitFor(() => expect(widths(host)).toEqual(['576 96 128']))
+        host.insertAdjacentHTML('afterbegin', `<lzt-table-row>${cells('C', '2023', '読了').replace('class="state"', 'class="state" hidden')}</lzt-table-row>`)
+        await vi.waitFor(() => expect(edges(rows(host)[0].children).filter(([left, right]) => right > left).map(([left, right]) => right - left)).toEqual([704, 96]))
+      })
+
+      it('keep the column to move the rows by, and a header over two columns takes both with it', async () => {
+        const root = await show(markup('reorderable', `
+          <lzt-table-row slot="header"><lzt-table-header rowspan="2">題名</lzt-table-header><lzt-table-header class="wide state" colspan="2">詳細</lzt-table-header></lzt-table-row>
+          <lzt-table-row slot="header"><lzt-table-header class="wide">年</lzt-table-header><lzt-table-header class="state wide">状態</lzt-table-header></lzt-table-row>`))
+        const host = root.querySelector('lzt-table')!
+        for (const cell of host.querySelectorAll('.state')) cell.classList.add('wide')
+        expect(widths(host).slice(2)).toEqual(['536 96 128', '536 96 128'])
+        root.classList.add('narrow')
+        await vi.waitFor(() => expect(widths(host)).toEqual(['760', '', '760', '760']))
+        expect(box(rows(host)[0].children[0]).left).toBe(box(host).left + 40)
+      })
+    })
+
     it('are aligned, with digits of the same width at the end', async () => {
       const host = await show(table(`<lzt-table-row><lzt-table-cell>a</lzt-table-cell><lzt-table-cell align="center">b</lzt-table-cell><lzt-table-cell align="end">c</lzt-table-cell></lzt-table-row>
         <lzt-table-row><lzt-table-cell align="nope">a</lzt-table-cell></lzt-table-row>`))

@@ -55,6 +55,10 @@ export class Table extends BaseElement {
   @state()
   private isScrollable = false
 
+  // The columns whose cell in the first row is not shown, e.g. hidden by the app in a narrow window
+  @state()
+  private hiddenColumns: number[] = []
+
   private reorder = new Reorder(this, id => this.byId(id), () => this.rowsOf('body'))
 
   // The names of the rows, and the columns that sort
@@ -63,11 +67,23 @@ export class Table extends BaseElement {
   // jsdom has none, and apps test their screens there
   private resizeObserver = globalThis.ResizeObserver && new ResizeObserver(() => this.checkSize())
 
+  private columnFrame = 0
+
+  // A cell that the CSS of the app hides or shows changes its size.
+  // Not at once: the widths change the sizes that are observed here
+  private cellObserver = globalThis.ResizeObserver && new ResizeObserver(() => {
+    this.columnFrame ||= requestAnimationFrame(() => {
+      this.columnFrame = 0
+      this.checkColumns()
+    })
+  })
+
   connectedCallback() {
     super.connectedCallback()
     if (!this.hasUpdated) return
     this.observeSize()
     this.observeContent()
+    this.observeCells()
   }
 
   disconnectedCallback() {
@@ -75,6 +91,9 @@ export class Table extends BaseElement {
     this.resizeObserver?.disconnect()
     this.contentObserver.disconnect()
     this.reorder.stop()
+    this.cellObserver?.disconnect()
+    cancelAnimationFrame(this.columnFrame)
+    this.columnFrame = 0
   }
 
   protected firstUpdated() {
@@ -87,8 +106,9 @@ export class Table extends BaseElement {
       this.updateHandles()
     }
     // Every row is a grid of its own, which lines up because the widths do not depend on the content
-    const widths = (this.columns ?? '').split(/\s+/).filter(Boolean).map(width => /^(\d*\.)?\d+[a-z]+$/.test(width) ? width : '1fr')
-    while (widths.length < this.cellCount) widths.push('1fr')
+    const all = (this.columns ?? '').split(/\s+/).filter(Boolean).map(width => /^(\d*\.)?\d+[a-z]+$/.test(width) ? width : '1fr')
+    while (all.length < this.cellCount) all.push('1fr')
+    const widths = all.filter((_, column) => !this.hiddenColumns.includes(column))
     if (this.reorderable) widths.unshift(handleWidth)
     const { style } = this.byId('content')
     style.setProperty('--columns', widths.map(width => width.endsWith('fr') ? `minmax(${narrowest}, ${width})` : width).join(' ') || 'none')
@@ -101,6 +121,25 @@ export class Table extends BaseElement {
 
   private observeSize() {
     for (const id of ['scroll', 'content', 'head']) this.resizeObserver?.observe(this.byId(id))
+  }
+
+  private observeCells() {
+    this.cellObserver?.disconnect()
+    for (const cell of this.firstRow?.children ?? []) this.cellObserver?.observe(cell)
+    this.checkColumns()
+  }
+
+  /** The cells of the other rows have to be hidden by the app as well. */
+  private checkColumns() {
+    const hidden: number[] = []
+    let column = 0
+    for (const cell of this.firstRow?.children ?? []) {
+      const span = (cell as { colSpan?: number }).colSpan ?? 1
+      const isHidden = (cell as HTMLElement).hidden || getComputedStyle(cell).display === 'none'
+      for (let index = column; isHidden && index < column + span; index++) hidden.push(index)
+      column += span
+    }
+    if (`${hidden}` !== `${this.hiddenColumns}`) this.hiddenColumns = hidden
   }
 
   private observeContent() {
@@ -127,6 +166,8 @@ export class Table extends BaseElement {
     this.isScrollable = scroll.scrollWidth > scroll.clientWidth || scroll.scrollHeight > scroll.clientHeight
     // Keeps what receives the focus from being hidden under the header
     scroll.style.scrollPaddingTop = `${this.byId('head').offsetHeight}px`
+    // The browser does not tell of the cells of a row that it skips out of sight
+    this.checkColumns()
   }
 
   // WebKit ignores the scroll padding for the focus, and Firefox does for what is visible in part.
@@ -161,6 +202,7 @@ export class Table extends BaseElement {
   countCells(row: TableRow | undefined) {
     if (row !== this.firstRow) return
     this.cellCount = [...row?.children ?? []].reduce((count, cell) => count + ((cell as { colSpan?: number }).colSpan ?? 1), 0)
+    this.observeCells()
   }
 
   render() {
