@@ -64,7 +64,11 @@ afterEach(async () => {
 describe('lzt-table without reorderable', () => {
   it('has nothing for it, also after it was turned off', async () => {
     const { host } = await show(3, '')
-    const markup = () => [host, ...host.children].map(element => element.shadowRoot!.innerHTML.replace(/<!--.*?-->|\s+/g, '')).join('\n')
+    // Without the comments, which Lit leaves where it renders
+    const markup = () => [host, ...host.children].flatMap(({ shadowRoot }) => [
+      ...[...shadowRoot!.querySelectorAll('*')].map(element => (element.cloneNode() as Element).outerHTML),
+      shadowRoot!.textContent!.replace(/\s+/g, '')
+    ]).join('\n')
     const plain = markup()
     expect(plain).not.toMatch(/handle|status|line|移動/)
     const width = box(rows(host)[0].children[0]).width
@@ -385,6 +389,8 @@ describe('moving by dragging', () => {
     await vi.waitFor(() => expect(scrollY).toBeGreaterThan(300), { timeout: 5000 })
     document.documentElement.style.overflow = 'hidden'
     await userEvent.keyboard('{Escape}')
+    // Before the next press: WebKit has no pointerdown while the button is still down
+    await drop()
     const { scrollY: before } = window
     const target = rows(host).find(element => box(element).top > 300)!
     await drag(target, 690)
