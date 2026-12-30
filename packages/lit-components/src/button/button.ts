@@ -1,30 +1,15 @@
 import { html, css, nothing, unsafeCSS, type PropertyValues } from 'lit'
 import { customElement, property, state } from 'lit/decorators.js'
 import { BaseElement } from '../utils/base-element.js'
-import { warnDeprecated } from '../utils/deprecation.js'
 import buttonStyles from './button.css?inline'
 
 export type ButtonVariant = 'solid' | 'outline' | 'ghost'
 export type ButtonTone = 'neutral' | 'accent' | 'danger' | 'success'
 export type ButtonSize = 'sm' | 'md' | 'lg'
 
-/** @deprecated `variant` と `tone` に分けて指定する */
-export type ButtonLegacyVariant = 'default' | 'primary' | 'secondary' | 'success' | 'danger'
-/** @deprecated `sm` / `md` / `lg` を使う */
-export type ButtonLegacySize = 'small' | 'medium' | 'large'
-
 const variants: readonly unknown[] = ['solid', 'outline', 'ghost'] satisfies ButtonVariant[]
 const tones: readonly unknown[] = ['neutral', 'accent', 'danger', 'success'] satisfies ButtonTone[]
 const sizes: readonly unknown[] = ['sm', 'md', 'lg'] satisfies ButtonSize[]
-
-const legacyVariants = new Map<unknown, { variant: ButtonVariant, tone: ButtonTone }>([
-  ['default', { variant: 'solid', tone: 'neutral' }],
-  ['primary', { variant: 'solid', tone: 'accent' }],
-  ['secondary', { variant: 'outline', tone: 'neutral' }],
-  ['success', { variant: 'solid', tone: 'success' }],
-  ['danger', { variant: 'solid', tone: 'danger' }]
-])
-const legacySizes = new Map<unknown, ButtonSize>([['small', 'sm'], ['medium', 'md'], ['large', 'lg']])
 
 @customElement('lzt-button')
 export class Button extends BaseElement {
@@ -46,21 +31,17 @@ export class Button extends BaseElement {
   // happy-dom has none, and apps test their screens there
   private internals = this.attachInternals?.() ?? {} as ElementInternals
 
-  /** @deprecated 文言は中身に書く */
+  /** 形 */
   @property({ type: String })
-  label = ''
+  variant: ButtonVariant = 'outline'
 
-  /** 形。旧い値(`default` など)は非推奨 */
+  /** 意味 */
   @property({ type: String })
-  variant: ButtonVariant | ButtonLegacyVariant = 'outline'
+  tone: ButtonTone = 'neutral'
 
-  /** 意味。指定が無ければ `neutral`。旧い `variant` より優先するため、指定の有無を区別する */
+  /** 大きさ */
   @property({ type: String })
-  tone?: ButtonTone
-
-  /** 大きさ。旧い値(`small` など)は非推奨 */
-  @property({ type: String })
-  size: ButtonSize | ButtonLegacySize = 'md'
+  size: ButtonSize = 'md'
 
   @property({ type: Boolean })
   disabled = false
@@ -114,17 +95,6 @@ export class Button extends BaseElement {
   // Not reflect: true, which writes during rendering and loses the formDisabledCallback update.
   protected willUpdate(changed: PropertyValues<this>) {
     if (changed.has('disabled')) this.toggleAttribute('disabled', !!this.disabled)
-    this.warnDeprecatedValues(changed)
-  }
-
-  private warnDeprecatedValues(changed: PropertyValues<this>) {
-    const variant = legacyVariants.get(this.variant)
-    if (changed.has('variant') && variant) {
-      warnDeprecated('lzt-button', `variant="${this.variant}"`, `variant="${variant.variant}" tone="${variant.tone}"`)
-    }
-    const size = legacySizes.get(this.size)
-    if (changed.has('size') && size) warnDeprecated('lzt-button', `size="${this.size}"`, `size="${size}"`)
-    if (changed.has('label') && this.label) warnDeprecated('lzt-button', 'label', '中身の文言')
   }
 
   private get isDisabled() {
@@ -140,14 +110,6 @@ export class Button extends BaseElement {
 
     if (this.isOutsideInnerButton(e)) return
 
-    // Deprecated: the native click carries the same information
-    this.dispatchEvent(
-      new CustomEvent('button-click', {
-        detail: { originalEvent: e },
-        bubbles: true,
-        composed: true
-      })
-    )
     this.submitOrReset(e)
   }
 
@@ -173,10 +135,9 @@ export class Button extends BaseElement {
   }
 
   private get classes() {
-    const legacy = legacyVariants.get(this.variant)
-    const variant = variants.includes(this.variant) ? this.variant : legacy?.variant ?? 'outline'
-    const tone = tones.includes(this.tone) ? this.tone : legacy?.tone ?? 'neutral'
-    const size = sizes.includes(this.size) ? this.size : legacySizes.get(this.size) ?? 'md'
+    const variant = variants.includes(this.variant) ? this.variant : 'outline'
+    const tone = tones.includes(this.tone) ? this.tone : 'neutral'
+    const size = sizes.includes(this.size) ? this.size : 'md'
     return [variant, tone, size, this.loading && 'loading', this.iconOnly && 'icon-only'].filter(Boolean).join(' ')
   }
 
@@ -214,7 +175,7 @@ export class Button extends BaseElement {
       >
         ${this.loading ? this.renderSpinner() : nothing}
         <slot name="prefix" ?hidden="${this.loading}" @slotchange="${this.updateIconOnly}"></slot>
-        <span><slot @slotchange="${this.updateIconOnly}">${this.label}</slot></span>
+        <span><slot @slotchange="${this.updateIconOnly}"></slot></span>
         <slot name="suffix" @slotchange="${this.updateIconOnly}"></slot>
       </button>
     `

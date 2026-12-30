@@ -21,7 +21,7 @@ describe('built package', () => {
 
   it('names the components the same for both, without a prefix or suffix', async () => {
     const expected: Record<string, string[]> = {
-      button: ['Button'], dropdown: ['Dropdown', 'DropdownItem'], 'text-field': ['TextField'], textarea: ['Textarea'],
+      button: ['Button'], 'text-field': ['TextField'], textarea: ['Textarea'],
       select: ['Select'], combobox: ['Combobox'], option: ['Option'], switch: ['Switch'], checkbox: ['Checkbox'], slider: ['Slider'],
       dialog: ['Dialog'], table: ['Table', 'TableCell', 'TableHeader', 'TableRow'], tooltip: ['Tooltip'], badge: ['Badge'], card: ['Card'], icon: ['Icon']
     }
@@ -35,20 +35,20 @@ describe('built package', () => {
 
   it('loads the react and wc entries together, with one definition per element', async () => {
     const react = await import('@logta/lzt/react/button')
-    const reactDropdown = await import('@logta/lzt/react/dropdown')
+    const reactSelect = await import('@logta/lzt/react/select')
     const { Button } = await import('@logta/lzt/wc/button')
-    const { Dropdown } = await import('@logta/lzt/wc/dropdown')
+    const { Select } = await import('@logta/lzt/wc/select')
 
     expect(customElements.get('lzt-button')).toBe(Button)
-    expect(customElements.get('lzt-dropdown')).toBe(Dropdown)
+    expect(customElements.get('lzt-select')).toBe(Select)
 
     const root = createRoot(document.body.appendChild(document.createElement('div')))
     flushSync(() => root.render(createElement('div', null,
       createElement(react.Button, { variant: 'solid', tone: 'accent' }, 'x'),
-      createElement(reactDropdown.Dropdown, { label: 'pick' })
+      createElement(reactSelect.Select, { label: 'pick' })
     )))
     expect(document.querySelector('lzt-button')).toBeInstanceOf(Button)
-    expect(document.querySelector('lzt-dropdown')).toBeInstanceOf(Dropdown)
+    expect(document.querySelector('lzt-select')).toBeInstanceOf(Select)
     root.unmount()
   })
 

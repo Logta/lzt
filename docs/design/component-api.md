@@ -4,7 +4,6 @@
 
 - 根拠: [デザイン原則と設計方針](principles.md)、[Solid 1.9 / Solid 2 / React 19 での検証結果](framework-interop.md)
 - フォーカス・キーボード・フォーム連携の作り方は [アクセシビリティ](accessibility.md) にある
-- 非推奨の Dropdown は、この規約に沿っていない。違いは[旧い名前との差分](#旧い名前との差分)にある
 
 ## 例
 
@@ -68,6 +67,7 @@ Button の既定は `variant="outline" tone="neutral"` にする。何も指定�
 - `danger` の色だけに頼らず、「請求書を削除」のように文言でも何が起きるかを伝える
 - `solid` + `success` を使うときも、主となる操作として数える
 - `solid` + `neutral` は、今の見た目を残すための移行先とする。新しい画面では使わない
+- 濃い灰色の塗りは用意しない。主となる操作と同じ強さに見え、「主となる操作は1つだけ強く見せる」に反する
 - ほかの画面へ移動するだけなら、ボタンではなくリンク(`<a>`)を使う
 
 区分は [SmartHR Design System の Button](https://smarthr.design/products/components/button/) を参考にした。同じ点と違う点は次のとおり。
@@ -167,45 +167,6 @@ Button の既定は `variant="outline" tone="neutral"` にする。何も指定�
 - タグは `lzt-`、トークンは `--lzt-` で始める
 - 属性・イベント・slot には接頭辞を付けない
 
-## 旧い名前との差分
-
-### Button([#63](https://github.com/Logta/lzt/issues/63) で移行済み)
-
-旧い名前は非推奨として動く。0.2.0 で消す([#133](https://github.com/Logta/lzt/issues/133))。
-
-| 旧 | 規約 | 見た目 |
-| --- | --- | --- |
-| `variant` の指定なし | 指定なし(`variant="outline" tone="neutral"` と同じ) | 変わる(灰色の塗り → 枠線) |
-| `variant="default"` と明示 | `variant="solid" tone="neutral"` | 同じ |
-| `variant="primary"` | `variant="solid" tone="accent"` | 同じ |
-| `variant="secondary"` | `variant="outline" tone="neutral"` | 変わる(濃い灰色の塗り → 枠線) |
-| `variant="success"` | `variant="solid" tone="success"` | 同じ |
-| `variant="danger"` | `variant="solid" tone="danger"` | 同じ |
-| `size="small"` / `medium` / `large` | `size="sm"` / `md` / `lg` | 高さが 32 / 40 / 48px になる |
-| `label="保存"` | 中身に書く: `<lzt-button>保存</lzt-button>` | 同じ |
-| `button-click` | `click` | — |
-| (無い) | `loading`、`prefix` / `suffix` の slot | — |
-
-`variant` を指定していないボタンは、通常の操作に合わせて枠線に変わる。旧い値が使われたわけではないので、`console.warn` では知らせられない。変更履歴に、見た目が変わることと、今の見た目を残す書き方(`variant="solid"`)を書く。
-
-`secondary` の濃い塗りに当たる組み合わせは用意しない。主となる操作と同じ強さに見え、「主となる操作は1つだけ強く見せる」に反するため。
-
-`button-click` を `click` に変えると、取り消し方も `event.preventDefault()` だけになる。
-
-### Dropdown([#66](https://github.com/Logta/lzt/issues/66) で `lzt-select` に移行済み)
-
-| 旧 | 規約 |
-| --- | --- |
-| `lzt-dropdown` / `lzt-dropdown-item` | `lzt-select` / `lzt-option` |
-| `label`(未選択のときの表示) | `placeholder`。`label` は見出しに使う |
-| `change` の `detail.value` | `event.currentTarget.value` |
-| `change` の `detail.previousValue` / `detail.label` | 無くす。必要ならアプリが前の値を持つ |
-| `options`(属性の JSON も読む) | プロパティだけで受け取る |
-| `lzt-dropdown-item` の `selected` | 無くす(一覧の表示に使われていない)。選択は `value` で表す |
-| (無い) | `name`、`disabled`、`required`、`invalid`、`help`、`error`、`open`、`openchange` |
-
-`lzt-dropdown` の動きは変えずに非推奨とし、0.2.0 で消す。新しい規約は `lzt-select` だけに適用する。同じタグのまま `label` の意味を変えると、既存の画面が黙って壊れる。
-
 ## 非推奨にする手順
 
 公開した名前(タグ・属性・属性の値・プロパティ・イベント・slot・トークン)を変えるときは、次の順に進める。
@@ -215,6 +176,6 @@ Button の既定は `variant="outline" tone="neutral"` にする。何も指定�
 3. 旧い名前が使われたら、`console.warn` で移行先を知らせる。同じ名前については、ページごとに1回だけにする
 4. 消すのは、非推奨にした版より後の版にする。0.x の間は次のマイナー以降、1.0 以降は次のメジャー以降
 
-`button-click` のように部品が出すイベントは、使われているかを部品から判断できないので、警告は出さず、2 だけを行う。
+部品が出すイベントは、使われているかを部品から判断できないので、警告は出さず、2 だけを行う。
 
 版の付け方は [ADR 0002](../adr/0002-distribution.md#版の付け方) にある。

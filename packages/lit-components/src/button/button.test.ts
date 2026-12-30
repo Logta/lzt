@@ -103,14 +103,6 @@ describe('lzt-button', () => {
     expect(onClick).toHaveBeenCalledOnce()
   })
 
-  it('dispatches button-click with the original event', async () => {
-    const button = await mount<Button>('<lzt-button>x</lzt-button>')
-    const onClick = vi.fn()
-    button.addEventListener('button-click', event => onClick((event as CustomEvent).detail.originalEvent.type))
-    inner(button).click()
-    expect(onClick).toHaveBeenCalledExactlyOnceWith('click')
-  })
-
   it('activates with Enter and Space', async () => {
     const button = await mount<Button>('<lzt-button>x</lzt-button>')
     const onClick = vi.fn()
@@ -126,7 +118,6 @@ describe('lzt-button', () => {
     const button = await mount<Button>('<lzt-button disabled>x</lzt-button>')
     const onClick = vi.fn()
     button.addEventListener('click', onClick)
-    button.addEventListener('button-click', onClick)
     inner(button).click()
     button.click()
     expect(inner(button).disabled).toBe(true)
@@ -214,7 +205,6 @@ describe('lzt-button while loading', () => {
     const button = await mount<Button>('<lzt-button loading>x</lzt-button>')
     const onClick = vi.fn()
     button.addEventListener('click', onClick)
-    button.addEventListener('button-click', onClick)
     await userEvent.click(button)
     button.click()
     button.focus()
@@ -329,45 +319,18 @@ describe('a pressed lzt-button', () => {
   })
 })
 
-// A name is reported once per page, so each one is used in a single test of this file
-describe('lzt-button deprecated names', () => {
-  it.each([
-    ['variant="default"', 'variant="solid" tone="neutral"'],
-    ['variant="primary"', 'variant="solid" tone="accent"'],
-    ['variant="secondary"', 'variant="outline" tone="neutral"'],
-    ['variant="success"', 'variant="solid" tone="success"'],
-    ['variant="danger"', 'variant="solid" tone="danger"'],
-    ['size="small"', 'size="sm"'],
-    ['size="medium"', 'size="md"'],
-    ['size="large"', 'size="lg"']
-  ])('%s looks like %s and is reported once', async (old, current) => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    const before = await lookOf(old)
-    await lookOf(old)
-    expect(warn).toHaveBeenCalledOnce()
-    expect(warn.mock.calls[0][0]).toContain(old)
-    expect(warn.mock.calls[0][0]).toContain(current)
-    expect(await lookOf(current)).toEqual(before)
-    expect(warn).toHaveBeenCalledOnce()
+describe('lzt-button with names that were removed', () => {
+  it.each(['variant="primary"', 'size="small"', 'variant="nope" tone="nope" size="nope"'])('looks like the default one: %s', async attributes => {
+    expect(await lookOf(attributes)).toEqual(await lookOf(''))
   })
 
-  it('lets a given tone win over the one in an old variant', async () => {
-    vi.spyOn(console, 'warn').mockImplementation(() => {})
-    for (const tone of ['neutral', 'danger']) {
-      expect(await lookOf(`variant="primary" tone="${tone}"`)).toEqual(await lookOf(`variant="solid" tone="${tone}"`))
-    }
-  })
-
-  it('label is shown while the content is empty, and is reported once', async () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    const slotOf = (button: Button) => inner(button).querySelector<HTMLSlotElement>('slot:not([name])')!
-    const text = (button: Button) => slotOf(button).assignedNodes({ flatten: true }).map(node => node.textContent).join('').trim()
-    expect(text(await mount<Button>('<lzt-button></lzt-button>'))).toBe('')
-    expect(text(await mount<Button>('<lzt-button>Send</lzt-button>'))).toBe('Send')
-    expect(warn).not.toHaveBeenCalled()
-    expect(text(await mount<Button>('<lzt-button label="Save"></lzt-button>'))).toBe('Save')
-    expect(text(await mount<Button>('<lzt-button label="Save">Send</lzt-button>'))).toBe('Send')
-    expect(warn).toHaveBeenCalledOnce()
+  it('does not show a label, nor send button-click', async () => {
+    const button = await mount<Button>('<lzt-button label="Save"></lzt-button>')
+    const onButtonClick = vi.fn()
+    button.addEventListener('button-click', onButtonClick)
+    button.click()
+    expect(button.shadowRoot!.textContent!.trim()).toBe('')
+    expect(onButtonClick).not.toHaveBeenCalled()
   })
 })
 
@@ -414,16 +377,13 @@ describe('lzt-button in a form', () => {
     ['the inner button', (button: Button) => inner(button).click()],
     ['click() on the element', (button: Button) => button.click()],
     ['its label', (button: Button) => userEvent.click(button.closest('label')!.querySelector('span')!)]
-  ])('dispatches button-click together with the submission: %s', async (_name, activate) => {
+  ])('submits once: %s', async (_name, activate) => {
     const { input, button, onSubmit } = await formWith(
       '<label><span>label</span><lzt-button type="submit">x</lzt-button></label>'
     )
     input.value = 'a'
-    const onButtonClick = vi.fn()
-    button.addEventListener('button-click', onButtonClick)
     await activate(button)
     await settle()
-    expect(onButtonClick).toHaveBeenCalledOnce()
     expect(onSubmit).toHaveBeenCalledOnce()
   })
 
@@ -432,19 +392,8 @@ describe('lzt-button in a form', () => {
       '<lzt-button type="submit" style="display: block; width: 300px; padding: 20px">x</lzt-button>'
     )
     input.value = 'a'
-    const onButtonClick = vi.fn()
-    button.addEventListener('button-click', onButtonClick)
     await userEvent.click(button, { position: { x: 290, y: 5 } })
     await settle()
-    expect(onButtonClick).not.toHaveBeenCalled()
-    expect(onSubmit).not.toHaveBeenCalled()
-  })
-
-  it('can be cancelled from button-click through the original event', async () => {
-    const { input, button, onSubmit } = await formWith('<lzt-button type="submit">x</lzt-button>')
-    input.value = 'a'
-    button.addEventListener('button-click', event => (event as CustomEvent).detail.originalEvent.preventDefault())
-    await click(button)
     expect(onSubmit).not.toHaveBeenCalled()
   })
 

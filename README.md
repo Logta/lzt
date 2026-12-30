@@ -310,7 +310,7 @@ pnpm add https://github.com/Logta/lzt/releases/download/v0.1.0-beta.3/logta-lzt-
 
 ### 読み込み
 
-アプリでは、使う部品だけを `@logta/lzt/wc/部品名` か `@logta/lzt/react/部品名` から読み込みます。すべてをまとめて読み込む入口はありません。読み込んだ時点でタグを登録するので、まとめた入口では、使わない部品までアプリに残るためです。部品名は `button` / `text-field` / `textarea` / `select` / `combobox` / `option` / `switch` / `slider` / `dialog` / `tooltip` / `badge` / `card` / `dropdown`(非推奨)です。
+アプリでは、使う部品だけを `@logta/lzt/wc/部品名` か `@logta/lzt/react/部品名` から読み込みます。すべてをまとめて読み込む入口はありません。読み込んだ時点でタグを登録するので、まとめた入口では、使わない部品までアプリに残るためです。部品名は `button` / `text-field` / `textarea` / `select` / `combobox` / `option` / `switch` / `slider` / `dialog` / `tooltip` / `badge` / `card` / `icon` / `checkbox` / `table` です。
 
 読み込みを忘れた `<lzt-*>` は、エラーを出さずに中身だけが表示されます。`lzt-option` は、`wc/select` か `wc/combobox` を読み込めば使えます。
 
@@ -532,24 +532,6 @@ import '@logta/lzt/wc/text-field'
 - 入力欄で Enter を押したときの暗黙の送信では、`lzt-button` は送信ボタンとして扱われません。
 - ボタン自身の `name` / `value` はフォームの値に含まれず、`formaction` などの属性は使えません。`submit` イベントの `submitter` は `null` です。
 - slot に入れた子要素のリスナーが `stopPropagation()` を呼ぶと、送信もリセットもされません。
-
-**旧い書き方からの移行:**
-
-旧い名前もまだ動きますが、非推奨です。**0.2.0 で消えます。** 属性の値と `label` は、使うとコンソールに移行先が1回だけ出ます。
-
-| 旧い書き方 | 新しい書き方 | 見た目 |
-| --- | --- | --- |
-| `variant` の指定なし | そのまま(`outline` + `neutral`) | **変わる**(灰色の塗り → 枠線)。残すなら `variant="solid"` |
-| `variant="default"` | `variant="solid" tone="neutral"` | 同じ |
-| `variant="primary"` | `variant="solid" tone="accent"` | 同じ |
-| `variant="secondary"` | `variant="outline" tone="neutral"` | **変わる**(濃い灰色の塗り → 枠線) |
-| `variant="success"` | `variant="solid" tone="success"` | 同じ |
-| `variant="danger"` | `variant="solid" tone="danger"` | 同じ |
-| `size="small"` / `medium` / `large` | `size="sm"` / `md` / `lg` | 高さが 32 / 40 / 48px になる |
-| `label="保存"` | 中身に書く | 同じ |
-| `button-click`(React は `onButtonClick`) | `click`(`onClick`) | — |
-
-`button-click` のリスナーで取り消していた場合は、`e.detail.originalEvent.preventDefault()` を `event.preventDefault()` に変えます。文言も `label` も無いボタンに「Button」と表示することは無くなりました。
 
 ### Select
 
@@ -808,19 +790,6 @@ Card は、読み上げに意味を伝えません。一覧にするときは、
 **高さ:** `height` か `max-height` を決めると、表の中でスクロールし、見出しが上に残ります。決めなければ行の数だけ伸び、ページをスクロールしても見出しは残りません。
 
 画面の外の行は、ブラウザが描画を省きます。ページ内検索は、すべての行に届きます。1,000行くらいまでを目安にし、それより多いときはページを分けてください。空のときの表示、絞り込み、行の選択、列幅の変更はありません。
-
-### Dropdown(非推奨)
-
-`lzt-dropdown` と `lzt-dropdown-item` は、[Select](#select) に移行してください。**0.2.0 で消えます。** それまでは今までどおり動きますが、使うとコンソールに移行先が1回だけ出ます。
-
-| 旧い書き方 | 新しい書き方 |
-| --- | --- |
-| `lzt-dropdown` / `lzt-dropdown-item` | `lzt-select` / `lzt-option` |
-| `label`(未選択のときの表示) | `placeholder`。`label` は見出しになる |
-| `change` の `e.detail.value` | `e.currentTarget.value` |
-| `change` の `e.detail.previousValue` / `e.detail.label` | 無い。必要ならアプリが持つ |
-| `options` を属性の JSON で渡す | プロパティで渡す |
-| 同じ項目を選び直しても `change` が出る | 値が変わったときだけ出る |
 
 ### TextField・Textarea・Switch・Slider
 

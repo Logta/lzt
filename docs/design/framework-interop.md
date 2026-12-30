@@ -2,6 +2,8 @@
 
 [#53](https://github.com/Logta/lzt/issues/53) の検証結果です。API とイベントの規約([#54](https://github.com/Logta/lzt/issues/54))の根拠にします。規約そのものは、ここでは決めていません。
 
+検証した時点の記録です。例に出てくる `button-click` と `lzt-dropdown` は、0.2.0 で消しました。
+
 ## 対象
 
 | | 版 |

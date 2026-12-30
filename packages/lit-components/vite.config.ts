@@ -16,8 +16,7 @@ export default defineConfig({
     lib: {
       entry: {
         index: resolve(__dirname, 'src/index.ts'),
-        button: resolve(__dirname, 'src/button/button.ts'),
-        dropdown: resolve(__dirname, 'src/dropdown/dropdown.ts')
+        button: resolve(__dirname, 'src/button/button.ts')
       },
       formats: ['es']
     },

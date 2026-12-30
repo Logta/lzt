@@ -41,7 +41,6 @@ export default defineConfig({
     lib: {
       entry: {
         button: resolve(__dirname, 'src/button/button.ts'),
-        dropdown: resolve(__dirname, 'src/dropdown/dropdown.ts'),
         'text-field': resolve(__dirname, 'src/text-field/text-field.ts'),
         textarea: resolve(__dirname, 'src/textarea/textarea.ts'),
         select: resolve(__dirname, 'src/select/select.ts'),
