@@ -58,6 +58,8 @@ jobs:
       - run: pnpm --filter '@lzt/types-*' check
       # Renders the built React components in jsdom, as the tests of an app do
       - run: pnpm --filter @lzt/test-jsdom check
+      # Checks that the values and events reach the built components from Solid 1.9 and Solid 2
+      - run: pnpm --filter '@lzt/test-solid-*' check
       # Finds a version without notes before it is tagged
       - run: node packages/lit-components/scripts/release-notes.mjs "v$(node -p "require('./packages/lit-components/package.json').version")"
       # Packs it like a release and checks the license, the exports and the contents

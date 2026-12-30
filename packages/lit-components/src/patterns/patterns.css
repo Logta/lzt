@@ -55,6 +55,21 @@
   gap: var(--lzt-space-sm);
 }
 
+/* 切り替えの並び。どれも同じ強さなので、行頭からそのまま並べる */
+.pattern .toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lzt-space-xs);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.pattern legend {
+  margin-bottom: var(--lzt-space-xs);
+  padding: 0;
+}
+
 .pattern ul {
   list-style: none;
 }

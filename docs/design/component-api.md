@@ -62,6 +62,7 @@ Button の既定は `variant="outline" tone="neutral"` にする。何も指定�
 | 取り消しにくい操作の実行(削除の確認など) | `solid` + `danger` | 確認の画面で使い、そこでの主となる操作として数える |
 | 確認の画面を開く操作(一覧の「削除」など) | `outline` + `danger` | まだ実行しないので、塗りにしない |
 
+- 選んでいるボタンは `aria-pressed="true"` で示し、`variant` は変えない。並べ方は [切り替えの並び](patterns/toggles.md) にある
 - `ghost` は背景も枠線も無く、文字だけではボタンと気づきにくい。色の違いだけに頼らないよう、アイコンで補う
 - `danger` の色だけに頼らず、「請求書を削除」のように文言でも何が起きるかを伝える
 - `solid` + `success` を使うときも、主となる操作として数える
@@ -168,7 +169,7 @@ Button の既定は `variant="outline" tone="neutral"` にする。何も指定�
 
 ### Button([#63](https://github.com/Logta/lzt/issues/63) で移行済み)
 
-旧い名前は非推奨として動く。
+旧い名前は非推奨として動く。0.2.0 で消す([#133](https://github.com/Logta/lzt/issues/133))。
 
 | 旧 | 規約 | 見た目 |
 | --- | --- | --- |
@@ -201,14 +202,14 @@ Button の既定は `variant="outline" tone="neutral"` にする。何も指定�
 | `lzt-dropdown-item` の `selected` | 無くす(一覧の表示に使われていない)。選択は `value` で表す |
 | (無い) | `name`、`disabled`、`required`、`invalid`、`help`、`error`、`open`、`openchange` |
 
-`lzt-dropdown` の動きは変えずに非推奨とし、新しい規約は `lzt-select` だけに適用する。同じタグのまま `label` の意味を変えると、既存の画面が黙って壊れる。
+`lzt-dropdown` の動きは変えずに非推奨とし、0.2.0 で消す。新しい規約は `lzt-select` だけに適用する。同じタグのまま `label` の意味を変えると、既存の画面が黙って壊れる。
 
 ## 非推奨にする手順
 
 公開した名前(タグ・属性・属性の値・プロパティ・イベント・slot・トークン)を変えるときは、次の順に進める。
 
 1. 新しい名前を足し、旧い名前もそのまま動くようにする。両方が指定されたら、新しい方を優先する
-2. 旧い名前を、型定義の `@deprecated`・README・変更履歴で、移行先とともに示す
+2. 旧い名前を、型定義の `@deprecated`・README・変更履歴で、移行先とともに示す。README と変更履歴には、消す版も書く
 3. 旧い名前が使われたら、`console.warn` で移行先を知らせる。同じ名前については、ページごとに1回だけにする
 4. 消すのは、非推奨にした版より後の版にする。0.x の間は次のマイナー以降、1.0 以降は次のメジャー以降
 

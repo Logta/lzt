@@ -10,7 +10,7 @@ WAI-ARIAのパターンに沿ったWeb Componentsを提供します。
 
 - `packages/lit-components`: Litで開発されたWeb Componentsライブラリ(パッケージ名は `@logta/lzt`)
 - `packages/react-demo`: ReactでLitコンポーネントを使用するデモアプリケーション
-- `packages/test-jsdom`・`packages/types-*`: 配布物を、アプリと同じ使い方で確かめるためのパッケージ
+- `packages/test-jsdom`・`packages/test-solid-*`・`packages/types-*`: 配布物を、アプリと同じ使い方で確かめるためのパッケージ
 - `demo-go`: Goのテンプレートから使うデモサーバー
 
 ## セットアップ
@@ -215,6 +215,7 @@ TEST_BROWSER=webkit pnpm test
 ```bash
 pnpm build
 pnpm --filter @logta/lzt test:dist
+pnpm --filter '@lzt/test-*' check  # jsdom・happy-dom と、Solid 1.9・2 のアプリから使う
 ```
 
 公開する形のファイルを作り、ライセンス・入口・中身を確かめるには、続けて次を実行します。
@@ -511,7 +512,7 @@ import '@logta/lzt/wc/text-field'
 - `loading`: `boolean` - 処理中。押しても何も起きないが、フォーカスは失わない (デフォルト: `false`)
 - `type`: `'button' | 'submit' | 'reset'` (デフォルト: `'button'`)
 - `aria-label`: 中のボタンに渡す。アイコンだけのボタンには必ず付ける
-- `aria-pressed` / `aria-expanded` / `aria-haspopup`: 中のボタンに渡す。選んでいる間だけ見た目を変えるボタンと、何かを開閉するボタンに付ける。ほかの `aria-*` は渡らない
+- `aria-pressed` / `aria-expanded` / `aria-haspopup`: 中のボタンに渡す。選択中を示すボタンと、何かを開閉するボタンに付ける。`outline` と `ghost` は、`aria-pressed="true"` の間、地に色が付いて枠が太くなる([切り替えの並び](docs/design/patterns/toggles.md))。ほかの `aria-*` は渡らない
 
 **slot:**
 
@@ -534,7 +535,7 @@ import '@logta/lzt/wc/text-field'
 
 **旧い書き方からの移行:**
 
-旧い名前もまだ動きますが、非推奨です。属性の値と `label` は、使うとコンソールに移行先が1回だけ出ます。
+旧い名前もまだ動きますが、非推奨です。**0.2.0 で消えます。** 属性の値と `label` は、使うとコンソールに移行先が1回だけ出ます。
 
 | 旧い書き方 | 新しい書き方 | 見た目 |
 | --- | --- | --- |
@@ -785,7 +786,7 @@ Card は、読み上げに意味を伝えません。一覧にするときは、
 
 ### Dropdown(非推奨)
 
-`lzt-dropdown` と `lzt-dropdown-item` は、[Select](#select) に移行してください。今までどおり動きますが、使うとコンソールに移行先が1回だけ出ます。
+`lzt-dropdown` と `lzt-dropdown-item` は、[Select](#select) に移行してください。**0.2.0 で消えます。** それまでは今までどおり動きますが、使うとコンソールに移行先が1回だけ出ます。
 
 | 旧い書き方 | 新しい書き方 |
 | --- | --- |
@@ -845,6 +846,18 @@ slider.format = value => `${(value * 100).toFixed(1)}%` // 0.95 を 95.0% と見
 - `change`: 値が確定したときに発火
 
 どちらもネイティブと同じ `Event` で、値は `event.currentTarget.value`(Switch は `checked`)で読みます。React のラッパーの `onChange` も、入力のたびではなく確定したときに呼ばれます。入力のたびに受け取るには `onInput` を使います。
+
+**カーソルと選択範囲(TextField と Textarea):**
+
+`selectionStart` / `selectionEnd` / `selectionDirection`、`setSelectionRange()`、`select()` を、ネイティブの入力欄と同じように要素から使えます。属性はありません。React と Solid では `ref` で要素を受け取って呼びます。
+
+```js
+const at = field.selectionStart
+field.value = field.value.slice(0, at) + '、' + field.value.slice(field.selectionEnd)
+field.setSelectionRange(at + 1, at + 1)
+```
+
+`type` が `email` や `number` のときに使えないことも、ネイティブと同じです。値を書き換えるとカーソルは末尾へ移り、同じ値を入れ直しただけなら動きません。
 
 **エラーの表示:**
 

@@ -3,9 +3,15 @@
 `@logta/lzt` の、使う側に影響する変更を書く。版の付け方は [ADR 0002](docs/adr/0002-distribution.md#版の付け方) にある。0.x の間は、壊れる変更で真ん中の数字を上げる。
 
 ## 未公開
+**非推奨の名前は、次の 0.2.0 で消える**([#133](https://github.com/Logta/lzt/issues/133))。Button の `label`・`button-click`・旧い `variant` と `size` の値と、`lzt-dropdown`・`lzt-dropdown-item`。書き換え方は README の [Button](https://github.com/Logta/lzt/blob/main/README.md#button) と [Dropdown](https://github.com/Logta/lzt/blob/main/README.md#dropdown非推奨) にある
+
+### 見た目が変わるもの
+
+- Button の `outline` と `ghost` が、`aria-pressed="true"` の間、選択中と分かる見た目(地の色と 2px の枠)になった([#129](https://github.com/Logta/lzt/issues/129))。大きさは変わらない。並べ方は[切り替えの並び](https://github.com/Logta/lzt/blob/main/docs/design/patterns/toggles.md) にある。選択中を `variant` で見せているアプリは、`aria-pressed` だけに置き換えられる
 
 ### 加えたもの
 
+- TextField と Textarea の `selectionStart` / `selectionEnd` / `selectionDirection`、`setSelectionRange()`、`select()`([#131](https://github.com/Logta/lzt/issues/131))。併せて、アプリが `focus()` を呼んだときに、文字がすべて選ばれないようにした。ネイティブの入力欄と同じ動きになる
 - Icon(`<lzt-icon name="plus">`)。Lucide の図形のうち、アプリが使う45種類を含む。`lucide-react` や `lucide-solid` からの置き換え方は[移行ガイド](https://github.com/Logta/lzt/blob/main/docs/migration.md#icon) にある
 - Checkbox(`<lzt-checkbox label="同意する">`)。一部だけ選んだ状態(`indeterminate`)も出せる([#134](https://github.com/Logta/lzt/issues/134))。Switch との使い分けは [README](https://github.com/Logta/lzt/blob/main/README.md#checkbox) にある
 - Table(`<lzt-table label="論文の一覧" columns="2fr 6rem">`)。読むための表で、ソートの操作、見出しの固定、行を押す操作、今の行の表示ができる([#135](https://github.com/Logta/lzt/issues/135))。使い方は [README](https://github.com/Logta/lzt/blob/main/README.md#table) にある

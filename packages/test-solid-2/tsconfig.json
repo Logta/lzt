@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "preserve",
+    "jsxImportSource": "@solidjs/web",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "types": [],
+    // ワークスペースのライブラリは、リンク先のフォルダーから solid-js を探すので、この版を指す
+    "paths": { "solid-js": ["./node_modules/solid-js"], "@solidjs/web": ["./node_modules/@solidjs/web"] }
+  },
+  "include": ["src"]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "@lzt/test-solid-2",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "scripts": {
+    "check": "vitest run"
+  },
+  "dependencies": {
+    "@logta/lzt": "workspace:*",
+    "@solidjs/web": "2.0.6",
+    "solid-js": "2.0.6"
+  },
+  "devDependencies": {
+    "@solidjs/vite-plugin": "3.0.1",
+    "happy-dom": "^21.0.4",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}

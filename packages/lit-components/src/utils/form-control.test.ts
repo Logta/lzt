@@ -340,3 +340,81 @@ describe.each(controls)('$tag', ({ tag, filled, initial, first, none, content: o
     })
   })
 })
+
+describe.each([
+  ['lzt-text-field', 'input', ''], ['lzt-text-field', 'input', 'type="email"'], ['lzt-text-field', 'input', 'type="number"'],
+  ['lzt-text-field', 'input', 'type="search"'], ['lzt-textarea', 'textarea', '']
+])('selection of %s, as of the native %s %s', (tag, native, attributes) => {
+  type Text = TextField | HTMLInputElement
+  const pair = async () => {
+    const root = await mount(`<div><${tag} ${attributes}></${tag}><${native} ${attributes}></${native}></div>`)
+    const both = [...root.children] as Text[]
+    for (const element of both) element.value = '1234567'
+    await settle()
+    return both
+  }
+  /** The result or the name of the error. */
+  const attempt = (action: () => unknown) => {
+    try { return action() } catch (error) { return (error as Error).name }
+  }
+  const state = (element: Text) => [
+    attempt(() => element.selectionStart), attempt(() => element.selectionEnd), attempt(() => element.selectionDirection)
+  ]
+
+  it.each<[string, (element: Text) => unknown]>([
+    ['nothing', () => {}],
+    ['setSelectionRange()', element => element.setSelectionRange(2, 4, 'backward')],
+    ['setSelectionRange() beyond the end', element => element.setSelectionRange(5, 99)],
+    ['select()', element => element.select()],
+    ['selectionStart', element => { element.selectionStart = 3 }],
+    ['selectionEnd', element => { element.selectionEnd = 3 }],
+    ['selectionDirection', element => { element.setSelectionRange(1, 3); element.selectionDirection = 'backward' }],
+    ['focus() after it', element => { attempt(() => element.setSelectionRange(2, 4)); element.focus() }],
+    ['the same value again', element => { attempt(() => element.setSelectionRange(2, 4)); element.value = '1234567' }],
+    ['another value', element => { attempt(() => element.setSelectionRange(2, 4)); element.value = '12345678' }]
+  ])('is the same after %s, also with the focus', async (_name, action) => {
+    for (const focus of [false, true]) {
+      const [host, input] = await pair()
+      const results = []
+      for (const element of [host, input]) {
+        if (focus) element.focus()
+        const result = attempt(() => action(element))
+        await settle()
+        results.push([result, ...state(element)])
+      }
+      expect(results[0]).toEqual(results[1])
+    }
+  })
+
+  it('can be set before the first rendering, without an error', async () => {
+    const root = await mount('<div></div>')
+    const host = document.createElement(tag) as TextField
+    if (attributes) host.type = attributes.split('"')[1] as TextField['type']
+    host.value = '1234567'
+    host.setSelectionRange(2, 4)
+    expect(host.selectionStart).toBeNull()
+    root.append(host)
+    await settle()
+    expect(state(host).slice(0, 2)).toEqual(/number|email/.test(attributes) ? [null, null] : [2, 4])
+    host.select()
+    await settle()
+    host.remove()
+    root.append(host)
+    await settle()
+    expect(host.value).toBe('1234567')
+  })
+})
+
+describe('the cursor of lzt-text-field', () => {
+  it('stays while the app puts the value it was given back, and can insert text there', async () => {
+    const host = await mount<TextField>('<lzt-text-field value="ac"></lzt-text-field>')
+    host.addEventListener('input', () => { host.value = `${host.value}` })
+    host.focus()
+    host.setSelectionRange(1, 1)
+    await userEvent.keyboard('b')
+    await settle()
+    expect([host.value, host.selectionStart, host.selectionEnd]).toEqual(['abc', 2, 2])
+    await userEvent.keyboard('B')
+    expect(host.value).toBe('abBc')
+  })
+})
