@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cdp, userEvent } from 'vitest/browser'
-import { axeViolations, mount, settle } from '../test/utils'
+import { userEvent } from 'vitest/browser'
+import { axeViolations, emulate, mount, settle } from '../test/utils'
 import './dropdown'
 import type { Dropdown, DropdownItem } from './dropdown'
 
@@ -238,8 +238,6 @@ describe('lzt-dropdown', () => {
   })
 
   describe('focus', () => {
-    const emulate = (features: { name: string, value: string }[]) =>
-      (cdp() as unknown as { send(method: string, params: object): Promise<void> }).send('Emulation.setEmulatedMedia', { features })
     afterEach(() => emulate([]))
 
     // A box-shadow is not drawn in forced colors
