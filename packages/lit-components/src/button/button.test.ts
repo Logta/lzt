@@ -287,7 +287,11 @@ describe('a pressed lzt-button', () => {
     expect([look(off), border(off)]).toEqual([look(none), border(none)])
     expect([border(off), border(on)]).toEqual(['1px', '2px'])
     expect(look(on).backgroundColor).not.toBe(look(off).backgroundColor)
-    const size = (host: Button) => [inner(host).getBoundingClientRect().width, inner(host).getBoundingClientRect().height]
+    // Firefox counts in 1/60 of a pixel, so that the same size can differ by a rounding error
+    const size = (host: Button) => {
+      const { width, height } = inner(host).getBoundingClientRect()
+      return [width.toFixed(2), height.toFixed(2)]
+    }
     expect(size(on)).toEqual(size(off))
     // The look of the main action
     expect(look(on).backgroundColor).not.toBe((await lookOf('variant="solid" tone="accent"')).backgroundColor)
