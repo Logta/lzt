@@ -3,7 +3,7 @@ import { TableRow } from './table-row.js'
 import type { Table } from './table.js'
 
 /** どちらも、見出しを除いて 0 から数える。`to` は、動かす行を除いた並びでの位置。 */
-export type RowMoveEvent = CustomEvent<{ from: number, to: number }>
+export type RowMoveEvent = CustomEvent<{ from: number; to: number }>
 
 const gap = 4
 const edge = 8
@@ -14,7 +14,7 @@ const scrollZone = 48
 /** In pixels per second, at the edge. It grows further outside. */
 const scrollSpeed = 900
 
-const moves: { text: string, target: (index: number, last: number) => number }[] = [
+const moves: { text: string; target: (index: number, last: number) => number }[] = [
   { text: '先頭へ', target: () => 0 },
   { text: '上へ', target: index => index - 1 },
   { text: '下へ', target: index => index + 1 },
@@ -26,7 +26,11 @@ const top = (row: TableRow) => row.getBoundingClientRect().top
 /** Everything around the element that can scroll it, from the inside to the page. */
 function scrollersOf(element: Element) {
   const found: Element[] = []
-  for (let node: Element | null = element; node; node = node.assignedSlot ?? node.parentElement ?? (node.getRootNode() as ShadowRoot).host ?? null) {
+  for (
+    let node: Element | null = element;
+    node;
+    node = node.assignedSlot ?? node.parentElement ?? (node.getRootNode() as ShadowRoot).host ?? null
+  ) {
     if (node !== document.body && /auto|scroll/.test(getComputedStyle(node).overflowY)) found.push(node)
   }
   // A dialog that is open holds the page still
@@ -41,11 +45,11 @@ function scrollersOf(element: Element) {
  * the rows belong to the app, and a framework would not know of a row that moved without it.
  */
 export class Reorder {
-  private press?: { row: TableRow, pointer: number, x: number, y: number }
-  private drag?: { row: TableRow, y: number, scrollers: Element[], frame: number, time: number }
-  private open?: { row: TableRow, index: number }
+  private press?: { row: TableRow; pointer: number; x: number; y: number }
+  private drag?: { row: TableRow; y: number; scrollers: Element[]; frame: number; time: number }
+  private open?: { row: TableRow; index: number }
   /** What was asked for, until the app has changed the rows. */
-  private asked?: { row: TableRow, to: number }
+  private asked?: { row: TableRow; to: number }
   private message = ''
 
   constructor(
@@ -179,13 +183,14 @@ export class Reorder {
     return { start: Math.max(0, box.top + header), end: Math.min(innerHeight, box.bottom) }
   }
 
-  private scrollNearEdge({ y, scrollers }: { y: number, scrollers: Element[] }, elapsed: number) {
+  private scrollNearEdge({ y, scrollers }: { y: number; scrollers: Element[] }, elapsed: number) {
     for (const scroller of scrollers) {
       const { start, end } = this.visible(scroller)
       const zone = Math.min(scrollZone, (end - start) / 4)
       const depth = y < start + zone ? y - start - zone : Math.max(0, y - end + zone)
       if (!depth || zone <= 0) continue
-      const distance = Math.sign(depth) * Math.ceil(Math.min(3, Math.abs(depth) / zone) * scrollSpeed * elapsed / 1000)
+      const distance =
+        Math.sign(depth) * Math.ceil((Math.min(3, Math.abs(depth) / zone) * scrollSpeed * elapsed) / 1000)
       const before = scroller.scrollTop
       scroller.scrollBy({ top: distance, behavior: 'instant' })
       if (scroller.scrollTop !== before) return
@@ -193,7 +198,7 @@ export class Reorder {
   }
 
   /** Where the row would go: before which of the rows, and as which one of the others. */
-  private targetOf({ row, y }: { row: TableRow, y: number }) {
+  private targetOf({ row, y }: { row: TableRow; y: number }) {
     const rows = this.rows()
     const { start, end } = this.visible(this.part('scroll'))
     const within = Math.min(Math.max(y, start), end)
@@ -206,7 +211,7 @@ export class Reorder {
     return { next: rows[before], from, to: before > from ? before - 1 : before }
   }
 
-  private showLine(drag: { row: TableRow, y: number }) {
+  private showLine(drag: { row: TableRow; y: number }) {
     const { next, from, to } = this.targetOf(drag)
     const line = this.part('line')
     const body = this.part('body')
@@ -349,7 +354,7 @@ export class Reorder {
     `
   }
 
-  private renderMenu({ row, index }: { row: TableRow, index: number }) {
+  private renderMenu({ row, index }: { row: TableRow; index: number }) {
     const last = this.rows().length - 1
     // Not disabled, which would lose the focus when the row arrives at the end
     return html`

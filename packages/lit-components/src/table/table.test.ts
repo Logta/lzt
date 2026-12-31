@@ -25,7 +25,8 @@ const rows = (host: Element) => [...host.querySelectorAll<TableRow>('lzt-table-r
 const box = (element: Element) => element.getBoundingClientRect()
 const edges = (cells: Iterable<Element>) => [...cells].map(cell => [box(cell).left, box(cell).right].map(Math.round))
 /** The observers of the size run after the layout, and the table looks at it in the frame after that. */
-const layout = () => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve))))
+const layout = () =>
+  new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve))))
 const show = async (markup: string) => {
   const host = await mount<Table>(markup)
   await layout()
@@ -58,10 +59,11 @@ describe('lzt-table', () => {
     ['the reset of Tailwind', '@layer base { * { box-sizing: border-box; margin: 0; padding: 0; border: 0 solid } }']
   ])('keeps the space and the lines of its cells in an app with %s', async (_, styles) => {
     const root = await show(`<div><style>${styles}</style>${table(row('A'))}</div>`)
-    const looks = (selector: string) => [...root.querySelectorAll(selector)].map(cell => {
-      const { padding, borderBottomWidth } = getComputedStyle(cell)
-      return `${padding} / ${borderBottomWidth}`
-    })
+    const looks = (selector: string) =>
+      [...root.querySelectorAll(selector)].map(cell => {
+        const { padding, borderBottomWidth } = getComputedStyle(cell)
+        return `${padding} / ${borderBottomWidth}`
+      })
     expect(looks('[slot=header] > *')).toEqual(Array(3).fill('8px 12px / 1px'))
     expect(looks('lzt-table-row:not([slot]) > *')).toEqual(Array(3).fill('8px 12px / 0px'))
   })
@@ -71,7 +73,12 @@ describe('lzt-table', () => {
     const onError = (event: ErrorEvent) => errors.push(event.message)
     addEventListener('error', onError)
     try {
-      const host = await show(table(Array.from({ length: 300 }, (_, index) => row(`行${index}`)).join(''), 'columns="2fr 6rem 8rem" style="height: 400px"'))
+      const host = await show(
+        table(
+          Array.from({ length: 300 }, (_, index) => row(`行${index}`)).join(''),
+          'columns="2fr 6rem 8rem" style="height: 400px"'
+        )
+      )
       for (let step = 0; step < 20; step++) {
         scroller(host).scrollTop += 400
         await layout()
@@ -85,7 +92,9 @@ describe('lzt-table', () => {
 
   describe('columns', () => {
     it('line up in all rows, whatever they contain', async () => {
-      const host = await show(`<div style="width: 800px">${table(row('短い') + row('とても長い題名'.repeat(20)))}</div>`).then(root => root.firstElementChild!)
+      const host = await show(
+        `<div style="width: 800px">${table(row('短い') + row('とても長い題名'.repeat(20)))}</div>`
+      ).then(root => root.firstElementChild!)
       const [header, short, long] = [...host.children].map(element => edges(element.children))
       expect(short).toEqual(header)
       expect(long).toEqual(header)
@@ -95,9 +104,18 @@ describe('lzt-table', () => {
     })
 
     it('are equal without widths, counted from the first row, also if its cells come later', async () => {
-      const root = await show(`<div style="width: 900px">${table(row('A'), '')}${table(row('A'), '', '')}<lzt-table></lzt-table></div>`)
+      const root = await show(
+        `<div style="width: 900px">${table(row('A'), '')}${table(row('A'), '', '')}<lzt-table></lzt-table></div>`
+      )
       const [withHeader, without, later] = root.children
-      for (const host of [withHeader, without]) expect(edges(rows(host)[0].children)).toEqual([[0, 300], [300, 600], [600, 900]].map(edge => edge.map(x => x + box(host).left)))
+      for (const host of [withHeader, without])
+        expect(edges(rows(host)[0].children)).toEqual(
+          [
+            [0, 300],
+            [300, 600],
+            [600, 900]
+          ].map(edge => edge.map(x => x + box(host).left))
+        )
       later.innerHTML = '<lzt-table-row></lzt-table-row>'
       await settle()
       later.firstElementChild!.innerHTML = '<lzt-table-cell>a</lzt-table-cell><lzt-table-cell>b</lzt-table-cell>'
@@ -106,23 +124,36 @@ describe('lzt-table', () => {
     })
 
     it('that are more than the widths, or have an unknown one, share what is left', async () => {
-      const root = await show(`<div style="width: 900px">${table(row('A'), 'columns="300px"')}${table(row('A'), 'columns="auto 300px 1fr"')}</div>`)
+      const root = await show(
+        `<div style="width: 900px">${table(row('A'), 'columns="300px"')}${table(row('A'), 'columns="auto 300px 1fr"')}</div>`
+      )
       const widths = [...root.children].map(host => edges(rows(host)[0].children).map(([left, right]) => right - left))
-      expect(widths).toEqual([[300, 300, 300], [300, 300, 300]])
+      expect(widths).toEqual([
+        [300, 300, 300],
+        [300, 300, 300]
+      ])
     })
 
     it('can have headers in two rows, over several columns and rows', async () => {
-      const host = await show(table(
-        `<lzt-table-row><lzt-table-cell>a</lzt-table-cell><lzt-table-cell>b</lzt-table-cell><lzt-table-cell>c</lzt-table-cell></lzt-table-row>`, '',
-        `<lzt-table-row slot="header"><lzt-table-header rowspan="2">名前</lzt-table-header><lzt-table-header colspan="2">結果</lzt-table-header></lzt-table-row>
+      const host = await show(
+        table(
+          `<lzt-table-row><lzt-table-cell>a</lzt-table-cell><lzt-table-cell>b</lzt-table-cell><lzt-table-cell>c</lzt-table-cell></lzt-table-row>`,
+          '',
+          `<lzt-table-row slot="header"><lzt-table-header rowspan="2">名前</lzt-table-header><lzt-table-header colspan="2">結果</lzt-table-header></lzt-table-row>
          <lzt-table-row slot="header"><lzt-table-header>前</lzt-table-header><lzt-table-header>後</lzt-table-header></lzt-table-row>`
-      ))
+        )
+      )
       const [name, result, before, after] = host.querySelectorAll('lzt-table-header')
       const [a, b, c] = edges(host.querySelectorAll('lzt-table-cell'))
       expect(edges([name, result, before, after])).toEqual([a, [b[0], c[1]], b, c])
       expect([box(name).top, box(name).bottom]).toEqual([box(result).top, box(after).bottom])
       expect(box(before).top).toBe(box(result).bottom)
-      expect([name.ariaRowSpan, name.ariaColSpan, result.ariaRowSpan, result.ariaColSpan]).toEqual(['2', null, null, '2'])
+      expect([name.ariaRowSpan, name.ariaColSpan, result.ariaRowSpan, result.ariaColSpan]).toEqual([
+        '2',
+        null,
+        null,
+        '2'
+      ])
       expect(await axeViolations(host)).toEqual([])
       result.colSpan = 1
       expect([result.getAttribute('colspan'), result.ariaColSpan]).toEqual(['1', null])
@@ -131,16 +162,24 @@ describe('lzt-table', () => {
     describe('that the app hides', () => {
       const cells = (name: string, year: string, state: string, tag = 'lzt-table-cell') =>
         `<lzt-table-header>${name}</lzt-table-header><${tag} class="wide" align="end">${year}</${tag}><${tag} class="state">${state}</${tag}>`
-      const markup = (attributes = '', header = `<lzt-table-row slot="header">${cells('題名', '年', '状態', 'lzt-table-header')}</lzt-table-row>`) => `
+      const markup = (
+        attributes = '',
+        header = `<lzt-table-row slot="header">${cells('題名', '年', '状態', 'lzt-table-header')}</lzt-table-row>`
+      ) => `
         <div style="width: 800px"><style>.narrow .wide { display: none }</style>
           <lzt-table label="論文の一覧" columns="2fr 6rem 8rem" ${attributes}>${header}
             <lzt-table-row>${cells('A', '2024', '読了')}</lzt-table-row><lzt-table-row>${cells('B', '2025', '未読')}</lzt-table-row>
           </lzt-table>
         </div>`
       /** The widths of the cells that are shown, row by row. */
-      const widths = (host: Element) => [...host.children].map(element =>
-        [...element.children].filter(cell => box(cell).width > 0).map(cell => Math.round(box(cell).width)).join(' '))
-      const all = (widths: string) => [widths, widths, widths]
+      const widths = (host: Element) =>
+        [...host.children].map(element =>
+          [...element.children]
+            .filter(cell => box(cell).width > 0)
+            .map(cell => Math.round(box(cell).width))
+            .join(' ')
+        )
+      const all = (rowWidths: string) => [rowWidths, rowWidths, rowWidths]
 
       it('are left out, by the CSS of the app or by the attribute, and come back', async () => {
         const root = await show(markup())
@@ -148,10 +187,22 @@ describe('lzt-table', () => {
         expect(widths(host)).toEqual(all('576 96 128'))
         root.classList.add('narrow')
         await vi.waitFor(() => expect(widths(host)).toEqual(all('672 128')))
-        expect(edges(rows(host)[0].children).filter(([left, right]) => right > left)).toEqual(edges(host.children[0].children).filter(([left, right]) => right > left))
+        expect(edges(rows(host)[0].children).filter(([left, right]) => right > left)).toEqual(
+          edges(host.children[0].children).filter(([left, right]) => right > left)
+        )
         expect(await axeViolations(host)).toEqual([])
-        expect(page.getByRole('columnheader').elements().map(header => header.textContent)).toEqual(['題名', '状態'])
-        expect(page.getByRole('cell').elements().map(cell => cell.textContent)).toEqual(['読了', '未読'])
+        expect(
+          page
+            .getByRole('columnheader')
+            .elements()
+            .map(header => header.textContent)
+        ).toEqual(['題名', '状態'])
+        expect(
+          page
+            .getByRole('cell')
+            .elements()
+            .map(cell => cell.textContent)
+        ).toEqual(['読了', '未読'])
         for (const cell of host.querySelectorAll('.state')) cell.setAttribute('hidden', '')
         await vi.waitFor(() => expect(widths(host)).toEqual(all('800')))
         root.classList.remove('narrow')
@@ -169,14 +220,28 @@ describe('lzt-table', () => {
         await vi.waitFor(() => expect(widths(host)).toEqual(['672 128']))
         root.classList.remove('narrow')
         await vi.waitFor(() => expect(widths(host)).toEqual(['576 96 128']))
-        host.insertAdjacentHTML('afterbegin', `<lzt-table-row>${cells('C', '2023', '読了').replace('class="state"', 'class="state" hidden')}</lzt-table-row>`)
-        await vi.waitFor(() => expect(edges(rows(host)[0].children).filter(([left, right]) => right > left).map(([left, right]) => right - left)).toEqual([704, 96]))
+        host.insertAdjacentHTML(
+          'afterbegin',
+          `<lzt-table-row>${cells('C', '2023', '読了').replace('class="state"', 'class="state" hidden')}</lzt-table-row>`
+        )
+        await vi.waitFor(() =>
+          expect(
+            edges(rows(host)[0].children)
+              .filter(([left, right]) => right > left)
+              .map(([left, right]) => right - left)
+          ).toEqual([704, 96])
+        )
       })
 
       it('keep the column to move the rows by, and a header over two columns takes both with it', async () => {
-        const root = await show(markup('reorderable', `
+        const root = await show(
+          markup(
+            'reorderable',
+            `
           <lzt-table-row slot="header"><lzt-table-header rowspan="2">題名</lzt-table-header><lzt-table-header class="wide state" colspan="2">詳細</lzt-table-header></lzt-table-row>
-          <lzt-table-row slot="header"><lzt-table-header class="wide">年</lzt-table-header><lzt-table-header class="state wide">状態</lzt-table-header></lzt-table-row>`))
+          <lzt-table-row slot="header"><lzt-table-header class="wide">年</lzt-table-header><lzt-table-header class="state wide">状態</lzt-table-header></lzt-table-row>`
+          )
+        )
         const host = root.querySelector('lzt-table')!
         for (const cell of host.querySelectorAll('.state')) cell.classList.add('wide')
         expect(widths(host).slice(2)).toEqual(['536 96 128', '536 96 128'])
@@ -187,11 +252,18 @@ describe('lzt-table', () => {
     })
 
     it('are aligned, with digits of the same width at the end', async () => {
-      const host = await show(table(`<lzt-table-row><lzt-table-cell>a</lzt-table-cell><lzt-table-cell align="center">b</lzt-table-cell><lzt-table-cell align="end">c</lzt-table-cell></lzt-table-row>
-        <lzt-table-row><lzt-table-cell align="nope">a</lzt-table-cell></lzt-table-row>`))
+      const host = await show(
+        table(`<lzt-table-row><lzt-table-cell>a</lzt-table-cell><lzt-table-cell align="center">b</lzt-table-cell><lzt-table-cell align="end">c</lzt-table-cell></lzt-table-row>
+        <lzt-table-row><lzt-table-cell align="nope">a</lzt-table-cell></lzt-table-row>`)
+      )
       const styles = [...host.querySelectorAll('lzt-table-cell')].map(cell => getComputedStyle(cell))
       expect(styles.map(({ textAlign }) => textAlign)).toEqual(['start', 'center', 'end', 'start'])
-      expect(styles.map(({ fontVariantNumeric }) => fontVariantNumeric)).toEqual(['normal', 'normal', 'tabular-nums', 'normal'])
+      expect(styles.map(({ fontVariantNumeric }) => fontVariantNumeric)).toEqual([
+        'normal',
+        'normal',
+        'tabular-nums',
+        'normal'
+      ])
     })
   })
 
@@ -202,23 +274,28 @@ describe('lzt-table', () => {
       expect(scroller(host).tabIndex).toBe(-1)
     })
 
-    it.each(['height: 300px', 'max-height: 300px', 'height: 300px; box-sizing: content-box'])('keeps the header in sight and can be focused: %s', async style => {
-      const host = await show(table(row('A').repeat(30), `columns="2fr 6rem 8rem" style="${style}"`))
-      expect(box(scroller(host)).height).toBe(300)
-      expect(scroller(host).tabIndex).toBe(0)
-      const header = host.querySelector('lzt-table-header')!
-      const { top } = box(header)
-      scroller(host).scrollTop = 500
-      await layout()
-      expect(box(header).top).toBe(top)
-      expect(document.elementFromPoint(box(header).left + 5, top + 5)).toBe(header)
-      await expect.element(page.getByRole('group', { name: '論文の一覧' })).toBeVisible()
-      expect(await axeViolations(host)).toEqual([])
-    })
+    it.each(['height: 300px', 'max-height: 300px', 'height: 300px; box-sizing: content-box'])(
+      'keeps the header in sight and can be focused: %s',
+      async style => {
+        const host = await show(table(row('A').repeat(30), `columns="2fr 6rem 8rem" style="${style}"`))
+        expect(box(scroller(host)).height).toBe(300)
+        expect(scroller(host).tabIndex).toBe(0)
+        const header = host.querySelector('lzt-table-header')!
+        const { top } = box(header)
+        scroller(host).scrollTop = 500
+        await layout()
+        expect(box(header).top).toBe(top)
+        expect(document.elementFromPoint(box(header).left + 5, top + 5)).toBe(header)
+        await expect.element(page.getByRole('group', { name: '論文の一覧' })).toBeVisible()
+        expect(await axeViolations(host)).toEqual([])
+      }
+    )
 
     it('leaves the tab order when the rows fit again', async () => {
       const host = await show(table(row('A').repeat(30), 'style="max-height: 300px"'))
-      rows(host).slice(2).forEach(element => element.remove())
+      rows(host)
+        .slice(2)
+        .forEach(element => element.remove())
       await expect.poll(() => scroller(host).tabIndex).toBe(-1)
     })
 
@@ -227,7 +304,7 @@ describe('lzt-table', () => {
       const buttons = rows(host).map(element => element.querySelector('button')!)
       scroller(host).scrollTop = 1000
       await layout()
-      for (const button of buttons.slice(0, 20).reverse()) {
+      for (const button of buttons.slice(0, 20).toReversed()) {
         button.focus()
         expect(box(button).top).toBeGreaterThanOrEqual(box(part(host, '#head')).bottom)
       }
@@ -257,7 +334,12 @@ describe('lzt-table', () => {
     })
 
     it('lets the browser skip the rows out of sight, which the search still finds', async () => {
-      const host = await show(table(Array.from({ length: 200 }, (_, i) => row(`行${i}`)).join(''), 'columns="2fr 6rem 8rem" style="height: 300px"'))
+      const host = await show(
+        table(
+          Array.from({ length: 200 }, (_, i) => row(`行${i}`)).join(''),
+          'columns="2fr 6rem 8rem" style="height: 300px"'
+        )
+      )
       expect(getComputedStyle(rows(host)[0]).contentVisibility).toBe('auto')
       const last = rows(host)[199].querySelector('button')!
       expect(last.checkVisibility({ contentVisibilityAuto: true })).toBe(false)
@@ -269,12 +351,26 @@ describe('lzt-table', () => {
   })
 
   describe('sort', () => {
-    const sortable = (sort: string, more = '') => show(table(row('A'), '', `
-      <lzt-table-row slot="header"><lzt-table-header sort="${sort}" ${more}>題名</lzt-table-header><lzt-table-header>年</lzt-table-header></lzt-table-row>`))
-      .then(host => ({ host, header: host.querySelector<TableHeader>('lzt-table-header')!, plain: host.querySelectorAll('lzt-table-header')[1] }))
+    const sortable = (sort: string, more = '') =>
+      show(
+        table(
+          row('A'),
+          '',
+          `
+      <lzt-table-row slot="header"><lzt-table-header sort="${sort}" ${more}>題名</lzt-table-header><lzt-table-header>年</lzt-table-header></lzt-table-row>`
+        )
+      ).then(host => ({
+        host,
+        header: host.querySelector<TableHeader>('lzt-table-header')!,
+        plain: host.querySelectorAll('lzt-table-header')[1]
+      }))
     const button = (header: Element) => header.shadowRoot!.querySelector('button')!
 
-    it.each([['none', 'ascending'], ['ascending', 'descending'], ['descending', 'ascending']])('asks the app for the next direction, and changes nothing by itself: %s', async (sort, next) => {
+    it.each([
+      ['none', 'ascending'],
+      ['ascending', 'descending'],
+      ['descending', 'ascending']
+    ])('asks the app for the next direction, and changes nothing by itself: %s', async (sort, next) => {
       const { host, header, plain } = await sortable(sort)
       expect([header.ariaSort, plain.ariaSort, plain.shadowRoot]).toEqual([sort, null, null])
       const onSort = vi.fn()
@@ -308,7 +404,11 @@ describe('lzt-table', () => {
       const { host, header, plain } = await sortable('none')
       expect([box(button(header)).left, box(button(header)).right]).toEqual([box(header).left, box(header).right])
       expect(box(button(header)).height).toBeGreaterThanOrEqual(24)
-      const left = (element: Element) => { const range = document.createRange(); range.selectNodeContents(element); return range.getBoundingClientRect().left - box(element).left }
+      const left = (element: Element) => {
+        const range = document.createRange()
+        range.selectNodeContents(element)
+        return range.getBoundingClientRect().left - box(element).left
+      }
       expect(left(header)).toBeCloseTo(left(plain), 0)
       expect(left(header)).toBeCloseTo(left(rows(host)[0].children[0]), 0)
     })
@@ -332,7 +432,9 @@ describe('lzt-table', () => {
       const host = await show(table(row('A', attributes) + row('B')))
       const element = rows(host)[0]
       const onPress = vi.fn()
-      host.querySelectorAll('button').forEach(button => button.addEventListener('click', () => onPress(button.textContent)))
+      host
+        .querySelectorAll('button')
+        .forEach(button => button.addEventListener('click', () => onPress(button.textContent)))
       return { host, element, onPress, cell: element.children[1] }
     }
 
@@ -387,7 +489,10 @@ describe('lzt-table', () => {
 
   it('follows rows and cells that are added, removed and moved', async () => {
     const host = await show(table(row('A') + row('B') + row('C'), ''))
-    const names = () => rows(host).sort((a, b) => box(a).top - box(b).top).map(element => element.querySelector('button')!.textContent)
+    const names = () =>
+      rows(host)
+        .toSorted((a, b) => box(a).top - box(b).top)
+        .map(element => element.querySelector('button')!.textContent)
     host.append(rows(host)[0])
     rows(host)[0].remove()
     host.insertAdjacentHTML('beforeend', row('D'))
@@ -414,10 +519,13 @@ describe('lzt-table', () => {
 
     it.each(['light', 'dark'])('can be read in every state: %s', async theme => {
       await pointerAway()
-      const root = await show(`<main data-lzt-theme="${theme}" style="background: var(--lzt-color-bg)">${table(
-        row('A', 'interactive') + row('B', 'interactive current') + row('C'), '',
-        '<lzt-table-row slot="header"><lzt-table-header sort="none">題名</lzt-table-header><lzt-table-header sort="ascending">年</lzt-table-header><lzt-table-header>状態</lzt-table-header></lzt-table-row>'
-      )}</main>`)
+      const root = await show(
+        `<main data-lzt-theme="${theme}" style="background: var(--lzt-color-bg)">${table(
+          row('A', 'interactive') + row('B', 'interactive current') + row('C'),
+          '',
+          '<lzt-table-row slot="header"><lzt-table-header sort="none">題名</lzt-table-header><lzt-table-header sort="ascending">年</lzt-table-header><lzt-table-header>状態</lzt-table-header></lzt-table-row>'
+        )}</main>`
+      )
       const host = root.firstElementChild!
       for (const target of [rows(host)[0].children[1], rows(host)[1].children[1], host.querySelector('[sort]')!]) {
         await userEvent.hover(target)
@@ -428,14 +536,23 @@ describe('lzt-table', () => {
 
     it('shows the rows, the current one, the focus and the arrows with forced colors', async () => {
       await emulate([{ name: 'forced-colors', value: 'active' }])
-      const root = await show(`<div>${table(row('A').repeat(30) + row('B', 'current'), 'style="height: 300px"',
-        '<lzt-table-row slot="header"><lzt-table-header sort="ascending">題名</lzt-table-header></lzt-table-row>')}<i style="color: Highlight"></i></div>`)
+      const root = await show(
+        `<div>${table(
+          row('A').repeat(30) + row('B', 'current'),
+          'style="height: 300px"',
+          '<lzt-table-row slot="header"><lzt-table-header sort="ascending">題名</lzt-table-header></lzt-table-row>'
+        )}<i style="color: Highlight"></i></div>`
+      )
       const host = root.firstElementChild!
       const background = getComputedStyle(scroller(host)).backgroundColor
       const divider = getComputedStyle(part(rows(host)[0], 'div'))
       expect([divider.borderBottomWidth, divider.borderBottomColor === background]).toEqual(['1px', false])
-      expect(getComputedStyle(part(rows(host)[30], 'div'), '::before').borderInlineStartColor).toBe(getComputedStyle(root.lastElementChild!).color)
-      expect(getComputedStyle(host.querySelector('[sort]')!.shadowRoot!.querySelector('svg')!).color).not.toBe(background)
+      expect(getComputedStyle(part(rows(host)[30], 'div'), '::before').borderInlineStartColor).toBe(
+        getComputedStyle(root.lastElementChild!).color
+      )
+      expect(getComputedStyle(host.querySelector('[sort]')!.shadowRoot!.querySelector('svg')!).color).not.toBe(
+        background
+      )
       await userEvent.keyboard('{Tab}')
       expect(host.shadowRoot!.activeElement).toBe(scroller(host))
       expect(getComputedStyle(scroller(host)).outlineStyle).toBe('solid')

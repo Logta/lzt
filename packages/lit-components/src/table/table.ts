@@ -18,7 +18,12 @@ const handleWidth = '2.5rem'
 /** 読むための表。行と列は `lzt-table-row` と `lzt-table-header` / `lzt-table-cell` で書く。 */
 @customElement('lzt-table')
 export class Table extends BaseElement {
-  static styles = [...BaseElement.styles, css`${unsafeCSS(styles)}`]
+  static override styles = [
+    ...BaseElement.styles,
+    css`
+      ${unsafeCSS(styles)}
+    `
+  ]
 
   /** 表の名前。画面には出さず、読み上げに使う */
   @property()
@@ -59,7 +64,11 @@ export class Table extends BaseElement {
   @state()
   private hiddenColumns: number[] = []
 
-  private reorder = new Reorder(this, id => this.byId(id), () => this.rowsOf('body'))
+  private reorder = new Reorder(
+    this,
+    id => this.byId(id),
+    () => this.rowsOf('body')
+  )
 
   // The names of the rows, and the columns that sort
   private contentObserver = new MutationObserver(() => this.updateHandles())
@@ -68,25 +77,29 @@ export class Table extends BaseElement {
 
   // jsdom has none, and apps test their screens there.
   // Not at once: Firefox reports an error to the page if the layout is read here while rows come into view
-  private resizeObserver = globalThis.ResizeObserver && new ResizeObserver(() => {
-    this.sizeFrame ||= requestAnimationFrame(() => {
-      this.sizeFrame = 0
-      this.checkSize()
+  private resizeObserver =
+    globalThis.ResizeObserver &&
+    new ResizeObserver(() => {
+      this.sizeFrame ||= requestAnimationFrame(() => {
+        this.sizeFrame = 0
+        this.checkSize()
+      })
     })
-  })
 
   private columnFrame = 0
 
   // A cell that the CSS of the app hides or shows changes its size.
   // Not at once: the widths change the sizes that are observed here
-  private cellObserver = globalThis.ResizeObserver && new ResizeObserver(() => {
-    this.columnFrame ||= requestAnimationFrame(() => {
-      this.columnFrame = 0
-      this.checkColumns()
+  private cellObserver =
+    globalThis.ResizeObserver &&
+    new ResizeObserver(() => {
+      this.columnFrame ||= requestAnimationFrame(() => {
+        this.columnFrame = 0
+        this.checkColumns()
+      })
     })
-  })
 
-  connectedCallback() {
+  override connectedCallback() {
     super.connectedCallback()
     if (!this.hasUpdated) return
     this.observeSize()
@@ -94,7 +107,7 @@ export class Table extends BaseElement {
     this.observeCells()
   }
 
-  disconnectedCallback() {
+  override disconnectedCallback() {
     super.disconnectedCallback()
     this.resizeObserver?.disconnect()
     cancelAnimationFrame(this.sizeFrame)
@@ -106,23 +119,31 @@ export class Table extends BaseElement {
     this.columnFrame = 0
   }
 
-  protected firstUpdated() {
+  protected override firstUpdated() {
     this.observeSize()
   }
 
-  protected updated(changed: PropertyValues<this>) {
+  protected override updated(changed: PropertyValues<this>) {
     if (changed.has('reorderable') && (this.reorderable || changed.get('reorderable'))) {
       this.observeContent()
       this.updateHandles()
     }
     // Every row is a grid of its own, which lines up because the widths do not depend on the content
-    const all = (this.columns ?? '').split(/\s+/).filter(Boolean).map(width => /^(\d*\.)?\d+[a-z]+$/.test(width) ? width : '1fr')
+    const all = (this.columns ?? '')
+      .split(/\s+/)
+      .filter(Boolean)
+      .map(width => (/^(\d*\.)?\d+[a-z]+$/.test(width) ? width : '1fr'))
     while (all.length < this.cellCount) all.push('1fr')
     const widths = all.filter((_, column) => !this.hiddenColumns.includes(column))
     if (this.reorderable) widths.unshift(handleWidth)
     const { style } = this.byId('content')
-    style.setProperty('--columns', widths.map(width => width.endsWith('fr') ? `minmax(${narrowest}, ${width})` : width).join(' ') || 'none')
-    style.minWidth = widths.length ? `calc(${widths.map(width => width.endsWith('fr') ? narrowest : width).join(' + ')})` : ''
+    style.setProperty(
+      '--columns',
+      widths.map(width => (width.endsWith('fr') ? `minmax(${narrowest}, ${width})` : width)).join(' ') || 'none'
+    )
+    style.minWidth = widths.length
+      ? `calc(${widths.map(width => (width.endsWith('fr') ? narrowest : width)).join(' + ')})`
+      : ''
   }
 
   private byId(id: string) {
@@ -146,16 +167,24 @@ export class Table extends BaseElement {
     for (const cell of this.firstRow?.children ?? []) {
       const span = (cell as { colSpan?: number }).colSpan ?? 1
       const isHidden = (cell as HTMLElement).hidden || getComputedStyle(cell).display === 'none'
-      for (let index = column; isHidden && index < column + span; index++) hidden.push(index)
+      if (isHidden) {
+        for (let index = column; index < column + span; index++) hidden.push(index)
+      }
       column += span
     }
-    if (`${hidden}` !== `${this.hiddenColumns}`) this.hiddenColumns = hidden
+    if (hidden.join(',') !== this.hiddenColumns.join(',')) this.hiddenColumns = hidden
   }
 
   private observeContent() {
     this.contentObserver.disconnect()
     if (!this.reorderable) return
-    this.contentObserver.observe(this, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['sort'] })
+    this.contentObserver.observe(this, {
+      subtree: true,
+      childList: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: ['sort']
+    })
   }
 
   // The order of the user and the one of a column would be in the way of each other
@@ -168,7 +197,9 @@ export class Table extends BaseElement {
     const canMove = this.reorderable && !this.isSorted
     if (!canMove) this.reorder.stop()
     header.forEach((row, index) => row.showHandle(this.reorderable && !index ? 'header' : undefined, header.length))
-    this.rowsOf('body').forEach((row, index) => row.showHandle(canMove ? 'button' : this.reorderable ? 'empty' : undefined, index + 1))
+    this.rowsOf('body').forEach((row, index) =>
+      row.showHandle(canMove ? 'button' : this.reorderable ? 'empty' : undefined, index + 1)
+    )
   }
 
   private checkSize() {
@@ -190,7 +221,10 @@ export class Table extends BaseElement {
   }
 
   private rowsOf(id: string) {
-    return this.byId(id).querySelector('slot')!.assignedElements({ flatten: true }).filter(row => row instanceof TableRow)
+    return this.byId(id)
+      .querySelector('slot')!
+      .assignedElements({ flatten: true })
+      .filter(row => row instanceof TableRow)
   }
 
   private updateBody = () => {
@@ -211,11 +245,14 @@ export class Table extends BaseElement {
   /** @internal Called by every row, whose cells can come later. The first one says how many columns there are. */
   countCells(row: TableRow | undefined) {
     if (row !== this.firstRow) return
-    this.cellCount = [...row?.children ?? []].reduce((count, cell) => count + ((cell as { colSpan?: number }).colSpan ?? 1), 0)
+    this.cellCount = [...(row?.children ?? [])].reduce(
+      (count, cell) => count + ((cell as { colSpan?: number }).colSpan ?? 1),
+      0
+    )
     this.observeCells()
   }
 
-  render() {
+  override render() {
     // A table must not contain anything that has the focus but no role, so the frame that scrolls is around it
     return html`
       <div
@@ -225,7 +262,9 @@ export class Table extends BaseElement {
         aria-label="${(this.isScrollable && this.label) || nothing}"
       >
         <div id="content" role="table" aria-label="${this.label || nothing}">
-          <div id="head" role="rowgroup" ?hidden="${!this.hasHeader}"><slot name="header" @slotchange="${this.updateRows}"></slot></div>
+          <div id="head" role="rowgroup" ?hidden="${!this.hasHeader}">
+            <slot name="header" @slotchange="${this.updateRows}"></slot>
+          </div>
           <div id="body" role="rowgroup" ?hidden="${!this.hasBody}" @focusin="${this.revealFocused}">
             <slot @slotchange="${this.updateBody}"></slot>
             ${this.reorderable ? html`<div id="line" aria-hidden="true" hidden></div>` : nothing}

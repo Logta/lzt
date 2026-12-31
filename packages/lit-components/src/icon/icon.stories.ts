@@ -26,12 +26,16 @@ export const Default: Story = {}
 /** 使える図形のすべて */
 export const All: Story = {
   render: () => html`
-    <ul style="display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: 1.5rem 1rem; margin: 0; padding: 0; list-style: none">
-      ${iconNames.map(name => html`
-        <li style="display: grid; justify-items: center; gap: 0.5rem; font-size: 0.75rem">
-          <lzt-icon name=${name} style="font-size: 1.25rem"></lzt-icon>${name}
-        </li>
-      `)}
+    <ul
+      style="display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: 1.5rem 1rem; margin: 0; padding: 0; list-style: none"
+    >
+      ${iconNames.map(
+        name => html`
+          <li style="display: grid; justify-items: center; gap: 0.5rem; font-size: 0.75rem">
+            <lzt-icon name=${name} style="font-size: 1.25rem"></lzt-icon>${name}
+          </li>
+        `
+      )}
     </ul>
   `
 }
@@ -52,7 +56,9 @@ export const InComponents: Story = {
 export const WithText: Story = {
   render: () => html`
     <p style="font-size: 0.875rem">外部のサイトを開きます <lzt-icon name="external-link"></lzt-icon></p>
-    <p style="font-size: 1.5rem; color: var(--lzt-color-accent, #2563eb)"><lzt-icon name="bookmark"></lzt-icon> 保存した項目</p>
+    <p style="font-size: 1.5rem; color: var(--lzt-color-accent, #2563eb)">
+      <lzt-icon name="bookmark"></lzt-icon> 保存した項目
+    </p>
     <p><lzt-icon name="search" style="font-size: 2.5rem"></lzt-icon></p>
   `
 }

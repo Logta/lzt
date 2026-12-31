@@ -45,10 +45,13 @@ type NotProp = keyof LitElement | 'form' | 'selectionStart' | 'selectionEnd' | '
 
 /** 部品が足したプロパティ。読むだけのものとメソッドは除く。 */
 export type PropName<E> = {
-  [K in Exclude<keyof E, NotProp>]-?: Same<Pick<E, K>, Readonly<Pick<E, K>>> extends true ? never
-    : IsMethod<E[K]> extends true ? never
-    : K
-}[Exclude<keyof E, NotProp>] & string
+  [K in Exclude<keyof E, NotProp>]-?: Same<Pick<E, K>, Readonly<Pick<E, K>>> extends true
+    ? never
+    : IsMethod<E[K]> extends true
+      ? never
+      : K
+}[Exclude<keyof E, NotProp>] &
+  string
 
 /** 属性では渡せない、配列と関数。 */
 export type ObjectName<E> = {
@@ -56,11 +59,7 @@ export type ObjectName<E> = {
 }[PropName<E>]
 
 /** 文字列には数値を、数値には `rows="5"` のような文字列を渡してもよい。 */
-export type Value<T> = undefined | (
-  string extends T ? T | number
-    : number extends T ? T | `${number}`
-    : T
-)
+export type Value<T> = undefined | (string extends T ? T | number : number extends T ? T | `${number}` : T)
 
 export type OpenChangeEvent = CustomEvent<{ open: boolean }>
 /** `openchange` を出す部品。 */
@@ -71,4 +70,4 @@ export type Sorts<E, Props> = E extends TableHeader ? Props : unknown
 /** `rowmove` を出す部品。 */
 export type Reorders<E, Props> = E extends Table ? Props : unknown
 /** フォームの外に置いても、`form` の id で結び付けられる部品。 */
-export type InForm<E, Props> = E extends { name: string, checkValidity(): boolean } | Button ? Props : unknown
+export type InForm<E, Props> = E extends { name: string; checkValidity(): boolean } | Button ? Props : unknown

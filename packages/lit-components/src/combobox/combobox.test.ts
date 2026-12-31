@@ -118,7 +118,12 @@ describe('lzt-combobox', () => {
       await type(el, 'abc')
       expect(highlighted(el)).toBe('ABC Trading')
       await press('{Enter}')
-      expect([el.value, input(el).value, shown(el), onSubmit.mock.calls.length]).toEqual(['ac', 'ABC Trading', false, 0])
+      expect([el.value, input(el).value, shown(el), onSubmit.mock.calls.length]).toEqual([
+        'ac',
+        'ABC Trading',
+        false,
+        0
+      ])
       await press('{Enter}')
       expect(onSubmit).toHaveBeenCalledOnce()
     })
@@ -129,8 +134,12 @@ describe('lzt-combobox', () => {
       await press('{ArrowDown}')
       expect([shown(el), highlighted(el)]).toEqual([true, '青空商店'])
       const steps: [string, string][] = [
-        ['{ArrowUp}', '青空商店'], ['{ArrowDown}', 'みどり印刷'], ['{End}', 'ABC Trading'],
-        ['{ArrowDown}', 'ABC Trading'], ['{ArrowUp}', 'ミナトカンパニー'], ['{Home}', '青空商店']
+        ['{ArrowUp}', '青空商店'],
+        ['{ArrowDown}', 'みどり印刷'],
+        ['{End}', 'ABC Trading'],
+        ['{ArrowDown}', 'ABC Trading'],
+        ['{ArrowUp}', 'ミナトカンパニー'],
+        ['{Home}', '青空商店']
       ]
       for (const [key, expected] of steps) {
         await press(key)
@@ -157,7 +166,12 @@ describe('lzt-combobox', () => {
       const el = root.querySelector('lzt-combobox')!
       await type(el, 'abc')
       await press('{Tab}')
-      expect([shown(el), el.value, input(el).value, document.activeElement?.id]).toEqual([false, 'mi', 'みどり印刷', 'next'])
+      expect([shown(el), el.value, input(el).value, document.activeElement?.id]).toEqual([
+        false,
+        'mi',
+        'みどり印刷',
+        'next'
+      ])
     })
 
     it.each([{ isComposing: true }, { keyCode: 229 }])('does nothing for keys of an input method: %o', async init => {
@@ -165,7 +179,10 @@ describe('lzt-combobox', () => {
       const onSubmit = vi.fn((event: Event) => event.preventDefault())
       form.addEventListener('submit', onSubmit)
       const el = form.querySelector('lzt-combobox')!
-      const send = (key: string) => input(el).dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, composed: true, cancelable: true, ...init }))
+      const send = (key: string) =>
+        input(el).dispatchEvent(
+          new KeyboardEvent('keydown', { key, bubbles: true, composed: true, cancelable: true, ...init })
+        )
       await type(el, 'abc')
       for (const key of ['ArrowDown', 'Escape', 'Enter']) send(key)
       await wait()
@@ -212,7 +229,12 @@ describe('lzt-combobox', () => {
       await wait()
       await userEvent.click(options(el)[0])
       await wait()
-      expect([el.value, input(el).value, shown(el), el.shadowRoot!.activeElement]).toEqual(['ao', '青空商店', false, input(el)])
+      expect([el.value, input(el).value, shown(el), el.shadowRoot!.activeElement]).toEqual([
+        'ao',
+        '青空商店',
+        false,
+        input(el)
+      ])
     })
 
     it('does not select a disabled option', async () => {
@@ -253,7 +275,10 @@ describe('lzt-combobox', () => {
       el.addEventListener('openchange', event => seen.push([(event as CustomEvent).detail.open, el.open, shown(el)]))
       el.focus()
       await press('{ArrowDown}', '{Escape}')
-      expect(seen.splice(0)).toEqual([[true, true, true], [false, false, false]])
+      expect(seen.splice(0)).toEqual([
+        [true, true, true],
+        [false, false, false]
+      ])
       el.open = true
       await wait()
       expect(shown(el)).toBe(true)
@@ -288,7 +313,9 @@ describe('lzt-combobox', () => {
 
   it('has its list at the input, not cut off by the parent, and above without room below', async () => {
     const at = async (before: number) => {
-      const root = await mount(`<div><div style="height: ${before}px"></div><div style="overflow: hidden; height: 70px; width: 300px">${markup()}</div></div>`)
+      const root = await mount(
+        `<div><div style="height: ${before}px"></div><div style="overflow: hidden; height: 70px; width: 300px">${markup()}</div></div>`
+      )
       const el = root.querySelector('lzt-combobox')!
       el.focus()
       await press('{ArrowDown}')
@@ -305,7 +332,9 @@ describe('lzt-combobox', () => {
 
   describe('accessibility', () => {
     it.each(['light', 'dark'])('has no violations while closed, open and wrong: %s', async theme => {
-      const root = await mount(`<div data-lzt-theme="${theme}" style="background: ${theme === 'dark' ? '#111827' : '#fff'}">${markup('value="mi" required help="help"')}</div>`)
+      const root = await mount(
+        `<div data-lzt-theme="${theme}" style="background: ${theme === 'dark' ? '#111827' : '#fff'}">${markup('value="mi" required help="help"')}</div>`
+      )
       const el = root.querySelector('lzt-combobox')!
       expect(await axeViolations(el)).toEqual([])
       el.focus()
@@ -318,7 +347,9 @@ describe('lzt-combobox', () => {
     })
 
     it('names the list like the input, also from outside', async () => {
-      const root = await mount(`<div><label for="c">Outer</label><lzt-combobox id="c"><lzt-option>x</lzt-option></lzt-combobox></div>`)
+      const root = await mount(
+        `<div><label for="c">Outer</label><lzt-combobox id="c"><lzt-option>x</lzt-option></lzt-combobox></div>`
+      )
       const el = root.querySelector('lzt-combobox')!
       const listbox = el.shadowRoot!.querySelector('[role=listbox]')!
       expect([listbox.getAttribute('aria-label'), listbox.hasAttribute('aria-labelledby')]).toEqual(['Outer', false])
@@ -330,7 +361,9 @@ describe('lzt-combobox', () => {
     it('announces the number of matches in Japanese, inside the element', async () => {
       const el = await render()
       await type(el, '商店')
-      await vi.waitFor(() => expect(el.shadowRoot!.querySelector('[role=status]')?.textContent).toBe('1件あります'), { timeout: 3000 })
+      await vi.waitFor(() => expect(el.shadowRoot!.querySelector('[role=status]')?.textContent).toBe('1件あります'), {
+        timeout: 3000
+      })
       expect(document.body.querySelector(':scope > [aria-live]')).toBeNull()
     })
 

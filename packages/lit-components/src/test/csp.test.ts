@@ -36,8 +36,12 @@ const rows = `
 
 // A policy cannot be taken back, so these tests have a file of their own
 beforeAll(() => {
-  document.addEventListener('securitypolicyviolation', event => violations.push(`${event.effectiveDirective} at ${event.sourceFile?.split('/').pop()}:${event.lineNumber}`))
-  document.head.append(Object.assign(document.createElement('meta'), { httpEquiv: 'Content-Security-Policy', content: "style-src 'self'" }))
+  document.addEventListener('securitypolicyviolation', event =>
+    violations.push(`${event.effectiveDirective} at ${event.sourceFile?.split('/').pop()}:${event.lineNumber}`)
+  )
+  document.head.append(
+    Object.assign(document.createElement('meta'), { httpEquiv: 'Content-Security-Policy', content: "style-src 'self'" })
+  )
 })
 
 describe('with a content security policy that forbids inline styles', () => {
@@ -92,7 +96,9 @@ describe('with a content security policy that forbids inline styles', () => {
 
   it('lets the rows of a table be moved, with a header of two rows', async () => {
     const root = await show(`<lzt-table label="一覧" columns="2fr 6rem 6rem" reorderable>${rows}</lzt-table>`)
-    const [first, second] = [...root.querySelectorAll('lzt-table-row[slot=header]')].map(row => row.shadowRoot!.querySelector('[role=columnheader]'))
+    const [first, second] = [...root.querySelectorAll('lzt-table-row[slot=header]')].map(row =>
+      row.shadowRoot!.querySelector('[role=columnheader]')
+    )
     const height = (element: Element) => element.getBoundingClientRect().height
     // As high as the header of the app that goes over both rows
     expect([height(first!), second]).toEqual([height(root.querySelector('[rowspan]')!), null])

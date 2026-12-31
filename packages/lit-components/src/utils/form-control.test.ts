@@ -22,7 +22,13 @@ const part = (host: Element, id: string) => host.shadowRoot!.querySelector<HTMLE
 const described = (host: Element) => (inner(host).getAttribute('aria-describedby') ?? '').split(' ').filter(Boolean)
 const errorText = (host: Element) => {
   const slot = part(host, '#error slot') as HTMLSlotElement
-  return !slot.hidden ? slot.assignedNodes({ flatten: true }).map(node => node.textContent).join('').trim() : ''
+  return !slot.hidden
+    ? slot
+        .assignedNodes({ flatten: true })
+        .map(node => node.textContent)
+        .join('')
+        .trim()
+    : ''
 }
 
 const type = (text: string) => (host: Element) => userEvent.fill(inner(host), text)
@@ -30,11 +36,25 @@ const pick = (index: number) => async (host: Element) => {
   await userEvent.click(inner(host))
   await userEvent.click(host.shadowRoot!.querySelectorAll('[role=option]')[index])
 }
-const textControl = { filled: 'a', initial: 'value="first"', first: 'first', none: '', content: '', fill: type('a'), clear: type('') }
+const textControl = {
+  filled: 'a',
+  initial: 'value="first"',
+  first: 'first',
+  none: '',
+  content: '',
+  fill: type('a'),
+  clear: type('')
+}
 const checkedControl = {
-  filled: 'on', initial: 'checked', first: 'on', none: null, content: '',
+  filled: 'on',
+  initial: 'checked',
+  first: 'on',
+  none: null,
+  content: '',
   fill: (host: Element) => userEvent.click(inner(host)),
-  clear: async (host: Element) => { if ((host as Switch | Checkbox).checked) await userEvent.click(inner(host)) }
+  clear: async (host: Element) => {
+    if ((host as Switch | Checkbox).checked) await userEvent.click(inner(host))
+  }
 }
 
 /** What differs between the controls: how a user fills them in, and what the form then gets. */
@@ -45,11 +65,17 @@ const controls = [
   { tag: 'lzt-checkbox', ...checkedControl },
   { tag: 'lzt-slider', ...textControl, filled: '70', initial: 'value="30"', first: '30', fill: type('70') },
   {
-    tag: 'lzt-select', ...textControl, fill: pick(1), clear: pick(0),
-    content: '<lzt-option value="">None</lzt-option><lzt-option value="a">A</lzt-option><lzt-option value="first">First</lzt-option>'
+    tag: 'lzt-select',
+    ...textControl,
+    fill: pick(1),
+    clear: pick(0),
+    content:
+      '<lzt-option value="">None</lzt-option><lzt-option value="a">A</lzt-option><lzt-option value="first">First</lzt-option>'
   },
   {
-    tag: 'lzt-combobox', ...textControl, content: '<lzt-option value="a">Aa</lzt-option><lzt-option value="first">First</lzt-option>',
+    tag: 'lzt-combobox',
+    ...textControl,
+    content: '<lzt-option value="a">Aa</lzt-option><lzt-option value="first">First</lzt-option>',
     fill: async (host: Element) => {
       await userEvent.fill(inner(host), 'aa')
       await settle()
@@ -66,7 +92,9 @@ describe.each(controls)('$tag', ({ tag, filled, initial, first, none, content: o
   const itIfRequired = it.skipIf(tag === 'lzt-slider')
   const field = (attributes = '', content = '') => mount<Control>(`<${tag} ${attributes}>${options}${content}</${tag}>`)
   const inForm = async (attributes = '', wrap = (markup: string) => markup) => {
-    const form = await mount<HTMLFormElement>(`<form>${wrap(`<${tag} name="x" ${attributes}>${options}</${tag}>`)}</form>`)
+    const form = await mount<HTMLFormElement>(
+      `<form>${wrap(`<${tag} name="x" ${attributes}>${options}</${tag}>`)}</form>`
+    )
     const onSubmit = vi.fn((event: Event) => event.preventDefault())
     form.addEventListener('submit', onSubmit)
     return { form, host: form.querySelector<Control>(tag)!, onSubmit, data: () => new FormData(form).get('x') }
@@ -95,7 +123,7 @@ describe.each(controls)('$tag', ({ tag, filled, initial, first, none, content: o
 
     it('is named by an outer label or the aria-label of the host, unless it has its own', async () => {
       const root = await mount(`<div><label for="a">Outer</label><${tag} id="a"></${tag}></div>`)
-      const host = root.querySelector(tag)! as Control
+      const host = root.querySelector<Control>(tag)!
       expect(inner(host).getAttribute('aria-label')).toBe('Outer')
       expect(await axeViolations(root)).toEqual([])
       host.ariaLabel = 'Host'
@@ -156,11 +184,11 @@ describe.each(controls)('$tag', ({ tag, filled, initial, first, none, content: o
     it('sends one input and one change from the host, without detail', async () => {
       const root = await mount(`<div><${tag} label="x">${options}</${tag}></div>`)
       const events: string[] = []
-      for (const type of ['input', 'change']) {
-        root.addEventListener(type, event => {
+      for (const eventType of ['input', 'change']) {
+        root.addEventListener(eventType, event => {
           expect(event.target).toBe(root.firstElementChild)
           expect(event).not.toBeInstanceOf(CustomEvent)
-          events.push(type)
+          events.push(eventType)
         })
       }
       await fill(root.firstElementChild!)
@@ -216,7 +244,9 @@ describe.each(controls)('$tag', ({ tag, filled, initial, first, none, content: o
 
     // React assigns the props that the element has a property for
     it('can be put into a form outside of it by the property form, as by the attribute', async () => {
-      const page = await mount(`<div><form id="one"></form><form id="two"></form><${tag} name="x" form="one">${options}</${tag}></div>`)
+      const page = await mount(
+        `<div><form id="one"></form><form id="two"></form><${tag} name="x" form="one">${options}</${tag}></div>`
+      )
       const [one, two] = page.querySelectorAll('form')
       const host = page.querySelector<Control>(tag)!
       expect(host.form).toBe(one)
@@ -309,22 +339,26 @@ describe.each(controls)('$tag', ({ tag, filled, initial, first, none, content: o
     // The text field draws its border around the prefix and suffix too
     const box = (host: Element) => host.shadowRoot!.querySelector<HTMLElement>('.box') ?? inner(host)
 
-    it.skipIf(tag === 'lzt-slider').each([[], [{ name: 'forced-colors', value: 'active' }]])('has a border and a focus outline: %o', async (...features) => {
-      await emulate(features.filter(Boolean))
-      const host = await field('label="x"')
-      await userEvent.keyboard('{Tab}')
-      const { borderTopWidth, borderTopColor, outlineStyle, outlineWidth } = getComputedStyle(box(host))
-      expect(host.shadowRoot!.activeElement).toBe(inner(host))
-      expect([borderTopWidth, outlineStyle, outlineWidth]).toEqual(['1px', 'solid', '2px'])
-      expect(borderTopColor).not.toBe(getComputedStyle(document.body).backgroundColor)
-    })
+    it.skipIf(tag === 'lzt-slider').each([[], [{ name: 'forced-colors', value: 'active' }]])(
+      'has a border and a focus outline: %o',
+      async (...features) => {
+        await emulate(features.filter(Boolean))
+        const host = await field('label="x"')
+        await userEvent.keyboard('{Tab}')
+        const { borderTopWidth, borderTopColor, outlineStyle, outlineWidth } = getComputedStyle(box(host))
+        expect(host.shadowRoot!.activeElement).toBe(inner(host))
+        expect([borderTopWidth, outlineStyle, outlineWidth]).toEqual(['1px', 'solid', '2px'])
+        expect(borderTopColor).not.toBe(getComputedStyle(document.body).backgroundColor)
+      }
+    )
 
     // The box of a checkbox is smaller than what can be pressed
-    const area = (host: Element) => tag === 'lzt-checkbox' ? host.shadowRoot!.querySelector('.row')! : box(host)
+    const area = (host: Element) => (tag === 'lzt-checkbox' ? host.shadowRoot!.querySelector('.row')! : box(host))
 
     it('is at least 24px high in every size, and md without a known one', async () => {
       const heights = []
-      for (const size of ['sm', 'md', 'lg', 'nope']) heights.push(area(await field(`size="${size}"`)).getBoundingClientRect().height)
+      for (const size of ['sm', 'md', 'lg', 'nope'])
+        heights.push(area(await field(`size="${size}"`)).getBoundingClientRect().height)
       const [sm, md, lg, unknown] = heights
       expect(sm).toBeGreaterThanOrEqual(24)
       expect(md).toBeGreaterThan(sm)
@@ -342,8 +376,11 @@ describe.each(controls)('$tag', ({ tag, filled, initial, first, none, content: o
 })
 
 describe.each([
-  ['lzt-text-field', 'input', ''], ['lzt-text-field', 'input', 'type="email"'], ['lzt-text-field', 'input', 'type="number"'],
-  ['lzt-text-field', 'input', 'type="search"'], ['lzt-textarea', 'textarea', '']
+  ['lzt-text-field', 'input', ''],
+  ['lzt-text-field', 'input', 'type="email"'],
+  ['lzt-text-field', 'input', 'type="number"'],
+  ['lzt-text-field', 'input', 'type="search"'],
+  ['lzt-textarea', 'textarea', '']
 ])('selection of %s, as of the native %s %s', (tag, native, attributes) => {
   type Text = TextField | HTMLInputElement
   const pair = async () => {
@@ -355,10 +392,16 @@ describe.each([
   }
   /** The result or the name of the error. */
   const attempt = (action: () => unknown) => {
-    try { return action() } catch (error) { return (error as Error).name }
+    try {
+      return action()
+    } catch (error) {
+      return (error as Error).name
+    }
   }
   const state = (element: Text) => [
-    attempt(() => element.selectionStart), attempt(() => element.selectionEnd), attempt(() => element.selectionDirection)
+    attempt(() => element.selectionStart),
+    attempt(() => element.selectionEnd),
+    attempt(() => element.selectionDirection)
   ]
 
   it.each<[string, (element: Text) => unknown]>([
@@ -366,12 +409,46 @@ describe.each([
     ['setSelectionRange()', element => element.setSelectionRange(2, 4, 'backward')],
     ['setSelectionRange() beyond the end', element => element.setSelectionRange(5, 99)],
     ['select()', element => element.select()],
-    ['selectionStart', element => { element.selectionStart = 3 }],
-    ['selectionEnd', element => { element.selectionEnd = 3 }],
-    ['selectionDirection', element => { element.setSelectionRange(1, 3); element.selectionDirection = 'backward' }],
-    ['focus() after it', element => { attempt(() => element.setSelectionRange(2, 4)); element.focus() }],
-    ['the same value again', element => { attempt(() => element.setSelectionRange(2, 4)); element.value = '1234567' }],
-    ['another value', element => { attempt(() => element.setSelectionRange(2, 4)); element.value = '12345678' }]
+    [
+      'selectionStart',
+      element => {
+        element.selectionStart = 3
+      }
+    ],
+    [
+      'selectionEnd',
+      element => {
+        element.selectionEnd = 3
+      }
+    ],
+    [
+      'selectionDirection',
+      element => {
+        element.setSelectionRange(1, 3)
+        element.selectionDirection = 'backward'
+      }
+    ],
+    [
+      'focus() after it',
+      element => {
+        attempt(() => element.setSelectionRange(2, 4))
+        element.focus()
+      }
+    ],
+    [
+      'the same value again',
+      element => {
+        attempt(() => element.setSelectionRange(2, 4))
+        element.value = '1234567'
+      }
+    ],
+    [
+      'another value',
+      element => {
+        attempt(() => element.setSelectionRange(2, 4))
+        element.value = '12345678'
+      }
+    ]
   ])('is the same after %s, also with the focus', async (_name, action) => {
     for (const focus of [false, true]) {
       const [host, input] = await pair()
@@ -388,7 +465,7 @@ describe.each([
 
   it('can be set before the first rendering, without an error', async () => {
     const root = await mount('<div></div>')
-    const host = document.createElement(tag) as TextField
+    const host = document.createElement(tag) as unknown as TextField
     if (attributes) host.type = attributes.split('"')[1] as TextField['type']
     host.value = '1234567'
     host.setSelectionRange(2, 4)
@@ -408,7 +485,9 @@ describe.each([
 describe('the cursor of lzt-text-field', () => {
   it('stays while the app puts the value it was given back, and can insert text there', async () => {
     const host = await mount<TextField>('<lzt-text-field value="ac"></lzt-text-field>')
-    host.addEventListener('input', () => { host.value = `${host.value}` })
+    host.addEventListener('input', () => {
+      host.value = host.value.slice()
+    })
     host.focus()
     host.setSelectionRange(1, 1)
     await userEvent.keyboard('b')

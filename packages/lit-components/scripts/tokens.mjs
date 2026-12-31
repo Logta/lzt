@@ -19,21 +19,32 @@ const toCss = {
   color: value => value,
   dimension: ({ value, unit }) => `${value}${unit}`,
   duration: ({ value, unit }) => `${value}${unit}`,
-  fontFamily: value => [value].flat().map(name => /^[\w-]+$/.test(name) ? name : `'${name}'`).join(', '),
+  fontFamily: value =>
+    [value]
+      .flat()
+      .map(name => (/^[\w-]+$/.test(name) ? name : `'${name}'`))
+      .join(', '),
   cubicBezier: value => `cubic-bezier(${value.join(', ')})`,
-  shadow: value => [value].flat()
-    .map(({ offsetX, offsetY, blur, spread, color }) =>
-      [...[offsetX, offsetY, blur, spread].map(length => length.value === 0 ? '0' : toCss.dimension(length)), color].join(' '))
-    .join(', ')
+  shadow: value =>
+    [value]
+      .flat()
+      .map(({ offsetX, offsetY, blur, spread, color }) =>
+        [
+          ...[offsetX, offsetY, blur, spread].map(length => (length.value === 0 ? '0' : toCss.dimension(length))),
+          color
+        ].join(' ')
+      )
+      .join(', ')
 }
 
-const tokens = Object.entries(source).flatMap(([group, { $type, $description, ...members }]) =>
+const tokens = Object.entries(source).flatMap(([group, { $type, $description: _description, ...members }]) =>
   Object.entries(members).map(([name, { $value, $extensions }]) => {
     if (!toCss[$type]) throw new Error(`${group}.${name}: 未対応の $type です: ${$type}`)
     const { dark, mix, internal = false } = $extensions?.lzt ?? {}
     if (group === 'color' && !dark) throw new Error(`color.${name}: dark の値がありません`)
     return { group, name, value: toCss[$type]($value), dark, mix, internal }
-  }))
+  })
+)
 const publicTokens = tokens.filter(token => !token.internal)
 
 /**
@@ -51,17 +62,23 @@ const lightDark = ({ value, dark, mix }) => {
 }
 
 /** 部品の CSS が使う --_ の名前と、その宣言。 */
-const declareInternal = valueOf => new Map(tokens.flatMap(token => {
-  const { group, name, mix } = token
-  const value = valueOf(token)
-  if (mix) {
-    const mixed = mixWith(`var(--lzt-color-${mix.base})`, mix)
-    return [[`--_mix-${name}`, mixed], [`--_color-${name}-hover`, `var(--_mix-${name}, ${value})`]]
-  }
-  // 色と書体だけは、アプリの指定を読む
-  const overridable = group === 'color' || group === 'font'
-  return [[`--_${group}-${name}`, overridable ? `var(--lzt-${group}-${name}, ${value})` : value]]
-}))
+const declareInternal = valueOf =>
+  new Map(
+    tokens.flatMap(token => {
+      const { group, name, mix } = token
+      const value = valueOf(token)
+      if (mix) {
+        const mixed = mixWith(`var(--lzt-color-${mix.base})`, mix)
+        return [
+          [`--_mix-${name}`, mixed],
+          [`--_color-${name}-hover`, `var(--_mix-${name}, ${value})`]
+        ]
+      }
+      // 色と書体だけは、アプリの指定を読む
+      const overridable = group === 'color' || group === 'font'
+      return [[`--_${group}-${name}`, overridable ? `var(--lzt-${group}-${name}, ${value})` : value]]
+    })
+  )
 const internalDeclarations = declareInternal(token => token.value)
 const themedInternalDeclarations = declareInternal(lightDark)
 
@@ -69,8 +86,9 @@ const themedInternalDeclarations = declareInternal(lightDark)
 function usedInternalNames() {
   const references = text => [...text.matchAll(/var\(\s*(--_[\w-]+)/g)].map(match => match[1])
   const generated = Object.values(outputs)
-  const files = globSync('src/**/*.{css,ts}', { cwd: root })
-    .filter(file => !generated.includes(file.replaceAll('\\', '/')) && !/\.(test|stories)\.ts$/.test(file))
+  const files = globSync('src/**/*.{css,ts}', { cwd: root }).filter(
+    file => !generated.includes(file.replaceAll('\\', '/')) && !/\.(test|stories)\.ts$/.test(file)
+  )
   const used = new Set()
   const add = (name, from) => {
     if (used.has(name)) return
@@ -88,7 +106,8 @@ function publicCss() {
   // inherit は「指定しない」という意味なので、宣言しない
   const declared = publicTokens.filter(({ value }) => value !== 'inherit')
   const lines = declared.map(({ group, name, value }) => `  --lzt-${group}-${name}: ${value};`)
-  const themedLines = declared.filter(({ dark }) => dark)
+  const themedLines = declared
+    .filter(({ dark }) => dark)
     .map(token => `    --lzt-${token.group}-${token.name}: ${lightDark(token)};`)
   return `/* ${notice} */
 
@@ -110,7 +129,9 @@ ${readFileSync(resolve(root, 'src/styles/themes.css'), 'utf8')}`
 
 function internalCss() {
   const used = usedInternalNames()
-  const lines = [...internalDeclarations].filter(([name]) => used.has(name)).map(([name, value]) => `  ${name}: ${value};`)
+  const lines = [...internalDeclarations]
+    .filter(([name]) => used.has(name))
+    .map(([name, value]) => `  ${name}: ${value};`)
   const themedLines = [...themedInternalDeclarations]
     .filter(([name, value]) => used.has(name) && value !== internalDeclarations.get(name))
     .map(([name, value]) => `    ${name}: ${value};`)
@@ -141,7 +162,7 @@ ${themedLines.join('\n')}
 }
 
 function typescript() {
-  const key = name => /^[a-z][a-z\d]*$/.test(name) ? name : quote(name)
+  const key = name => (/^[a-z][a-z\d]*$/.test(name) ? name : quote(name))
   const groups = Object.entries(Object.groupBy(publicTokens, token => token.group)).map(([group, members]) => {
     const lines = members.map(({ name, value, dark }) => {
       const values = dark ? `light: ${quote(value)}, dark: ${quote(dark)}` : `value: ${quote(value)}`
@@ -172,17 +193,35 @@ const reference = ({ group, name, value }) => `var(--lzt-${group}-${name}${value
 
 /** 仕組みごとの、トークンの種類に当たる名前。control は、ほかの寸法と混ざらないように名前へ残す。 */
 const tailwindNames = {
-  color: 'color-lzt', font: 'font-lzt', space: 'spacing-lzt', radius: 'radius-lzt', control: 'spacing-lzt-control',
-  text: 'text-lzt', shadow: 'shadow-lzt', duration: 'transition-duration-lzt'
+  color: 'color-lzt',
+  font: 'font-lzt',
+  space: 'spacing-lzt',
+  radius: 'radius-lzt',
+  control: 'spacing-lzt-control',
+  text: 'text-lzt',
+  shadow: 'shadow-lzt',
+  duration: 'transition-duration-lzt'
 }
 const pandaNames = {
-  color: 'colors', font: 'fonts', space: 'spacing', radius: 'radii', control: 'sizes',
-  text: 'fontSizes', shadow: 'shadows', duration: 'durations'
+  color: 'colors',
+  font: 'fonts',
+  space: 'spacing',
+  radius: 'radii',
+  control: 'sizes',
+  text: 'fontSizes',
+  shadow: 'shadows',
+  duration: 'durations'
 }
-const nameIn = (names, group) => names[group] ?? (() => { throw new Error(`${group}: Tailwind と Panda での名前がありません`) })()
+const nameIn = (names, group) =>
+  names[group] ??
+  (() => {
+    throw new Error(`${group}: Tailwind と Panda での名前がありません`)
+  })()
 
 function tailwind() {
-  const lines = publicTokens.map(token => `  --${nameIn(tailwindNames, token.group)}-${token.name}: ${reference(token)};`)
+  const lines = publicTokens.map(
+    token => `  --${nameIn(tailwindNames, token.group)}-${token.name}: ${reference(token)};`
+  )
   return `/* ${notice} */
 
 /* アプリの指定が、@layer base の中でも優先されるように、いちばん弱い層に置く */
@@ -238,10 +277,14 @@ const contents = {
 
 if (process.argv.includes('--check')) {
   const stale = Object.entries(contents)
-    .filter(([file, content]) => !existsSync(resolve(root, file)) || readFileSync(resolve(root, file), 'utf8') !== content)
+    .filter(
+      ([file, content]) => !existsSync(resolve(root, file)) || readFileSync(resolve(root, file), 'utf8') !== content
+    )
     .map(([file]) => file)
   if (stale.length > 0) {
-    console.error(`トークンの生成物が最新ではありません: ${stale.join(', ')}\n\`pnpm --filter @logta/lzt tokens\` を実行してください。`)
+    console.error(
+      `トークンの生成物が最新ではありません: ${stale.join(', ')}\n\`pnpm --filter @logta/lzt tokens\` を実行してください。`
+    )
     process.exit(1)
   }
 } else {

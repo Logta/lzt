@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "noUncheckedIndexedAccess": false
+  },
+  "include": ["src/**/*", "dist-test/**/*", ".storybook/**/*", "vitest*.config.ts"],
+  "exclude": ["node_modules", "dist", "src/solid/v1.d.ts"]
+}

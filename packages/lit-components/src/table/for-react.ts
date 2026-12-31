@@ -1,8 +1,14 @@
 import React from 'react'
 import { createComponent } from '@lit/react'
 import {
-  Table as TableElement, TableCell as TableCellElement, TableHeader as TableHeaderElement, TableRow as TableRowElement,
-  type RowMoveEvent, type SortChangeEvent, type TableAlign, type TableSort
+  Table as TableElement,
+  TableCell as TableCellElement,
+  TableHeader as TableHeaderElement,
+  TableRow as TableRowElement,
+  type RowMoveEvent,
+  type SortChangeEvent,
+  type TableAlign,
+  type TableSort
 } from './table.js'
 
 export interface TableProps extends React.HTMLAttributes<TableElement> {

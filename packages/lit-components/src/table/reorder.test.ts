@@ -1,12 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { commands, page, server, userEvent } from 'vitest/browser'
 import { axeViolations, emulate, forcesColors, mount, pointerAway, settle } from '../test/utils'
-import './table'
-import type { Table, TableHeader, TableRow } from './table'
+import { Table, type TableHeader, type TableRow } from './table'
 
 const names = (count: number) => Array.from({ length: count }, (_, index) => `行${index + 1}`)
-const row = (name: string) => `<lzt-table-row><lzt-table-header>${name}</lzt-table-header><lzt-table-cell>x</lzt-table-cell></lzt-table-row>`
-const header = '<lzt-table-row slot="header"><lzt-table-header>名前</lzt-table-header><lzt-table-header>値</lzt-table-header></lzt-table-row>'
+const row = (name: string) =>
+  `<lzt-table-row><lzt-table-header>${name}</lzt-table-header><lzt-table-cell>x</lzt-table-cell></lzt-table-row>`
+const header =
+  '<lzt-table-row slot="header"><lzt-table-header>名前</lzt-table-header><lzt-table-header>値</lzt-table-header></lzt-table-row>'
 const table = (count: number, attributes = 'reorderable', head = header) =>
   `<lzt-table label="一覧" columns="2fr 8rem" ${attributes}>${head}${names(count).map(row).join('')}</lzt-table>`
 
@@ -16,16 +17,24 @@ const order = (host: Element) => rows(host).map(element => element.firstElementC
 const handle = (element: Element) => part(element, '#handle')
 const box = (element: Element) => element.getBoundingClientRect()
 const menu = (host: Element) => part(host, '#moves')
-const button = (host: Element, text: string) => [...menu(host).querySelectorAll('button')].find(({ textContent }) => textContent === text)!
-const status = (host: Element) => part(host, '#status').textContent!.trim()
-const frames = async (count = 2) => { for (let i = 0; i < count; i++) await new Promise(resolve => requestAnimationFrame(resolve)) }
-const activeHandle = () => document.activeElement?.shadowRoot?.activeElement?.id === 'handle' ? document.activeElement : null
+const button = (host: Element, text: string) =>
+  [...menu(host).querySelectorAll('button')].find(({ textContent }) => textContent === text)!
+const status = (host: Element) => part(host, '#status').textContent.trim()
+const frames = async (count = 2) => {
+  for (let i = 0; i < count; i++) await new Promise(resolve => requestAnimationFrame(resolve))
+}
+const activeHandle = () =>
+  document.activeElement?.shadowRoot?.activeElement?.id === 'handle' ? document.activeElement : null
 
 /** Mounts a table with an app that does as it is asked, by moving the same elements. */
-async function show(count = 5, attributes?: string, { follows = true, head = header, wrap = (markup: string) => markup } = {}) {
+async function show(
+  count = 5,
+  attributes?: string,
+  { follows = true, head = header, wrap = (markup: string) => markup } = {}
+) {
   await page.viewport(1000, 700)
   const root = await mount(wrap(table(count, attributes, head)))
-  const host = root.matches('lzt-table') ? root as Table : root.querySelector<Table>('lzt-table')!
+  const host = root instanceof Table ? root : root.querySelector('lzt-table')!
   // The table looks at its size in the frame after the layout
   await frames(3)
   const onMove = vi.fn()
@@ -40,7 +49,10 @@ async function show(count = 5, attributes?: string, { follows = true, head = hea
   return { host, onMove, root }
 }
 
-const center = (element: Element) => ({ x: box(element).left + box(element).width / 2, y: box(element).top + box(element).height / 2 })
+const center = (element: Element) => ({
+  x: box(element).left + box(element).width / 2,
+  y: box(element).top + box(element).height / 2
+})
 /** Presses the handle and moves to a height, without releasing. */
 async function drag(element: TableRow, y: number) {
   const from = center(handle(element))
@@ -66,10 +78,13 @@ describe('lzt-table without reorderable', () => {
   it('has nothing for it, also after it was turned off', async () => {
     const { host } = await show(3, '')
     // Without the comments, which Lit leaves where it renders
-    const markup = () => [host, ...host.children].flatMap(({ shadowRoot }) => [
-      ...[...shadowRoot!.querySelectorAll('*')].map(element => (element.cloneNode() as Element).outerHTML),
-      shadowRoot!.textContent!.replace(/\s+/g, '')
-    ]).join('\n')
+    const markup = () =>
+      [host, ...host.children]
+        .flatMap(({ shadowRoot }) => [
+          ...[...shadowRoot!.querySelectorAll('*')].map(element => (element.cloneNode() as Element).outerHTML),
+          shadowRoot!.textContent.replace(/\s+/g, '')
+        ])
+        .join('\n')
     const plain = markup()
     expect(plain).not.toMatch(/handle|status|line|移動/)
     const width = box(rows(host)[0].children[0]).width
@@ -92,15 +107,19 @@ describe('the column of the handles', () => {
     expect(lefts[0][0]).toBe(Math.round(box(host).left) + 40)
     expect(box(handle(rows(host)[0])).width).toBeGreaterThanOrEqual(24)
     expect(box(handle(rows(host)[0])).height).toBeGreaterThanOrEqual(24)
-    const roles = [...host.children].slice(0, 2).map(element => element.shadowRoot!.querySelector('span')!.getAttribute('role'))
+    const roles = [...host.children]
+      .slice(0, 2)
+      .map(element => element.shadowRoot!.querySelector('span')!.getAttribute('role'))
     expect(roles).toEqual(['columnheader', 'cell'])
     expect(await axeViolations(host)).toEqual([])
   })
 
   it('goes over both rows of the header', async () => {
-    const { host } = await show(2, 'reorderable', { head: `
+    const { host } = await show(2, 'reorderable', {
+      head: `
       <lzt-table-row slot="header"><lzt-table-header rowspan="2">名前</lzt-table-header><lzt-table-header>値</lzt-table-header></lzt-table-row>
-      <lzt-table-row slot="header"><lzt-table-header>前</lzt-table-header></lzt-table-row>` })
+      <lzt-table-row slot="header"><lzt-table-header>前</lzt-table-header></lzt-table-row>`
+    })
     const [name, value, before] = host.querySelectorAll('lzt-table-header')
     expect([box(name).left, box(value).left]).toEqual([...rows(host)[0].children].map(cell => box(cell).left))
     expect(box(before).left).toBe(box(value).left)
@@ -147,7 +166,12 @@ describe('moving by the buttons', () => {
     expect(handle(target).ariaExpanded).toBe('true')
     expect(await axeViolations(host)).toEqual([])
     for (const text of ['先頭へ', '上へ', '下へ', '末尾へ']) await userEvent.click(button(host, text))
-    expect(onMove.mock.calls).toEqual([[2, 0], [2, 1], [2, 3], [2, 4]])
+    expect(onMove.mock.calls).toEqual([
+      [2, 0],
+      [2, 1],
+      [2, 3],
+      [2, 4]
+    ])
     expect(order(host)).toEqual(names(5))
     await userEvent.click(handle(target))
     await settle()
@@ -167,10 +191,19 @@ describe('moving by the buttons', () => {
     await userEvent.keyboard('{Enter}{Enter} ')
     await frames()
     // Has arrived at the top, where there is nothing left to do
-    expect(onMove.mock.calls).toEqual([[3, 2], [2, 1], [1, 0]])
+    expect(onMove.mock.calls).toEqual([
+      [3, 2],
+      [2, 1],
+      [1, 0]
+    ])
     expect([rows(host)[0], status(host)]).toEqual([target, '1行目に移動しました'])
     expect(host.shadowRoot!.activeElement).toBe(button(host, '上へ'))
-    expect([...menu(host).querySelectorAll('button')].map(({ ariaDisabled }) => ariaDisabled)).toEqual(['true', 'true', null, null])
+    expect([...menu(host).querySelectorAll('button')].map(({ ariaDisabled }) => ariaDisabled)).toEqual([
+      'true',
+      'true',
+      null,
+      null
+    ])
     await userEvent.keyboard('{Escape}')
     await settle()
     expect([menu(host), activeHandle()]).toEqual([null, target])
@@ -280,7 +313,7 @@ describe('moving by the buttons', () => {
       const all = order(host)
       all.splice(to, 0, ...all.splice(from, 1))
       rows(host).forEach(element => element.remove())
-      host.insertAdjacentHTML('beforeend', all.map(name => row(name!)).join(''))
+      host.insertAdjacentHTML('beforeend', all.map(name => row(name)).join(''))
     })
     await userEvent.click(handle(rows(host)[0]))
     await userEvent.click(button(host, '下へ'))
@@ -312,7 +345,12 @@ describe('moving by dragging', () => {
     await drop()
     expect(onMove.mock.calls).toEqual([[0, 4]])
     expect(order(host)).toEqual(['行2', '行3', '行4', '行5', '行1'])
-    expect([status(host), activeHandle(), line(host).hidden, menu(host)]).toEqual(['5行目に移動しました', first, true, null])
+    expect([status(host), activeHandle(), line(host).hidden, menu(host)]).toEqual([
+      '5行目に移動しました',
+      first,
+      true,
+      null
+    ])
     expect(getComputedStyle(part(first, 'div')).outlineStyle).toBe('none')
     // Upwards
     await drag(first, box(third).top + 5)
@@ -350,8 +388,18 @@ describe('moving by dragging', () => {
     ['a row is added', (host: Table) => host.insertAdjacentHTML('beforeend', row('new'))],
     ['a row is removed', (host: Table) => rows(host)[4].remove()],
     ['the row itself is removed', (host: Table) => rows(host)[0].remove()],
-    ['a column starts to sort', (host: Table) => { host.querySelector<TableHeader>('lzt-table-header')!.sort = 'ascending' }],
-    ['it is turned off', (host: Table) => { host.reorderable = false }],
+    [
+      'a column starts to sort',
+      (host: Table) => {
+        host.querySelector<TableHeader>('lzt-table-header')!.sort = 'ascending'
+      }
+    ],
+    [
+      'it is turned off',
+      (host: Table) => {
+        host.reorderable = false
+      }
+    ],
     ['the table is removed', (host: Table) => host.remove()]
   ])('is cancelled when %s', async (_, change) => {
     const { host, onMove } = await show()
@@ -369,7 +417,10 @@ describe('moving by dragging', () => {
     const scroll = part(host, '#scroll')
     const first = rows(host)[0]
     await drag(first, box(scroll).bottom + 200)
-    await vi.waitFor(() => expect(scroll.scrollTop).toBeGreaterThanOrEqual(scroll.scrollHeight - scroll.clientHeight - 1), { timeout: 10_000 })
+    await vi.waitFor(
+      () => expect(scroll.scrollTop).toBeGreaterThanOrEqual(scroll.scrollHeight - scroll.clientHeight - 1),
+      { timeout: 10_000 }
+    )
     await drop()
     expect(onMove.mock.calls).toEqual([[0, 149]])
     await frames(4)
@@ -434,7 +485,9 @@ describe('moving by dragging', () => {
 
 describe('the look of moving', () => {
   it.each(['light', 'dark'])('can be read with the buttons open: %s', async theme => {
-    const { host, root } = await show(4, 'reorderable', { wrap: markup => `<main data-lzt-theme="${theme}" style="background: var(--lzt-color-bg)">${markup}</main>` })
+    const { host, root } = await show(4, 'reorderable', {
+      wrap: markup => `<main data-lzt-theme="${theme}" style="background: var(--lzt-color-bg)">${markup}</main>`
+    })
     await userEvent.click(handle(rows(host)[0]))
     await userEvent.hover(button(host, '下へ'))
     expect(await axeViolations(root)).toEqual([])
@@ -449,7 +502,9 @@ describe('the look of moving', () => {
 
   it.skipIf(!forcesColors)('shows the line, the dragged row and the focus with forced colors', async () => {
     await emulate([{ name: 'forced-colors', value: 'active' }])
-    const { host, root } = await show(4, 'reorderable', { wrap: markup => `<div>${markup}<i style="color: Highlight"></i></div>` })
+    const { host, root } = await show(4, 'reorderable', {
+      wrap: markup => `<div>${markup}<i style="color: Highlight"></i></div>`
+    })
     const [first, , third] = rows(host)
     await drag(first, box(third).bottom)
     const line = getComputedStyle(part(host, '#line'))

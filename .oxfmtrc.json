@@ -1,0 +1,24 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "semi": false,
+  "singleQuote": true,
+  "trailingComma": "none",
+  "arrowParens": "avoid",
+  "printWidth": 120,
+  "embeddedLanguageFormatting": "off",
+  "ignorePatterns": [
+    "**/dist/**",
+    "**/storybook-static/**",
+    "demo-go/**",
+    "pnpm-lock.yaml",
+    "**/*.md",
+    "**/*.yml",
+    "**/*.yaml",
+    "**/*.toml",
+    "packages/lit-components/src/styles/tokens.css",
+    "packages/lit-components/src/styles/internal-tokens.css",
+    "packages/lit-components/src/styles/tailwind.css",
+    "packages/lit-components/src/panda-preset.ts",
+    "packages/lit-components/src/tokens.ts"
+  ]
+}

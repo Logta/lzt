@@ -15,8 +15,12 @@ if (supportsAdoptingStyleSheets) {
  * Provides common functionality and can be extended to add shared styles
  */
 export class BaseElement extends LitElement {
-  static styles = [
-    css`${unsafeCSS(internalTokens)}`,
-    css`${unsafeCSS(baseStyles)}`
+  static override styles = [
+    css`
+      ${unsafeCSS(internalTokens)}
+    `,
+    css`
+      ${unsafeCSS(baseStyles)}
+    `
   ]
 }

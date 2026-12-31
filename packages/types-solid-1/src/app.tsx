@@ -7,59 +7,130 @@ const [text, setText] = createSignal('')
 const [on, setOn] = createSignal(false)
 let field: TextField | undefined
 
-export const works = () => <>
-  <lzt-button variant="solid" tone="accent" size="sm" loading={on()} type="submit" attr:form="f" class="wide" aria-pressed={on()} aria-expanded="true" aria-haspopup="listbox" onClick={event => event.currentTarget.loading}>x</lzt-button>
-  <lzt-text-field ref={field} name="to" label="x" required value={text()} min="0" max={10} onInput={event => setText(event.currentTarget.value)} onChange={event => setText(event.currentTarget.value)}>
-    <span slot="suffix">円</span>
-  </lzt-text-field>
-  <lzt-text-field prop:readOnly={on()} prop:maxLength={5} autocomplete="email"></lzt-text-field>
-  <lzt-textarea rows={5}></lzt-textarea>
-  <lzt-textarea rows="5"></lzt-textarea>
-  <lzt-select options={[{ value: '1', label: 'x' }]} open={on()} onOpenChange={event => setOn(event.detail.open)}></lzt-select>
-  <lzt-combobox prop:options={[{ value: '1', label: 'x' }]} on:openchange={event => event.currentTarget.value}><lzt-option value="1" disabled>x</lzt-option></lzt-combobox>
-  <lzt-switch checked={on()} onChange={event => setOn(event.currentTarget.checked)}></lzt-switch>
-  <lzt-checkbox name="x" value="a" checked={on()} indeterminate={on()} onChange={event => setOn(event.currentTarget.checked)}></lzt-checkbox>
-  <lzt-slider value={5} min={0} max={10} format={value => value.toFixed(1)}></lzt-slider>
-  <lzt-dialog open={on()} label="x" prop:closedBy="any" onOpenChange={event => setOn(event.currentTarget.open)}></lzt-dialog>
-  <lzt-table label="x" columns="2fr 6rem" style={{ height: '20rem' }} reorderable={on()} onRowMove={event => setOn(event.detail.from < event.detail.to && event.currentTarget.reorderable)}>
-    <lzt-table-row slot="header"><lzt-table-header sort={on() ? 'ascending' : 'none'} prop:colSpan={2} onSortChange={event => setOn(event.detail.sort === event.currentTarget.sort)}>x</lzt-table-header></lzt-table-row>
-    <lzt-table-row interactive current={on()}><lzt-table-header>x</lzt-table-header><lzt-table-cell align="end">x</lzt-table-cell></lzt-table-row>
-  </lzt-table>
-  <lzt-tooltip><lzt-badge tone="warning">x</lzt-badge><span slot="content">x</span></lzt-tooltip>
-  <lzt-button><lzt-icon slot="prefix" name={on() ? 'pause' : 'play'}></lzt-icon>x</lzt-button>
-  <lzt-icon name="check" label="x" class="big"></lzt-icon>
-  <lzt-card padding="none" style={{ height: '100%' }}>x</lzt-card>
-</>
+export const works = () => (
+  <>
+    <lzt-button
+      variant="solid"
+      tone="accent"
+      size="sm"
+      loading={on()}
+      type="submit"
+      attr:form="f"
+      class="wide"
+      aria-pressed={on()}
+      aria-expanded="true"
+      aria-haspopup="listbox"
+      onClick={event => event.currentTarget.loading}
+    >
+      x
+    </lzt-button>
+    <lzt-text-field
+      ref={field}
+      name="to"
+      label="x"
+      required
+      value={text()}
+      min="0"
+      max={10}
+      onInput={event => setText(event.currentTarget.value)}
+      onChange={event => setText(event.currentTarget.value)}
+    >
+      <span slot="suffix">円</span>
+    </lzt-text-field>
+    <lzt-text-field prop:readOnly={on()} prop:maxLength={5} autocomplete="email"></lzt-text-field>
+    <lzt-textarea rows={5}></lzt-textarea>
+    <lzt-textarea rows="5"></lzt-textarea>
+    <lzt-select
+      options={[{ value: '1', label: 'x' }]}
+      open={on()}
+      onOpenChange={event => setOn(event.detail.open)}
+    ></lzt-select>
+    <lzt-combobox prop:options={[{ value: '1', label: 'x' }]} on:openchange={event => event.currentTarget.value}>
+      <lzt-option value="1" disabled>
+        x
+      </lzt-option>
+    </lzt-combobox>
+    <lzt-switch checked={on()} onChange={event => setOn(event.currentTarget.checked)}></lzt-switch>
+    <lzt-checkbox
+      name="x"
+      value="a"
+      checked={on()}
+      indeterminate={on()}
+      onChange={event => setOn(event.currentTarget.checked)}
+    ></lzt-checkbox>
+    <lzt-slider value={5} min={0} max={10} format={value => value.toFixed(1)}></lzt-slider>
+    <lzt-dialog
+      open={on()}
+      label="x"
+      prop:closedBy="any"
+      onOpenChange={event => setOn(event.currentTarget.open)}
+    ></lzt-dialog>
+    <lzt-table
+      label="x"
+      columns="2fr 6rem"
+      style={{ height: '20rem' }}
+      reorderable={on()}
+      onRowMove={event => setOn(event.detail.from < event.detail.to && event.currentTarget.reorderable)}
+    >
+      <lzt-table-row slot="header">
+        <lzt-table-header
+          sort={on() ? 'ascending' : 'none'}
+          prop:colSpan={2}
+          onSortChange={event => setOn(event.detail.sort === event.currentTarget.sort)}
+        >
+          x
+        </lzt-table-header>
+      </lzt-table-row>
+      <lzt-table-row interactive current={on()}>
+        <lzt-table-header>x</lzt-table-header>
+        <lzt-table-cell align="end">x</lzt-table-cell>
+      </lzt-table-row>
+    </lzt-table>
+    <lzt-tooltip>
+      <lzt-badge tone="warning">x</lzt-badge>
+      <span slot="content">x</span>
+    </lzt-tooltip>
+    <lzt-button>
+      <lzt-icon slot="prefix" name={on() ? 'pause' : 'play'}></lzt-icon>x
+    </lzt-button>
+    <lzt-icon name="check" label="x" class="big"></lzt-icon>
+    <lzt-card padding="none" style={{ height: '100%' }}>
+      x
+    </lzt-card>
+  </>
+)
 
-export const fails = () => <>
-  {/* @ts-expect-error 値の書き間違い */}
-  <lzt-table-header sort="asc"></lzt-table-header>
-  {/* @ts-expect-error 見出しだけのイベント */}
-  <lzt-table onSortChange={() => {}}></lzt-table>
-  {/* @ts-expect-error 表だけのイベント */}
-  <lzt-table-row onRowMove={() => {}}></lzt-table-row>
-  {/* @ts-expect-error 値の書き間違い */}
-  <lzt-button variant="sold">x</lzt-button>
-  {/* @ts-expect-error Badge だけの値 */}
-  <lzt-button tone="warning">x</lzt-button>
-  {/* @ts-expect-error 名前の書き間違い */}
-  <lzt-badge tones="danger">x</lzt-badge>
-  {/* @ts-expect-error 名前の書き間違い */}
-  <lzt-icon name="plya"></lzt-icon>
-  {/* @ts-expect-error フォームの部品ではない */}
-  <lzt-icon name="play" attr:form="f"></lzt-icon>
-  {/* @ts-expect-error 式で渡すと効かない。prop:readOnly を使う */}
-  <lzt-text-field readonly={on()}></lzt-text-field>
-  {/* @ts-expect-error 小文字のプロパティになり、効かない */}
-  <lzt-text-field maxLength={5}></lzt-text-field>
-  {/* @ts-expect-error 読むだけのプロパティ */}
-  <lzt-text-field prop:validity={undefined}></lzt-text-field>
-  {/* @ts-expect-error 開閉しない部品 */}
-  <lzt-button onOpenChange={() => {}}>x</lzt-button>
-  {/* @ts-expect-error メソッド */}
-  <lzt-text-field checkValidity={() => true}></lzt-text-field>
-  {/* @ts-expect-error 選択範囲は ref で扱う */}
-  <lzt-text-field prop:selectionStart={1}></lzt-text-field>
-</>
+export const fails = () => (
+  <>
+    {/* @ts-expect-error 値の書き間違い */}
+    <lzt-table-header sort="asc"></lzt-table-header>
+    {/* @ts-expect-error 見出しだけのイベント */}
+    <lzt-table onSortChange={() => {}}></lzt-table>
+    {/* @ts-expect-error 表だけのイベント */}
+    <lzt-table-row onRowMove={() => {}}></lzt-table-row>
+    {/* @ts-expect-error 値の書き間違い */}
+    <lzt-button variant="sold">x</lzt-button>
+    {/* @ts-expect-error Badge だけの値 */}
+    <lzt-button tone="warning">x</lzt-button>
+    {/* @ts-expect-error 名前の書き間違い */}
+    <lzt-badge tones="danger">x</lzt-badge>
+    {/* @ts-expect-error 名前の書き間違い */}
+    <lzt-icon name="plya"></lzt-icon>
+    {/* @ts-expect-error フォームの部品ではない */}
+    <lzt-icon name="play" attr:form="f"></lzt-icon>
+    {/* @ts-expect-error 式で渡すと効かない。prop:readOnly を使う */}
+    <lzt-text-field readonly={on()}></lzt-text-field>
+    {/* @ts-expect-error 小文字のプロパティになり、効かない */}
+    <lzt-text-field maxLength={5}></lzt-text-field>
+    {/* @ts-expect-error 読むだけのプロパティ */}
+    <lzt-text-field prop:validity={undefined}></lzt-text-field>
+    {/* @ts-expect-error 開閉しない部品 */}
+    <lzt-button onOpenChange={() => {}}>x</lzt-button>
+    {/* @ts-expect-error メソッド */}
+    <lzt-text-field checkValidity={() => true}></lzt-text-field>
+    {/* @ts-expect-error 選択範囲は ref で扱う */}
+    <lzt-text-field prop:selectionStart={1}></lzt-text-field>
+  </>
+)
 
 export const insert = () => field?.setSelectionRange(field.selectionStart, field.selectionEnd)

@@ -1,7 +1,7 @@
 {
   "name": "@lzt/test-solid-1",
-  "private": true,
   "version": "0.0.1",
+  "private": true,
   "type": "module",
   "scripts": {
     "check": "vitest run"
@@ -12,8 +12,8 @@
   },
   "devDependencies": {
     "happy-dom": "^21.0.4",
-    "vite-plugin-solid": "2.11.17",
     "vite": "catalog:",
+    "vite-plugin-solid": "2.11.17",
     "vitest": "catalog:"
   }
 }

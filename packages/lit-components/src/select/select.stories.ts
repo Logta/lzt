@@ -17,7 +17,17 @@ const meta: Meta = {
     invalid: { control: 'boolean', description: 'アプリが見つけた誤りがある' },
     disabled: { control: 'boolean', description: '無効' }
   },
-  args: { label: '支払い方法', placeholder: '選んでください', value: '', help: '', error: '', size: 'md', required: false, invalid: false, disabled: false },
+  args: {
+    label: '支払い方法',
+    placeholder: '選んでください',
+    value: '',
+    help: '',
+    error: '',
+    size: 'md',
+    required: false,
+    invalid: false,
+    disabled: false
+  },
   render: args => html`
     <lzt-select
       .label=${args.label}
@@ -59,9 +69,11 @@ export const Disabled: Story = {
 export const Sizes: Story = {
   render: () => html`
     <div style="display: grid; gap: 1rem; max-width: 20rem;">
-      ${['sm', 'md', 'lg'].map(size => html`
-        <lzt-select label=${size} size=${size} value="a"><lzt-option value="a">選んだ項目</lzt-option></lzt-select>
-      `)}
+      ${['sm', 'md', 'lg'].map(
+        size => html`
+          <lzt-select label=${size} size=${size} value="a"><lzt-option value="a">選んだ項目</lzt-option></lzt-select>
+        `
+      )}
     </div>
   `
 }
@@ -89,7 +101,13 @@ export const InForm: Story = {
         alert(JSON.stringify(Object.fromEntries(new FormData(event.target as HTMLFormElement))))
       }}
     >
-      <lzt-select name="payment" label="支払い方法" placeholder="選んでください" required error="支払い方法を選んでください">
+      <lzt-select
+        name="payment"
+        label="支払い方法"
+        placeholder="選んでください"
+        required
+        error="支払い方法を選んでください"
+      >
         <lzt-option value="transfer">銀行振込</lzt-option>
         <lzt-option value="card">クレジットカード</lzt-option>
       </lzt-select>

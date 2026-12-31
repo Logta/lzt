@@ -13,7 +13,7 @@ export class Option extends BaseElement {
   @property({ type: Boolean, reflect: true })
   disabled = false
 
-  render() {
+  override render() {
     return nothing
   }
 }

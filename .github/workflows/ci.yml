@@ -50,12 +50,13 @@ jobs:
       - run: pnpm --filter @logta/lzt exec playwright install --with-deps --only-shell chromium
 
       - run: pnpm --filter @logta/lzt tokens:check
-      # The library build runs tsc, so it is also the type check (stories are excluded by tsconfig)
+      - run: pnpm format:check
       - run: pnpm build
+      # Type checks every package (including stories, tests, for-react and consumer type packages) with TS 7
+      - run: pnpm typecheck
+      - run: pnpm lint
       # Loads the built package, e.g. the react and wc entries together
       - run: pnpm --filter @logta/lzt test:dist
-      # Type checks code that uses the built types, for Solid 1.9, Solid 2 and React
-      - run: pnpm --filter '@lzt/types-*' check
       # Renders the built React components in jsdom, as the tests of an app do
       - run: pnpm --filter @lzt/test-jsdom check
       # Checks that the values and events reach the built components from Solid 1.9 and Solid 2

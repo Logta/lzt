@@ -7,10 +7,12 @@ type Media = Partial<Record<'forcedColors' | 'reducedMotion' | 'colorScheme', st
 
 /** The display settings of the system. Those that are left out go back to the ones of the browser. */
 const emulateMedia: BrowserCommand<[Media]> = ({ page }, media) =>
-  page.emulateMedia({ forcedColors: null, reducedMotion: null, colorScheme: null, ...media } as Parameters<typeof page.emulateMedia>[0])
+  page.emulateMedia({ forcedColors: null, reducedMotion: null, colorScheme: null, ...media } as Parameters<
+    typeof page.emulateMedia
+  >[0])
 
 /** From the frame of the tests, which can be scaled, to the page around it. */
-async function pagePoint({ page, iframe }: BrowserCommandContext, x: number, y: number) {
+async function pagePoint({ iframe }: BrowserCommandContext, x: number, y: number) {
   const body = iframe.locator('body')
   const width = await body.evaluate(() => innerWidth)
   const box = (await body.evaluateHandle(() => frameElement).then(frame => frame.asElement()!.boundingBox()))!
@@ -29,9 +31,17 @@ const mouse: BrowserCommand<['move' | 'down' | 'up', number?, number?]> = async 
 let touchClient: CDPSession | undefined
 
 /** One step of a finger. Only Chromium has a way to do it. */
-const touch: BrowserCommand<['touchStart' | 'touchMove' | 'touchEnd', number?, number?]> = async (context, type, x = 0, y = 0) => {
+const touch: BrowserCommand<['touchStart' | 'touchMove' | 'touchEnd', number?, number?]> = async (
+  context,
+  type,
+  x = 0,
+  y = 0
+) => {
   touchClient ??= await context.page.context().newCDPSession(context.page)
-  await touchClient.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [await pagePoint(context, x, y)] })
+  await touchClient.send('Input.dispatchTouchEvent', {
+    type,
+    touchPoints: type === 'touchEnd' ? [] : [await pagePoint(context, x, y)]
+  })
 }
 
 // CI runs the tests of each browser in a job of its own

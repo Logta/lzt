@@ -13,7 +13,12 @@ const operable = `${pressable}, input, select, textarea, label, summary, audio, 
 /** 表の行。`slot="header"` を付けると見出しの行になる。 */
 @customElement('lzt-table-row')
 export class TableRow extends BaseElement {
-  static styles = [...BaseElement.styles, css`${unsafeCSS(styles)}`]
+  static override styles = [
+    ...BaseElement.styles,
+    css`
+      ${unsafeCSS(styles)}
+    `
+  ]
 
   /** 行の余白を押しても、行の中の最初のリンクかボタンを押したことにする。キーボードでは、そのリンクかボタンを使う */
   @property({ type: Boolean })
@@ -25,7 +30,7 @@ export class TableRow extends BaseElement {
 
   // Told by the table. The number is how many rows the header has, or which one of the others it is
   @state()
-  private handle?: { kind: 'header' | 'button' | 'empty', number: number, name: string }
+  private handle?: { kind: 'header' | 'button' | 'empty'; number: number; name: string }
 
   @state()
   private isDragged = false
@@ -35,23 +40,23 @@ export class TableRow extends BaseElement {
     this.addEventListener('click', this.handleClick)
   }
 
-  connectedCallback() {
+  override connectedCallback() {
     super.connectedCallback()
     this.setAttribute('role', 'row')
   }
 
-  static get observedAttributes() {
+  static override get observedAttributes() {
     return [...super.observedAttributes, 'slot']
   }
 
-  attributeChangedCallback(name: string, old: string | null, value: string | null) {
+  override attributeChangedCallback(name: string, old: string | null, value: string | null) {
     super.attributeChangedCallback(name, old, value)
     if (name !== 'slot') return
     // The React wrapper sets it after the cells are in the page
     for (const cell of this.children) if (cell instanceof TableHeader) cell.updateRole()
   }
 
-  protected updated(changed: PropertyValues<this>) {
+  protected override updated(changed: PropertyValues<this>) {
     // Not as an attribute in the template, which the content security policy of an app can forbid
     const header = this.renderRoot.querySelector<HTMLElement>('[role=columnheader]')
     if (header) header.style.gridRow = `span ${this.handle?.number ?? 1}`
@@ -116,17 +121,21 @@ export class TableRow extends BaseElement {
   }
 
   private handleSlotchange = () => {
-    (this.parentElement as Partial<Table> | null)?.countCells?.(this)
+    ;(this.parentElement as Partial<Table> | null)?.countCells?.(this)
   }
 
-  render() {
+  override render() {
     const classes = `${this.interactive ? 'interactive' : ''} ${this.current ? 'current' : ''} ${this.isDragged ? 'dragged' : ''}`
-    return html`<div class="${classes}">${this.handle ? this.renderHandle(this.handle) : nothing}<slot @slotchange="${this.handleSlotchange}"></slot></div>`
+    return html`<div class="${classes}">
+      ${this.handle ? this.renderHandle(this.handle) : nothing}<slot @slotchange="${this.handleSlotchange}"></slot>
+    </div>`
   }
 
-  private renderHandle({ kind, number }: { kind: string, number: number }) {
+  private renderHandle({ kind, number }: { kind: string; number: number }) {
     if (kind === 'header') {
-      return html`<span role="columnheader" aria-rowspan="${number > 1 ? number : nothing}"><span class="text">移動</span></span>`
+      return html`<span role="columnheader" aria-rowspan="${number > 1 ? number : nothing}"
+        ><span class="text">移動</span></span
+      >`
     }
     if (kind === 'empty') return html`<span role="cell"></span>`
     return html`

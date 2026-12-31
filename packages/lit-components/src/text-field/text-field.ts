@@ -4,11 +4,24 @@ import { TextControlElement } from '../utils/form-control.js'
 import styles from './text-field.css?inline'
 
 export type TextFieldType = 'text' | 'email' | 'password' | 'search' | 'tel' | 'url' | 'number'
-const types: readonly string[] = ['text', 'email', 'password', 'search', 'tel', 'url', 'number'] satisfies TextFieldType[]
+const types: readonly string[] = [
+  'text',
+  'email',
+  'password',
+  'search',
+  'tel',
+  'url',
+  'number'
+] satisfies TextFieldType[]
 
 @customElement('lzt-text-field')
 export class TextField extends TextControlElement {
-  static styles = [...TextControlElement.styles, css`${unsafeCSS(styles)}`]
+  static override styles = [
+    ...TextControlElement.styles,
+    css`
+      ${unsafeCSS(styles)}
+    `
+  ]
 
   @property()
   type: TextFieldType = 'text'
@@ -56,7 +69,7 @@ export class TextField extends TextControlElement {
           aria-invalid="${invalid}"
           @input="${this.handleInput}"
           @change="${this.handleChange}"
-        >
+        />
         <slot name="suffix"></slot>
       </div>
     `

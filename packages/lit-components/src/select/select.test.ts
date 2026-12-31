@@ -22,7 +22,7 @@ const text = (el: Select) => button(el).innerText.trim()
 const options = (el: Select) => [...el.shadowRoot!.querySelectorAll<HTMLElement>('[role="option"]')]
 const labels = (el: Select) => options(el).map(option => option.innerText.trim())
 const focused = (el: Select) => (el.shadowRoot!.activeElement as HTMLElement | null)?.innerText.trim()
-const child = (el: Select, index: number) => el.querySelectorAll('lzt-option')[index] as Option
+const child = (el: Select, index: number) => el.querySelectorAll('lzt-option')[index]
 const press = async (...keys: string[]) => {
   for (const key of keys) await userEvent.keyboard(key)
   await settle()
@@ -80,7 +80,12 @@ describe('lzt-select', () => {
     })
 
     it.each([
-      ['property', (option: Option) => { option.value = 'later' }],
+      [
+        'property',
+        (option: Option) => {
+          option.value = 'later'
+        }
+      ],
       ['attribute', (option: Option) => option.setAttribute('value', 'later')]
     ])('follow the value of a child changed as %s', async (_name, change) => {
       const el = await render('value="later"')
@@ -100,7 +105,10 @@ describe('lzt-select', () => {
 
     it('come from the property before the children, unless it is not a filled array', async () => {
       const el = await render()
-      el.options = [{ value: 'o', label: 'O' }, { value: 'p', label: 'P', disabled: true }]
+      el.options = [
+        { value: 'o', label: 'O' },
+        { value: 'p', label: 'P', disabled: true }
+      ]
       await settle()
       expect(labels(el)).toEqual(['O', 'P'])
       expect(options(el)[1].getAttribute('aria-disabled')).toBe('true')
@@ -156,8 +164,13 @@ describe('lzt-select', () => {
       const el = await render()
       await openWith(el)
       const steps: [string, string][] = [
-        ['{ArrowUp}', 'Apple'], ['{ArrowDown}', 'Banana'], ['{ArrowDown}', 'Mango'], ['{ArrowUp}', 'Banana'],
-        ['{End}', 'Melon'], ['{ArrowDown}', 'Melon'], ['{Home}', 'Apple']
+        ['{ArrowUp}', 'Apple'],
+        ['{ArrowDown}', 'Banana'],
+        ['{ArrowDown}', 'Mango'],
+        ['{ArrowUp}', 'Banana'],
+        ['{End}', 'Melon'],
+        ['{ArrowDown}', 'Melon'],
+        ['{Home}', 'Apple']
       ]
       for (const [key, expected] of steps) {
         await press(key)
@@ -183,7 +196,9 @@ describe('lzt-select', () => {
     })
 
     it('takes a space as a letter while typing', async () => {
-      const el = await mount<Select>('<lzt-select label="x"><lzt-option>New Delhi</lzt-option><lzt-option>New York</lzt-option></lzt-select>')
+      const el = await mount<Select>(
+        '<lzt-select label="x"><lzt-option>New Delhi</lzt-option><lzt-option>New York</lzt-option></lzt-select>'
+      )
       await openWith(el)
       await press('n', 'e', 'w', ' ', 'y')
       expect([shown(el), focused(el)]).toEqual([true, 'New York'])
@@ -326,10 +341,15 @@ describe('lzt-select', () => {
   describe('place of the list', () => {
     const boxes = (el: Select) => [button(el), list(el)].map(element => element.getBoundingClientRect())
     // Browsers without CSS anchor positioning get the place from a script
-    describe.each([['CSS', true], ['a script', false]])('by %s', (_name, supported) => {
+    describe.each([
+      ['CSS', true],
+      ['a script', false]
+    ])('by %s', (_name, supported) => {
       const inPage = async (before: string) => {
         if (!supported) vi.spyOn(CSS, 'supports').mockReturnValue(false)
-        const root = await mount(`<div>${before}<div style="overflow: hidden; height: 70px; width: 300px">${markup()}</div><div style="height: 2000px"></div></div>`)
+        const root = await mount(
+          `<div>${before}<div style="overflow: hidden; height: 70px; width: 300px">${markup()}</div><div style="height: 2000px"></div></div>`
+        )
         const el = root.querySelector('lzt-select')!
         await openWith(el)
         return el
@@ -361,7 +381,9 @@ describe('lzt-select', () => {
 
   describe('accessibility', () => {
     it.each(['light', 'dark'])('has no violations while closed, open and wrong: %s', async theme => {
-      const root = await mount(`<div data-lzt-theme="${theme}" style="background: ${theme === 'dark' ? '#111827' : '#fff'}">${markup('value="b" required help="help"')}</div>`)
+      const root = await mount(
+        `<div data-lzt-theme="${theme}" style="background: ${theme === 'dark' ? '#111827' : '#fff'}">${markup('value="b" required help="help"')}</div>`
+      )
       const el = root.querySelector('lzt-select')!
       expect(await axeViolations(el)).toEqual([])
       await openWith(el)
@@ -373,20 +395,37 @@ describe('lzt-select', () => {
 
     it.runIf(hasAccessibilityTree)('tells its name, value and states to assistive technology', async () => {
       const el = await render('value="b" required')
-      const client = cdp() as unknown as { send(method: string, params?: object): Promise<any> }
+      interface AXNode {
+        role?: { value?: string }
+        name?: { value?: string }
+        value?: { value?: string }
+        properties?: { name: string; value: { type: string; value: unknown } }[]
+      }
+      const client = cdp() as unknown as {
+        send(method: 'Page.getFrameTree'): Promise<{ frameTree: { childFrames: { frame: { id: string } }[] } }>
+        send(method: 'Accessibility.getFullAXTree', params: { frameId: string }): Promise<{ nodes: AXNode[] }>
+      }
       // The tests run in a frame
       const { frameTree } = await client.send('Page.getFrameTree')
       const { nodes } = await client.send('Accessibility.getFullAXTree', { frameId: frameTree.childFrames[0].frame.id })
-      const node = nodes.find((candidate: any) => candidate.role?.value === 'combobox')
-      expect([node.name.value, node.value?.value]).toEqual(['Fruit', 'Banana'])
+      const node = nodes.find(candidate => candidate.role?.value === 'combobox')!
+      expect([node.name?.value, node.value?.value]).toEqual(['Fruit', 'Banana'])
       expect(node.properties).toContainEqual({ name: 'required', value: { type: 'boolean', value: true } })
       expect(node.properties).toContainEqual({ name: 'expanded', value: { type: 'booleanOrUndefined', value: false } })
-      expect(options(el).map(option => option.getAttribute('aria-selected'))).toEqual(['false', 'true', 'false', 'false', 'false'])
+      expect(options(el).map(option => option.getAttribute('aria-selected'))).toEqual([
+        'false',
+        'true',
+        'false',
+        'false',
+        'false'
+      ])
     })
 
     it('marks the selected option with more than a color', async () => {
       const el = await render('value="b" open')
-      expect(options(el).map(option => !!option.querySelector('svg')?.checkVisibility({ visibilityProperty: true }))).toEqual([false, true, false, false, false])
+      expect(
+        options(el).map(option => !!option.querySelector('svg')?.checkVisibility({ visibilityProperty: true }))
+      ).toEqual([false, true, false, false, false])
     })
   })
 })

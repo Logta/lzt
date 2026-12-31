@@ -33,7 +33,8 @@ const meta: Meta = {
       ?disabled=${args.disabled}
       ?loading=${args.loading}
       type=${args.type}
-    >${args.text}</lzt-button>
+      >${args.text}</lzt-button
+    >
   `
 }
 
@@ -54,15 +55,17 @@ export const Disabled: Story = { args: { disabled: true } }
 export const AllVariants: Story = {
   render: () => html`
     <div style="display: grid; gap: 1rem;">
-      ${(['solid', 'outline', 'ghost'] as const).map(variant => html`
-        <div style=${row}>
-          ${(['neutral', 'accent', 'danger', 'success'] as const).map(tone => html`
-            <lzt-button variant=${variant} tone=${tone}>${variant} ${tone}</lzt-button>
-          `)}
-          <lzt-button variant=${variant} disabled>disabled</lzt-button>
-          <lzt-button variant=${variant} loading>loading</lzt-button>
-        </div>
-      `)}
+      ${(['solid', 'outline', 'ghost'] as const).map(
+        variant => html`
+          <div style=${row}>
+            ${(['neutral', 'accent', 'danger', 'success'] as const).map(
+              tone => html` <lzt-button variant=${variant} tone=${tone}>${variant} ${tone}</lzt-button> `
+            )}
+            <lzt-button variant=${variant} disabled>disabled</lzt-button>
+            <lzt-button variant=${variant} loading>loading</lzt-button>
+          </div>
+        `
+      )}
     </div>
   `
 }
@@ -82,9 +85,13 @@ export const WithIcons: Story = {
       <lzt-button><lzt-icon slot="prefix" name="plus"></lzt-icon>追加</lzt-button>
       <lzt-button>並べ替え<lzt-icon slot="suffix" name="chevron-down"></lzt-icon></lzt-button>
       <lzt-button variant="ghost"><lzt-icon slot="prefix" name="plus"></lzt-icon>条件を追加</lzt-button>
-      ${(['sm', 'md', 'lg'] as const).map(size => html`
-        <lzt-button variant="ghost" size=${size} aria-label="閉じる"><lzt-icon slot="prefix" name="x"></lzt-icon></lzt-button>
-      `)}
+      ${(['sm', 'md', 'lg'] as const).map(
+        size => html`
+          <lzt-button variant="ghost" size=${size} aria-label="閉じる"
+            ><lzt-icon slot="prefix" name="x"></lzt-icon
+          ></lzt-button>
+        `
+      )}
     </div>
   `
 }
@@ -93,9 +100,11 @@ export const WithIcons: Story = {
 export const Pressed: Story = {
   render: () => html`
     <div style=${row}>
-      ${(['outline', 'ghost'] as const).flatMap(variant => ['true', 'false'].map(pressed => html`
-        <lzt-button variant=${variant} aria-pressed=${pressed}>${variant} ${pressed}</lzt-button>
-      `))}
+      ${(['outline', 'ghost'] as const).flatMap(variant =>
+        ['true', 'false'].map(
+          pressed => html` <lzt-button variant=${variant} aria-pressed=${pressed}>${variant} ${pressed}</lzt-button> `
+        )
+      )}
     </div>
   `
 }
@@ -124,13 +133,18 @@ export const Usage: Story = {
 /** 送信中は loading にする。二重に送信されず、フォーカスも残る */
 export const InForm: Story = {
   render: () => html`
-    <form style=${row} @submit=${(event: SubmitEvent) => {
-      event.preventDefault()
-      const button = (event.target as HTMLFormElement).querySelector('lzt-button')!
-      button.loading = true
-      setTimeout(() => { button.loading = false }, 2000)
-    }}>
-      <label>件名 <input name="title" required></label>
+    <form
+      style=${row}
+      @submit=${(event: SubmitEvent) => {
+        event.preventDefault()
+        const button = (event.target as HTMLFormElement).querySelector('lzt-button')!
+        button.loading = true
+        setTimeout(() => {
+          button.loading = false
+        }, 2000)
+      }}
+    >
+      <label>件名 <input name="title" required /></label>
       <lzt-button type="submit" variant="solid" tone="accent">送信</lzt-button>
       <lzt-button type="reset">元に戻す</lzt-button>
     </form>

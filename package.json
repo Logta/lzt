@@ -11,6 +11,15 @@
     "build:bundle": "pnpm --filter @logta/lzt build:bundle",
     "storybook": "pnpm --filter @logta/lzt storybook",
     "build-storybook": "pnpm --filter @logta/lzt build-storybook",
-    "test": "pnpm --filter @logta/lzt test"
+    "test": "pnpm --filter @logta/lzt test",
+    "lint": "oxlint --type-aware",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "typecheck": "pnpm --filter @logta/lzt typecheck && pnpm --filter @lzt/react-demo exec tsc --noEmit && pnpm --filter '@lzt/types-*' check"
+  },
+  "devDependencies": {
+    "oxfmt": "^0.85.0",
+    "oxlint": "^1.100.0",
+    "oxlint-tsgolint": "^7.1.2000"
   }
 }

@@ -27,7 +27,7 @@ export abstract class CheckedControlElement extends FormControlElement {
   }
 
   // As a click of the native control. Firefox does not take the host for a control, so a label around it would click it again
-  click() {
+  override click() {
     if (this.control) this.control.click()
     else super.click()
   }
@@ -51,7 +51,7 @@ export abstract class CheckedControlElement extends FormControlElement {
   }
 
   protected get formValue() {
-    return this.isChecked ? this.value ?? 'on' : null
+    return this.isChecked ? (this.value ?? 'on') : null
   }
 
   protected get formState() {
@@ -71,11 +71,11 @@ export abstract class CheckedControlElement extends FormControlElement {
   }
 
   protected writeControl() {
-    (this.control as HTMLInputElement).checked = this.isChecked
+    ;(this.control as HTMLInputElement).checked = this.isChecked
   }
 
   // The label is beside the control, in renderControl()
-  protected renderLabel() {
+  protected override renderLabel() {
     return html``
   }
 

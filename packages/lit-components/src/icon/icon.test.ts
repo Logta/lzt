@@ -13,14 +13,22 @@ const box = (element: Element) => {
   return [x, y, width, height].map(value => Math.round(value * 100) / 100)
 }
 
-afterEach(() => { vi.restoreAllMocks() })
+afterEach(() => {
+  vi.restoreAllMocks()
+})
 
 describe('lzt-icon', () => {
   it('draws every icon', async () => {
     const page = await mount(`<div>${iconNames.map(name => `<lzt-icon name="${name}"></lzt-icon>`).join('')}</div>`)
     const drawn = [...page.children].filter(icon => {
       const shapes = [...drawing(icon)!.children] as SVGGraphicsElement[]
-      return shapes.length > 0 && shapes.every(shape => { const { width, height } = shape.getBBox(); return width + height > 0 })
+      return (
+        shapes.length > 0 &&
+        shapes.every(shape => {
+          const { width, height } = shape.getBBox()
+          return width + height > 0
+        })
+      )
     })
     expect(drawn.map(icon => icon.getAttribute('name'))).toEqual([...iconNames])
     expect(new Set([...page.children].map(icon => drawing(icon)!.innerHTML)).size).toBe(45)
@@ -28,16 +36,24 @@ describe('lzt-icon', () => {
 
   it('draws nothing for a name it does not know, and says so once', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    const page = await mount(`<div>${['nope', 'nope', 'constructor', ''].map(name => `<lzt-icon name="${name}"></lzt-icon>`).join('')}<lzt-icon></lzt-icon></div>`)
+    const page = await mount(
+      `<div>${['nope', 'nope', 'constructor', ''].map(name => `<lzt-icon name="${name}"></lzt-icon>`).join('')}<lzt-icon></lzt-icon></div>`
+    )
     expect([...page.children].map(drawing)).toEqual([null, null, null, null, null])
     expect(warn.mock.calls.map(([message]) => message.match(/"(.*?)"/)[1])).toEqual(['nope', 'constructor'])
   })
 
   it('is hidden from screen readers, unless it has a label', async () => {
-    const page = await mount('<p>x <lzt-icon name="check"></lzt-icon><lzt-icon name="check" label="完了"></lzt-icon></p>')
+    const page = await mount(
+      '<p>x <lzt-icon name="check"></lzt-icon><lzt-icon name="check" label="完了"></lzt-icon></p>'
+    )
     const [plain, labelled] = [...page.children].map(icon => drawing(icon)!)
     expect(['aria-hidden', 'role', 'aria-label'].map(name => plain.getAttribute(name))).toEqual(['true', null, null])
-    expect(['aria-hidden', 'role', 'aria-label'].map(name => labelled.getAttribute(name))).toEqual([null, 'img', '完了'])
+    expect(['aria-hidden', 'role', 'aria-label'].map(name => labelled.getAttribute(name))).toEqual([
+      null,
+      'img',
+      '完了'
+    ])
     expect(await axeViolations(page)).toEqual([])
   })
 
@@ -83,7 +99,9 @@ describe('lzt-icon', () => {
       await settle()
       return [box(host.querySelector('[slot]')!), box(host)]
     }
-    expect(await look('<lzt-icon slot="prefix" name="plus"></lzt-icon>')).toEqual(await look('<svg slot="prefix" viewBox="0 0 24 24"></svg>'))
+    expect(await look('<lzt-icon slot="prefix" name="plus"></lzt-icon>')).toEqual(
+      await look('<svg slot="prefix" viewBox="0 0 24 24"></svg>')
+    )
   })
 
   it('gives way to the spinner of a loading button', async () => {

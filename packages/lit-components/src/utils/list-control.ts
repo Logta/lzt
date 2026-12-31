@@ -24,7 +24,12 @@ function getMissingMessage() {
 
 /** Base of the elements whose value is chosen from a list of options. */
 export abstract class ListControlElement extends FormControlElement {
-  static styles = [...FormControlElement.styles, css`${unsafeCSS(styles)}`]
+  static override styles = [
+    ...FormControlElement.styles,
+    css`
+      ${unsafeCSS(styles)}
+    `
+  ]
 
   private currentValue = ''
 
@@ -47,7 +52,7 @@ export abstract class ListControlElement extends FormControlElement {
   }
 
   set value(value: string) {
-    this.currentValue = `${value ?? ''}`
+    this.currentValue = value ?? ''
     this.syncValue()
   }
 
@@ -56,14 +61,18 @@ export abstract class ListControlElement extends FormControlElement {
 
   private childrenObserver = new MutationObserver(() => this.requestUpdate())
 
-  connectedCallback() {
+  override connectedCallback() {
     super.connectedCallback()
     this.childrenObserver.observe(this, {
-      childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['value', 'disabled']
+      childList: true,
+      characterData: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['value', 'disabled']
     })
   }
 
-  disconnectedCallback() {
+  override disconnectedCallback() {
     super.disconnectedCallback()
     this.childrenObserver.disconnect()
     this.open = false
@@ -93,13 +102,13 @@ export abstract class ListControlElement extends FormControlElement {
   protected readControl() {}
   protected writeControl() {}
 
-  protected checkValue() {
+  protected override checkValue() {
     return this.required && !this.currentValue
       ? { flags: { valueMissing: true }, message: getMissingMessage() }
       : { flags: {}, message: '' }
   }
 
-  protected willUpdate(changed: PropertyValues<this>) {
+  protected override willUpdate(changed: PropertyValues<this>) {
     super.willUpdate(changed)
     this.items = this.readItems()
     if (this.isDisabled) this.open = false
@@ -138,7 +147,16 @@ export abstract class ListControlElement extends FormControlElement {
 
   protected renderArrow() {
     return html`
-      <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg
+        class="arrow"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
         <path d="m4 6 4 4 4-4"></path>
       </svg>
     `
@@ -147,7 +165,16 @@ export abstract class ListControlElement extends FormControlElement {
   /** The content of an option. The mark shows the selection without relying on the color. */
   protected renderItem(item: OptionData) {
     return html`
-      <svg class="mark" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg
+        class="mark"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
         <path d="m3.5 8.5 3 3 6-7"></path>
       </svg>
       <span>${item.label}</span>

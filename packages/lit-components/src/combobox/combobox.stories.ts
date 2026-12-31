@@ -17,7 +17,17 @@ const meta: Meta = {
     invalid: { control: 'boolean', description: 'アプリが見つけた誤りがある' },
     disabled: { control: 'boolean', description: '無効' }
   },
-  args: { label: '取引先', placeholder: '会社名で探す', value: '', help: '', error: '', size: 'md', required: false, invalid: false, disabled: false },
+  args: {
+    label: '取引先',
+    placeholder: '会社名で探す',
+    value: '',
+    help: '',
+    error: '',
+    size: 'md',
+    required: false,
+    invalid: false,
+    disabled: false
+  },
   render: args => html`
     <lzt-combobox
       .label=${args.label}
@@ -59,9 +69,13 @@ export const Disabled: Story = {
 export const Sizes: Story = {
   render: () => html`
     <div style="display: grid; gap: 1rem; max-width: 20rem;">
-      ${['sm', 'md', 'lg'].map(size => html`
-        <lzt-combobox label=${size} size=${size} value="a"><lzt-option value="a">選んだ項目</lzt-option></lzt-combobox>
-      `)}
+      ${['sm', 'md', 'lg'].map(
+        size => html`
+          <lzt-combobox label=${size} size=${size} value="a"
+            ><lzt-option value="a">選んだ項目</lzt-option></lzt-combobox
+          >
+        `
+      )}
     </div>
   `
 }
@@ -73,8 +87,23 @@ export const ManyOptions: Story = {
       label="勘定科目"
       placeholder="名前で探す"
       style="max-width: 20rem"
-      .options=${['売上高', '仕入高', '給料手当', '旅費交通費', '通信費', '水道光熱費', '消耗品費', '広告宣伝費', '支払手数料', '地代家賃', '租税公課', '接待交際費', '会議費', '新聞図書費', '雑費']
-        .map(label => ({ value: label, label }))}
+      .options=${[
+        '売上高',
+        '仕入高',
+        '給料手当',
+        '旅費交通費',
+        '通信費',
+        '水道光熱費',
+        '消耗品費',
+        '広告宣伝費',
+        '支払手数料',
+        '地代家賃',
+        '租税公課',
+        '接待交際費',
+        '会議費',
+        '新聞図書費',
+        '雑費'
+      ].map(label => ({ value: label, label }))}
     ></lzt-combobox>
   `
 }
@@ -89,7 +118,13 @@ export const InForm: Story = {
         alert(JSON.stringify(Object.fromEntries(new FormData(event.target as HTMLFormElement))))
       }}
     >
-      <lzt-combobox name="customer" label="取引先" placeholder="会社名で探す" required error="取引先を一覧から選んでください">
+      <lzt-combobox
+        name="customer"
+        label="取引先"
+        placeholder="会社名で探す"
+        required
+        error="取引先を一覧から選んでください"
+      >
         <lzt-option value="aozora">青空商店</lzt-option>
         <lzt-option value="midori">みどり印刷</lzt-option>
       </lzt-combobox>

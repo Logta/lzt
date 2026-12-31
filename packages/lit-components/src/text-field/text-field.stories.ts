@@ -10,7 +10,11 @@ const meta: Meta = {
     label: { control: 'text', description: '見出し' },
     help: { control: 'text', description: '補足' },
     error: { control: 'text', description: 'エラー文。invalid のときと、検証に失敗したときに出る' },
-    type: { control: 'select', options: ['text', 'email', 'password', 'search', 'tel', 'url', 'number'], description: '入力の種類' },
+    type: {
+      control: 'select',
+      options: ['text', 'email', 'password', 'search', 'tel', 'url', 'number'],
+      description: '入力の種類'
+    },
     placeholder: { control: 'text', description: '未入力のときの表示' },
     value: { control: 'text', description: '値' },
     readonly: { control: 'boolean', description: '読み取り専用' },
@@ -19,7 +23,19 @@ const meta: Meta = {
     invalid: { control: 'boolean', description: 'アプリが見つけた誤りがある' },
     disabled: { control: 'boolean', description: '無効' }
   },
-  args: { label: '宛先', placeholder: '', type: 'text', value: '', readonly: false, help: '', error: '', size: 'md', required: false, invalid: false, disabled: false },
+  args: {
+    label: '宛先',
+    placeholder: '',
+    type: 'text',
+    value: '',
+    readonly: false,
+    help: '',
+    error: '',
+    size: 'md',
+    required: false,
+    invalid: false,
+    disabled: false
+  },
   render: args => html`
     <lzt-text-field
       .label=${args.label}

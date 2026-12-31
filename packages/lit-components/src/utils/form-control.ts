@@ -21,12 +21,17 @@ function labelText(label: Node, control: Element) {
  * it is rendered with id="control", and its validity becomes the validity of the element.
  */
 export abstract class FormControlElement extends BaseElement {
-  static styles = [...BaseElement.styles, css`${unsafeCSS(styles)}`]
-  static shadowRootOptions = { ...BaseElement.shadowRootOptions, delegatesFocus: true }
+  static override styles = [
+    ...BaseElement.styles,
+    css`
+      ${unsafeCSS(styles)}
+    `
+  ]
+  static override shadowRootOptions = { ...BaseElement.shadowRootOptions, delegatesFocus: true }
   static formAssociated = true
 
   // happy-dom has none, and jsdom only a part of it. Apps test their screens there.
-  protected internals = this.attachInternals?.() ?? {} as ElementInternals
+  protected internals = this.attachInternals?.() ?? ({} as ElementInternals)
 
   // Reflected, because the browser reads the attribute for the form data
   @property({ reflect: true, useDefault: true })
@@ -77,7 +82,9 @@ export abstract class FormControlElement extends BaseElement {
 
   constructor() {
     super()
-    this.addEventListener('invalid', () => { this.revealed = true })
+    this.addEventListener('invalid', () => {
+      this.revealed = true
+    })
     // Labels outside cannot be observed, so they are read again at the latest when it matters
     this.addEventListener('focusin', this.updateOuterLabel)
   }
@@ -117,7 +124,7 @@ export abstract class FormControlElement extends BaseElement {
   }
 
   get willValidate() {
-    return !!this.internals.willValidate
+    return this.internals.willValidate ?? false
   }
 
   checkValidity() {
@@ -128,7 +135,7 @@ export abstract class FormControlElement extends BaseElement {
     return this.internals.reportValidity?.() ?? true
   }
 
-  connectedCallback() {
+  override connectedCallback() {
     super.connectedCallback()
     // While the page is parsed, a label may still follow
     if (document.readyState === 'loading') {
@@ -146,8 +153,8 @@ export abstract class FormControlElement extends BaseElement {
     this.revealed = false
   }
 
-  formStateRestoreCallback(state: string) {
-    this.restore(state)
+  formStateRestoreCallback(restored: string) {
+    this.restore(restored)
   }
 
   protected get isDisabled() {
@@ -168,7 +175,7 @@ export abstract class FormControlElement extends BaseElement {
   }
 
   /** What is wrong with the value, which is what the native control finds unless overridden. */
-  protected checkValue(control: NativeControl): { flags: ValidityStateFlags, message: string } {
+  protected checkValue(control: NativeControl): { flags: ValidityStateFlags; message: string } {
     return control.validity.valid
       ? { flags: {}, message: '' }
       : { flags: control.validity, message: control.validationMessage || ' ' }
@@ -191,17 +198,20 @@ export abstract class FormControlElement extends BaseElement {
 
   // A leftover disabled attribute keeps a form-associated element disabled, so keep it in step.
   // Not reflect: true, which writes during rendering and loses the formDisabledCallback update.
-  protected willUpdate(changed: PropertyValues<this>) {
+  protected override willUpdate(changed: PropertyValues<this>) {
     if (changed.has('disabled')) this.toggleAttribute('disabled', !!this.disabled)
     this.outerLabel = this.readOuterLabel()
   }
 
-  protected updated(_changed: PropertyValues<this>) {
+  protected override updated(_changed: PropertyValues<this>) {
     this.syncValue()
   }
 
   private readOuterLabel() {
-    return [...this.internals.labels ?? []].map(label => labelText(label, this)).filter(Boolean).join(' ')
+    return [...(this.internals.labels ?? [])]
+      .map(label => labelText(label, this))
+      .filter(Boolean)
+      .join(' ')
   }
 
   private updateOuterLabel = () => {
@@ -257,11 +267,13 @@ export abstract class FormControlElement extends BaseElement {
 
   /** Attributes that every native control gets. */
   protected get controlState() {
-    const describedBy = [(this.help || this.hasSlotted('help')) && 'help', this.isInvalid && 'error'].filter(Boolean).join(' ')
+    const describedBy = [(this.help || this.hasSlotted('help')) && 'help', this.isInvalid && 'error']
+      .filter(Boolean)
+      .join(' ')
     return {
       label: (!this.hasOwnLabel && (this.hostLabel || this.outerLabel)) || nothing,
       describedBy: describedBy || nothing,
-      invalid: this.isInvalid ? 'true' as const : nothing
+      invalid: this.isInvalid ? ('true' as const) : nothing
     }
   }
 
@@ -270,9 +282,9 @@ export abstract class FormControlElement extends BaseElement {
   protected renderLabel() {
     return html`
       <label id="label" for="control" ?hidden="${!this.hasOwnLabel}">
-        <slot name="label" @slotchange="${this.slotChanged}">${this.label}</slot>${this.showsRequired
-          ? html`<span class="required" aria-hidden="true">必須</span>`
-          : nothing}
+        <slot name="label" @slotchange="${this.slotChanged}">${this.label}</slot>${
+          this.showsRequired ? html`<span class="required" aria-hidden="true">必須</span>` : nothing
+        }
       </label>
     `
   }
@@ -280,7 +292,14 @@ export abstract class FormControlElement extends BaseElement {
   // The text says what is wrong, so the icon is only for the eye
   private renderErrorIcon() {
     return html`
-      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+      <svg
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
         <circle cx="8" cy="8" r="6.5"></circle>
         <path d="M8 4.75v4M8 11.25v0"></path>
       </svg>
@@ -294,17 +313,19 @@ export abstract class FormControlElement extends BaseElement {
       </div>
       <div id="error" class="${this.isInvalid ? 'shown' : ''}" aria-live="polite">
         ${this.isInvalid ? this.renderErrorIcon() : nothing}
-        <span><slot name="error" ?hidden="${!this.isInvalid}">${this.isInvalid ? this.error || this.ownError : nothing}</slot></span>
+        <span
+          ><slot name="error" ?hidden="${!this.isInvalid}"
+            >${this.isInvalid ? this.error || this.ownError : nothing}</slot
+          ></span
+        >
       </div>
     `
   }
 
-  render() {
+  override render() {
     return html`
       <div class="field ${this.isDisabled ? 'disabled' : ''}">
-        ${this.renderLabel()}
-        ${this.renderControl()}
-        ${this.renderMessages()}
+        ${this.renderLabel()} ${this.renderControl()} ${this.renderMessages()}
       </div>
     `
   }
@@ -343,7 +364,7 @@ export abstract class TextControlElement extends FormControlElement {
   }
 
   set value(value: string) {
-    this.currentValue = `${value ?? ''}`
+    this.currentValue = value ?? ''
     this.syncValue()
   }
 
@@ -353,7 +374,9 @@ export abstract class TextControlElement extends FormControlElement {
   }
 
   set selectionStart(position: number | null) {
-    this.changeSelection(control => { control.selectionStart = position })
+    this.changeSelection(control => {
+      control.selectionStart = position
+    })
   }
 
   /** 選択範囲の終わり */
@@ -362,7 +385,9 @@ export abstract class TextControlElement extends FormControlElement {
   }
 
   set selectionEnd(position: number | null) {
-    this.changeSelection(control => { control.selectionEnd = position })
+    this.changeSelection(control => {
+      control.selectionEnd = position
+    })
   }
 
   /** 選択した向き */
@@ -371,7 +396,9 @@ export abstract class TextControlElement extends FormControlElement {
   }
 
   set selectionDirection(direction: SelectionDirection | null) {
-    this.changeSelection(control => { control.selectionDirection = direction as SelectionDirection })
+    this.changeSelection(control => {
+      control.selectionDirection = direction as SelectionDirection
+    })
   }
 
   /** 選択範囲を決める。始まりと終わりを同じにすると、カーソルがそこに移る */
@@ -385,7 +412,7 @@ export abstract class TextControlElement extends FormControlElement {
   }
 
   /** Straight to the native control: through delegatesFocus, Chromium selects the whole text. */
-  focus(options?: FocusOptions) {
+  override focus(options?: FocusOptions) {
     if (this.textControl) this.textControl.focus(options)
     else super.focus(options)
   }
@@ -399,11 +426,15 @@ export abstract class TextControlElement extends FormControlElement {
     else this.pendingSelection.push(change)
   }
 
-  protected updated(changed: PropertyValues<this>) {
+  protected override updated(changed: PropertyValues<this>) {
     super.updated(changed)
     for (const change of this.pendingSelection.splice(0)) {
       // The app cannot catch what the native control says about its type anymore
-      try { change(this.textControl!) } catch { /* as if not called */ }
+      try {
+        change(this.textControl!)
+      } catch {
+        /* as if not called */
+      }
     }
   }
 
@@ -415,8 +446,8 @@ export abstract class TextControlElement extends FormControlElement {
     return this.currentValue
   }
 
-  protected restore(state: string) {
-    this.value = state
+  protected restore(restored: string) {
+    this.value = restored
   }
 
   protected resetValue() {
