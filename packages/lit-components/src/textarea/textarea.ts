@@ -5,7 +5,12 @@ import styles from './textarea.css?inline'
 
 @customElement('lzt-textarea')
 export class Textarea extends TextControlElement {
-  static styles = [...TextControlElement.styles, css`${unsafeCSS(styles)}`]
+  static override styles = [
+    ...TextControlElement.styles,
+    css`
+      ${unsafeCSS(styles)}
+    `
+  ]
 
   /** 見える行数 */
   @property({ type: Number })

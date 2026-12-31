@@ -18,7 +18,18 @@ const meta: Meta = {
     invalid: { control: 'boolean', description: 'アプリが見つけた誤りがある' },
     disabled: { control: 'boolean', description: '無効' }
   },
-  args: { label: 'エージェント数', help: '', error: '', value: 200, min: 10, max: 1000, step: 10, size: 'md', invalid: false, disabled: false },
+  args: {
+    label: 'エージェント数',
+    help: '',
+    error: '',
+    value: 200,
+    min: 10,
+    max: 1000,
+    step: 10,
+    size: 'md',
+    invalid: false,
+    disabled: false
+  },
   render: args => html`
     <lzt-slider
       .label=${args.label}
@@ -46,7 +57,11 @@ export const Units: Story = {
     <div style="display: grid; gap: 1rem;">
       <lzt-slider label="ペナルティ率" value="5" step="5"><span slot="suffix">%</span></lzt-slider>
       <lzt-slider
-        label="蒸発率" min="0.9" max="0.999" step="0.001" value="0.95"
+        label="蒸発率"
+        min="0.9"
+        max="0.999"
+        step="0.001"
+        value="0.95"
         .format=${(value: number) => `${(value * 100).toFixed(1)}%`}
       ></lzt-slider>
     </div>
@@ -54,7 +69,15 @@ export const Units: Story = {
 }
 
 export const Invalid: Story = {
-  args: { label: '同時に送る件数', value: 80, min: 0, max: 100, step: 1, error: '今の契約では50件までです', invalid: true }
+  args: {
+    label: '同時に送る件数',
+    value: 80,
+    min: 0,
+    max: 100,
+    step: 1,
+    error: '今の契約では50件までです',
+    invalid: true
+  }
 }
 
 export const Disabled: Story = {

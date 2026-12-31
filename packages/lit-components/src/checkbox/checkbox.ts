@@ -5,7 +5,12 @@ import styles from './checkbox.css?inline'
 
 @customElement('lzt-checkbox')
 export class Checkbox extends CheckedControlElement {
-  static styles = [...CheckedControlElement.styles, css`${unsafeCSS(styles)}`]
+  static override styles = [
+    ...CheckedControlElement.styles,
+    css`
+      ${unsafeCSS(styles)}
+    `
+  ]
 
   private isIndeterminate = false
 
@@ -23,17 +28,17 @@ export class Checkbox extends CheckedControlElement {
     this.syncValue()
   }
 
-  protected resetValue() {
+  protected override resetValue() {
     this.indeterminate = this.hasAttribute('indeterminate')
     super.resetValue()
   }
 
-  protected readControl() {
+  protected override readControl() {
     super.readControl()
     this.isIndeterminate = (this.control as HTMLInputElement).indeterminate
   }
 
-  protected writeControl() {
+  protected override writeControl() {
     super.writeControl()
     ;(this.control as HTMLInputElement).indeterminate = this.isIndeterminate
   }
@@ -53,7 +58,7 @@ export class Checkbox extends CheckedControlElement {
           aria-invalid="${invalid}"
           @input="${this.handleInput}"
           @change="${this.handleChange}"
-        >
+        />
         ${this.renderSideLabel()}
       </div>
     `

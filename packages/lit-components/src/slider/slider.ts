@@ -5,7 +5,12 @@ import styles from './slider.css?inline'
 
 @customElement('lzt-slider')
 export class Slider extends FormControlElement {
-  static styles = [...FormControlElement.styles, css`${unsafeCSS(styles)}`]
+  static override styles = [
+    ...FormControlElement.styles,
+    css`
+      ${unsafeCSS(styles)}
+    `
+  ]
 
   private currentValue = ''
 
@@ -37,7 +42,7 @@ export class Slider extends FormControlElement {
   @property({ attribute: false })
   format?: (value: number) => string
 
-  protected get showsRequired() {
+  protected override get showsRequired() {
     return false
   }
 
@@ -69,16 +74,20 @@ export class Slider extends FormControlElement {
     this.showValue(control)
   }
 
-  protected updated(changed: PropertyValues<this>) {
+  protected override updated(changed: PropertyValues<this>) {
     super.updated(changed)
     this.wantedValue = this.currentValue
   }
 
   // Written directly, because the value is known only after the native control has its range
   private showValue(control: HTMLInputElement) {
-    const [value, min, max] = [this.currentValue, this.min, this.max].map(Number)
+    const value = Number(this.currentValue)
+    const min = Number(this.min)
+    const max = Number(this.max)
     const text = this.format?.(value) ?? this.currentValue
-    const suffix = [...this.querySelectorAll(':scope > [slot="suffix"]')].map(element => element.textContent?.trim()).join('')
+    const suffix = [...this.querySelectorAll(':scope > [slot="suffix"]')]
+      .map(element => element.textContent?.trim())
+      .join('')
     this.renderRoot.querySelector('#number')!.textContent = text
     control.style.setProperty('--fill', `${max > min ? (value - min) / (max - min) : 0}`)
     if (text + suffix === this.currentValue) control.removeAttribute('aria-valuetext')
@@ -86,11 +95,13 @@ export class Slider extends FormControlElement {
   }
 
   // The shown value is hidden, because assistive technology gets it from the control
-  protected renderLabel() {
+  protected override renderLabel() {
     return html`
       <div class="header">
         ${super.renderLabel()}
-        <span id="value" aria-hidden="true"><span id="number"></span><slot name="suffix" @slotchange="${this.slotChanged}"></slot></span>
+        <span id="value" aria-hidden="true"
+          ><span id="number"></span><slot name="suffix" @slotchange="${this.slotChanged}"></slot
+        ></span>
       </div>
     `
   }
@@ -111,7 +122,7 @@ export class Slider extends FormControlElement {
         aria-invalid="${invalid}"
         @input="${this.handleInput}"
         @change="${this.handleChange}"
-      >
+      />
     `
   }
 }

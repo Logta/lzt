@@ -3,7 +3,10 @@ import tokens from '../styles/tokens.css?inline'
 import styles from './patterns.css?inline'
 
 /** 状態を持つ画面の例。アプリでは React や Solid が受け持つ部分の代わりで、公開はしない。 */
-export function example<State>(initial: State, view: (state: State, set: (change: Partial<State>) => void) => TemplateResult) {
+export function example<State>(
+  initial: State,
+  view: (state: State, set: (change: Partial<State>) => void) => TemplateResult
+) {
   const root = document.createElement('div')
   root.className = 'pattern'
   let state = initial

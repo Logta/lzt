@@ -10,15 +10,20 @@ export type { OptionData } from '../utils/list-control.js'
 const machineId = 'lzt'
 
 /** Makes texts equal that differ in width, case or kana only. */
-const fold = (text: string) => text.normalize('NFKC').trim().toLowerCase()
-  .replace(/[ァ-ヶ]/g, kana => String.fromCharCode(kana.charCodeAt(0) - 0x60))
+const fold = (text: string) =>
+  text
+    .normalize('NFKC')
+    .trim()
+    .toLowerCase()
+    .replace(/[ァ-ヶ]/g, kana => String.fromCharCode(kana.charCodeAt(0) - 0x60))
 
-const createCollection = (items: OptionData[]) => combobox.collection({
-  items,
-  itemToValue: item => item.value,
-  itemToString: item => item.label,
-  isItemDisabled: item => !!item.disabled
-})
+const createCollection = (items: OptionData[]) =>
+  combobox.collection({
+    items,
+    itemToValue: item => item.value,
+    itemToString: item => item.label,
+    isItemDisabled: item => !!item.disabled
+  })
 
 const createMachine = (props: () => Partial<combobox.Props>) => new VanillaMachine(combobox.machine, props)
 
@@ -28,7 +33,12 @@ const createMachine = (props: () => Partial<combobox.Props>) => new VanillaMachi
  */
 @customElement('lzt-combobox')
 export class Combobox extends ListControlElement {
-  static styles = [...ListControlElement.styles, css`${unsafeCSS(styles)}`]
+  static override styles = [
+    ...ListControlElement.styles,
+    css`
+      ${unsafeCSS(styles)}
+    `
+  ]
 
   @property({ type: Boolean, attribute: 'readonly' })
   readOnly = false
@@ -51,13 +61,13 @@ export class Combobox extends ListControlElement {
     this.addEventListener('focusout', this.handleLeave)
   }
 
-  connectedCallback() {
+  override connectedCallback() {
     super.connectedCallback()
     // A stopped machine cannot start again, so that updated() makes a new one
     if (this.hasUpdated) this.requestUpdate()
   }
 
-  disconnectedCallback() {
+  override disconnectedCallback() {
     super.disconnectedCallback()
     this.watchEscape(false)
     this.machine?.stop()
@@ -69,7 +79,7 @@ export class Combobox extends ListControlElement {
     return this.renderRoot.querySelector<HTMLElement>('[popover]')!
   }
 
-  protected willUpdate(changed: PropertyValues<this>) {
+  protected override willUpdate(changed: PropertyValues<this>) {
     super.willUpdate(changed)
     this.updateCollection()
   }
@@ -88,7 +98,7 @@ export class Combobox extends ListControlElement {
     const machine = createMachine(() => ({
       id: machineId,
       ids: { control: 'box', input: 'control', label: 'label', content: 'list', positioner: 'popup' },
-      getRootNode: () => this.renderRoot as ShadowRoot,
+      getRootNode: () => this.renderRoot,
       collection: this.collection,
       value: this.value ? [this.value] : [],
       defaultInputValue: this.selectedItem?.label ?? '',
@@ -105,7 +115,7 @@ export class Combobox extends ListControlElement {
         triggerLabel: '選択肢',
         resultsCount: count => `${count}件あります`,
         noResults: '該当する選択肢がありません',
-        highlightedItem: ({ label, selected }) => selected ? `${label}、選択中` : label
+        highlightedItem: ({ label, selected }) => (selected ? `${label}、選択中` : label)
       },
       onInputValueChange: this.handleText,
       onValueChange: ({ value: [value = ''] }) => {
@@ -162,7 +172,7 @@ export class Combobox extends ListControlElement {
     if (this.isConnected && this.popup.matches(':popover-open') !== this.open) this.popup.togglePopover?.(this.open)
   }
 
-  protected updated(changed: PropertyValues<this>) {
+  protected override updated(changed: PropertyValues<this>) {
     if (!this.isConnected) return
     this.machine ??= this.startMachine()
     // The machine reads its props when asked to, so it has to hear of a change
@@ -188,8 +198,8 @@ export class Combobox extends ListControlElement {
       const element = this.renderRoot.querySelector(selector)
       if (element) spreadProps(element, attributes, machineId)
     }
-    const given = (value: unknown) => value === nothing ? undefined : value
-    const input = api.getInputProps() as Record<string, any>
+    const given = (value: unknown) => (value === nothing ? undefined : value)
+    const input = api.getInputProps() as Record<string, unknown>
 
     write('.root', api.getRootProps())
     write('.box', api.getControlProps())
@@ -201,7 +211,7 @@ export class Combobox extends ListControlElement {
         if (event.isComposing || event.keyCode === 229) return
         // While closed, Escape belongs to a dialog around the element
         if (event.key === 'Escape' && !api.open) return
-        input.onkeydown(event)
+        if (typeof input.onkeydown === 'function') input.onkeydown(event)
         // Enter closes the open list, and only the next one submits the form
         if (event.key === 'Enter' && api.open) event.preventDefault()
       }
@@ -226,7 +236,7 @@ export class Combobox extends ListControlElement {
     return html`
       <div class="root">
         <div class="box ${this.sizeClass} ${this.isInvalid ? 'invalid' : ''}" @input="${this.stopInput}">
-          <input id="control">
+          <input id="control" />
           <button type="button">${this.renderArrow()}</button>
         </div>
         <div class="${this.sizeClass}" popover="manual">

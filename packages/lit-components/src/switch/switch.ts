@@ -5,7 +5,12 @@ import styles from './switch.css?inline'
 
 @customElement('lzt-switch')
 export class Switch extends CheckedControlElement {
-  static styles = [...CheckedControlElement.styles, css`${unsafeCSS(styles)}`]
+  static override styles = [
+    ...CheckedControlElement.styles,
+    css`
+      ${unsafeCSS(styles)}
+    `
+  ]
 
   protected renderControl() {
     const { label, describedBy, invalid } = this.controlState
@@ -23,7 +28,7 @@ export class Switch extends CheckedControlElement {
           aria-invalid="${invalid}"
           @input="${this.handleInput}"
           @change="${this.handleChange}"
-        >
+        />
         ${this.renderSideLabel()}
       </div>
     `

@@ -45,14 +45,14 @@ Custom Elements Manifest は作らない。型を導く元はクラスで足り�
 
 ## ずれの検査
 
-CI で、ビルドした型を使うコードを `tsc` にかける(`packages/types-*`)。通るべき書き方と、エラーになるべき書き方の両方を置く。
+CI で、ビルドした型を使うコードを `tsc` にかける(`tests/types-*`)。通るべき書き方と、エラーになるべき書き方の両方を置く。
 
 | 対象 | 見つけるもの |
 | --- | --- |
 | Solid 1.9、Solid 2 | 型の誤り。版ごとの書き方の違い |
 | React | 部品のプロパティに足したが、ラッパーの props に書き忘れたもの |
 
-値とイベントが実際に届くかは、`packages/test-solid-*` と `packages/test-jsdom` が見る([範囲](../design/framework-interop.md#ci-で確かめていること))。
+値とイベントが実際に届くかは、`tests/test-solid-*` と `tests/test-jsdom` が見る([範囲](../design/framework-interop.md#ci-で確かめていること))。
 
 ## 影響
 

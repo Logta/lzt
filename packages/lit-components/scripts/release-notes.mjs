@@ -16,7 +16,10 @@ const fail = message => {
 if (tag !== `v${version}`) fail(`タグ ${tag} と package.json の版 ${version} が違います`)
 
 // 節の見出しは `## 0.1.0 (2027-01-01)`
-const section = changelog.split(/^## /m).slice(1).find(text => text.split(/\s/, 1)[0] === version)
+const section = changelog
+  .split(/^## /m)
+  .slice(1)
+  .find(text => text.split(/\s/, 1)[0] === version)
 const notes = section?.slice(section.indexOf('\n')).trim()
 if (!notes) fail(`CHANGELOG.md に ${version} の節が無いか、空です`)
 

@@ -7,7 +7,8 @@ import '../text-field/text-field'
 import './tooltip'
 import type { Tooltip } from './tooltip'
 
-const markup = '<lzt-tooltip><lzt-button id="trigger">Save</lzt-button><span slot="content">Saves right now</span></lzt-tooltip>'
+const markup =
+  '<lzt-tooltip><lzt-button id="trigger">Save</lzt-button><span slot="content">Saves right now</span></lzt-tooltip>'
 const tip = (el: Tooltip) => el.shadowRoot!.querySelector<HTMLElement>('[role=tooltip]')!
 const shown = (el: Tooltip) => tip(el).matches(':popover-open')
 const later = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
@@ -19,12 +20,23 @@ async function render(content = markup) {
   return { root, el, trigger: root.querySelector<HTMLElement>('#trigger')! }
 }
 
+interface AXNode {
+  ignored?: boolean
+  role?: { value?: string }
+  name?: { value?: string }
+  description?: { value?: string }
+}
+
 /** The description of a node with a role, as a screen reader gets it. */
 async function description(role: string) {
-  const client = cdp() as unknown as { send(method: string, params?: object): Promise<any> }
+  const client = cdp() as unknown as {
+    send(method: 'Page.getFrameTree'): Promise<{ frameTree: { childFrames: { frame: { id: string } }[] } }>
+    send(method: 'Accessibility.getFullAXTree', params: { frameId: string }): Promise<{ nodes: AXNode[] }>
+  }
   const { frameTree } = await client.send('Page.getFrameTree')
   const { nodes } = await client.send('Accessibility.getFullAXTree', { frameId: frameTree.childFrames[0].frame.id })
-  return nodes.find((node: any) => node.role?.value === role && !node.ignored && node.name?.value !== 'after')?.description?.value
+  return nodes.find(node => node.role?.value === role && !node.ignored && node.name?.value !== 'after')?.description
+    ?.value
 }
 
 beforeEach(async () => {
@@ -114,7 +126,9 @@ describe('lzt-tooltip', () => {
     })
 
     it('leaves a dialog around it open until the next one', async () => {
-      const root = await mount(`<main><lzt-dialog label="x" open><button id="first" autofocus>first</button>${markup}</lzt-dialog></main>`)
+      const root = await mount(
+        `<main><lzt-dialog label="x" open><button id="first" autofocus>first</button>${markup}</lzt-dialog></main>`
+      )
       await settle()
       const dialog = root.querySelector('lzt-dialog')!
       const el = root.querySelector('lzt-tooltip')!
@@ -151,7 +165,9 @@ describe('lzt-tooltip', () => {
     })
 
     it.runIf(hasAccessibilityTree)('is added to the one that the element has', async () => {
-      const { root } = await render('<lzt-tooltip><lzt-text-field id="trigger" label="a" help="Help"></lzt-text-field><span slot="content">Tip</span></lzt-tooltip>')
+      const { root } = await render(
+        '<lzt-tooltip><lzt-text-field id="trigger" label="a" help="Help"></lzt-text-field><span slot="content">Tip</span></lzt-tooltip>'
+      )
       expect(await description('textbox')).toBe('Help Tip')
       Object.assign(root.querySelector('#trigger')!, { invalid: true, error: 'Wrong' })
       await settle()
@@ -175,7 +191,8 @@ describe('lzt-tooltip', () => {
 
   describe('place', () => {
     const boxes = async (before: number) => {
-      const root = await mount(`<main><div style="height: ${before}px"></div><div style="overflow: hidden; position: relative; z-index: 0; width: 200px">${markup}</div>
+      const root =
+        await mount(`<main><div style="height: ${before}px"></div><div style="overflow: hidden; position: relative; z-index: 0; width: 200px">${markup}</div>
         <div style="position: fixed; inset: 0; z-index: 2147483647; pointer-events: none"></div></main>`)
       await settle()
       const el = root.querySelector('lzt-tooltip')!
@@ -187,7 +204,10 @@ describe('lzt-tooltip', () => {
     it('is above the element in its middle, and below without room', async () => {
       const [trigger, above] = await boxes(200)
       expect(trigger.top - above.bottom).toBeCloseTo(4, 0)
-      expect(above.left + above.width / 2).toBeCloseTo(Math.max(trigger.left + trigger.width / 2, 8 + above.width / 2), 0)
+      expect(above.left + above.width / 2).toBeCloseTo(
+        Math.max(trigger.left + trigger.width / 2, 8 + above.width / 2),
+        0
+      )
       const [first, below] = await boxes(0)
       expect(below.top - first.bottom).toBeCloseTo(4, 0)
     })
@@ -198,7 +218,8 @@ describe('lzt-tooltip', () => {
       CSS.supports = () => false
       try {
         const actual = [await boxes(200), await boxes(0)]
-        const round = (rects: DOMRect[][]) => rects.map(pair => pair.map(({ left, top }) => [Math.round(left), Math.round(top)]))
+        const round = (rects: DOMRect[][]) =>
+          rects.map(pair => pair.map(({ left, top }) => [Math.round(left), Math.round(top)]))
         expect(round(actual)).toEqual(round(expected))
       } finally {
         CSS.supports = supports
@@ -207,7 +228,9 @@ describe('lzt-tooltip', () => {
 
     it('stays in the window with a long text at the edge, also at 320px', async () => {
       await page.viewport(320, 500)
-      const root = await mount(`<main style="padding-top: 200px; text-align: right"><lzt-tooltip><button id="trigger">x</button><span slot="content">${'long text '.repeat(20)}</span></lzt-tooltip></main>`)
+      const root = await mount(
+        `<main style="padding-top: 200px; text-align: right"><lzt-tooltip><button id="trigger">x</button><span slot="content">${'long text '.repeat(20)}</span></lzt-tooltip></main>`
+      )
       await userEvent.keyboard('{Tab}')
       expect(document.activeElement?.id).toBe('trigger')
       const { left, right } = tip(root.querySelector('lzt-tooltip')!).getBoundingClientRect()
@@ -216,7 +239,9 @@ describe('lzt-tooltip', () => {
     })
 
     it('does not change the layout of the element', async () => {
-      const root = await mount('<main style="display: flex; width: 300px"><lzt-tooltip><button style="flex: 1">x</button><span slot="content">t</span></lzt-tooltip></main>')
+      const root = await mount(
+        '<main style="display: flex; width: 300px"><lzt-tooltip><button style="flex: 1">x</button><span slot="content">t</span></lzt-tooltip></main>'
+      )
       expect(root.querySelector('button')!.getBoundingClientRect().width).toBe(300)
     })
   })

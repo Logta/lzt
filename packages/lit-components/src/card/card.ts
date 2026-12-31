@@ -16,13 +16,18 @@ const toggle = ({ currentTarget }: Event) => {
 /** 関係のある内容を、1つのまとまりに見せる面。 */
 @customElement('lzt-card')
 export class Card extends BaseElement {
-  static styles = [...BaseElement.styles, css`${unsafeCSS(cardStyles)}`]
+  static override styles = [
+    ...BaseElement.styles,
+    css`
+      ${unsafeCSS(cardStyles)}
+    `
+  ]
 
   /** 本文の内側の余白。`none` は、画像や表を端まで見せるときに使う */
   @property()
   padding: CardPadding = 'md'
 
-  render() {
+  override render() {
     return html`
       <div id="card" class=${paddings.includes(this.padding) ? this.padding : 'md'}>
         <header hidden><slot name="header" @slotchange=${toggle}></slot></header>

@@ -5,10 +5,17 @@ import './slider'
 import type { Slider } from './slider'
 
 const inner = (host: Element) => host.shadowRoot!.querySelector<HTMLInputElement>('#control')!
-const slider = (attributes = '', content = '') => mount<Slider>(`<lzt-slider label="速度" ${attributes}>${content}</lzt-slider>`)
+const slider = (attributes = '', content = '') =>
+  mount<Slider>(`<lzt-slider label="速度" ${attributes}>${content}</lzt-slider>`)
 const shown = (host: Element) => {
   const slot = host.shadowRoot!.querySelector<HTMLSlotElement>('slot[name=suffix]')!
-  return host.shadowRoot!.querySelector<HTMLElement>('#value')!.innerText.trim() + slot.assignedNodes().map(node => node.textContent).join('')
+  return (
+    host.shadowRoot!.querySelector<HTMLElement>('#value')!.innerText.trim() +
+    slot
+      .assignedNodes()
+      .map(node => node.textContent)
+      .join('')
+  )
 }
 /** What the browser tells assistive technology. */
 const valueText = (host: Element) => inner(host).getAttribute('aria-valuetext') ?? inner(host).value
@@ -30,7 +37,12 @@ describe('lzt-slider', () => {
 
   describe('keyboard', () => {
     it.each([
-      ['ArrowRight', '55'], ['ArrowUp', '55'], ['ArrowLeft', '45'], ['ArrowDown', '45'], ['Home', '0'], ['End', '100']
+      ['ArrowRight', '55'],
+      ['ArrowUp', '55'],
+      ['ArrowLeft', '45'],
+      ['ArrowDown', '45'],
+      ['Home', '0'],
+      ['End', '100']
     ])('%s goes from 50 to %s', async (name, expected) => {
       const host = await slider('step="5" value="50"')
       const events: string[] = []
@@ -97,7 +109,9 @@ describe('lzt-slider', () => {
     })
 
     it('goes back to its attribute on reset, or to the middle', async () => {
-      const form = await mount<HTMLFormElement>('<form><lzt-slider name="a" value="30"></lzt-slider><lzt-slider name="b"></lzt-slider></form>')
+      const form = await mount<HTMLFormElement>(
+        '<form><lzt-slider name="a" value="30"></lzt-slider><lzt-slider name="b"></lzt-slider></form>'
+      )
       for (const host of form.querySelectorAll('lzt-slider')) host.value = 90
       await settle()
       expect(Object.fromEntries(new FormData(form))).toEqual({ a: '90', b: '90' })
@@ -118,7 +132,9 @@ describe('lzt-slider', () => {
     })
 
     it('is what format makes of the number, without a change to the form value', async () => {
-      const form = await mount<HTMLFormElement>('<form><lzt-slider name="x" label="x" min="0.9" max="0.999" step="0.001" value="0.95"></lzt-slider></form>')
+      const form = await mount<HTMLFormElement>(
+        '<form><lzt-slider name="x" label="x" min="0.9" max="0.999" step="0.001" value="0.95"></lzt-slider></form>'
+      )
       const host = form.querySelector('lzt-slider')!
       host.format = value => `${(value * 100).toFixed(1)}%`
       await settle()

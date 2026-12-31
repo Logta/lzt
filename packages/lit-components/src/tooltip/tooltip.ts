@@ -14,7 +14,12 @@ const operable = 'button, input:not([type=hidden]), select, textarea, a[href], [
 /** 囲んだ要素の短い説明。文言は `content` の slot に書く */
 @customElement('lzt-tooltip')
 export class Tooltip extends BaseElement {
-  static styles = [...BaseElement.styles, css`${unsafeCSS(styles)}`]
+  static override styles = [
+    ...BaseElement.styles,
+    css`
+      ${unsafeCSS(styles)}
+    `
+  ]
 
   private timer?: ReturnType<typeof setTimeout>
   private isHovered = false
@@ -30,12 +35,12 @@ export class Tooltip extends BaseElement {
     this.addEventListener('focusout', this.handleBlur)
   }
 
-  connectedCallback() {
+  override connectedCallback() {
     super.connectedCallback()
-    if (this.hasUpdated) this.describe()
+    if (this.hasUpdated) void this.describe()
   }
 
-  disconnectedCallback() {
+  override disconnectedCallback() {
     super.disconnectedCallback()
     this.isHovered = this.isFocused = false
     this.hide()
@@ -131,7 +136,10 @@ export class Tooltip extends BaseElement {
     tip.style.margin = '0'
     tip.style.inset = '0 auto auto 0'
     const { offsetWidth: width, offsetHeight: height } = tip
-    const left = Math.max(edge, Math.min(trigger.left + (trigger.width - width) / 2, document.documentElement.clientWidth - width - edge))
+    const left = Math.max(
+      edge,
+      Math.min(trigger.left + (trigger.width - width) / 2, document.documentElement.clientWidth - width - edge)
+    )
     const top = trigger.top >= height + gap ? trigger.top - height - gap : trigger.bottom + gap
     tip.style.inset = `${top}px auto auto ${left}px`
   }
@@ -164,7 +172,7 @@ export class Tooltip extends BaseElement {
     if (described) described.ariaDescribedByElements = others?.length ? others : null
   }
 
-  render() {
+  override render() {
     return html`
       <slot @slotchange="${this.describe}"></slot>
       <div role="tooltip" popover="manual"><slot name="content" @slotchange="${this.describe}"></slot></div>

@@ -13,9 +13,11 @@ const sizes: readonly unknown[] = ['sm', 'md', 'lg'] satisfies ButtonSize[]
 
 @customElement('lzt-button')
 export class Button extends BaseElement {
-  static styles = [
+  static override styles = [
     ...BaseElement.styles,
-    css`${unsafeCSS(buttonStyles)}`,
+    css`
+      ${unsafeCSS(buttonStyles)}
+    `,
     css`
       :host {
         display: inline-block;
@@ -23,13 +25,13 @@ export class Button extends BaseElement {
     `
   ]
 
-  static shadowRootOptions = { ...BaseElement.shadowRootOptions, delegatesFocus: true }
+  static override shadowRootOptions = { ...BaseElement.shadowRootOptions, delegatesFocus: true }
 
   // The inner button lives in the shadow root, so the host has to take part in the form itself
   static formAssociated = true
 
   // happy-dom has none, and apps test their screens there
-  private internals = this.attachInternals?.() ?? {} as ElementInternals
+  private internals = this.attachInternals?.() ?? ({} as ElementInternals)
 
   /** 形 */
   @property({ type: String })
@@ -81,7 +83,7 @@ export class Button extends BaseElement {
   }
 
   // As a click of the inner button. Firefox does not take the host for a control, so a label around it would click it again
-  click() {
+  override click() {
     const button = this.renderRoot?.querySelector('button')
     if (button) button.click()
     else super.click()
@@ -93,7 +95,7 @@ export class Button extends BaseElement {
 
   // A leftover disabled attribute keeps a form-associated element disabled, so keep it in step.
   // Not reflect: true, which writes during rendering and loses the formDisabledCallback update.
-  protected willUpdate(changed: PropertyValues<this>) {
+  protected override willUpdate(changed: PropertyValues<this>) {
     if (changed.has('disabled')) this.toggleAttribute('disabled', !!this.disabled)
   }
 
@@ -160,7 +162,7 @@ export class Button extends BaseElement {
     `
   }
 
-  render() {
+  override render() {
     return html`
       <button
         class="${this.classes}"

@@ -9,7 +9,12 @@ const gap = 4
 
 @customElement('lzt-select')
 export class Select extends ListControlElement {
-  static styles = [...ListControlElement.styles, css`${unsafeCSS(styles)}`]
+  static override styles = [
+    ...ListControlElement.styles,
+    css`
+      ${unsafeCSS(styles)}
+    `
+  ]
 
   private typed = ''
   private typedTimer?: ReturnType<typeof setTimeout>
@@ -22,7 +27,7 @@ export class Select extends ListControlElement {
     this.addEventListener('click', this.handleLabelClick)
   }
 
-  disconnectedCallback() {
+  override disconnectedCallback() {
     super.disconnectedCallback()
     this.followControl(false)
   }
@@ -48,12 +53,12 @@ export class Select extends ListControlElement {
     this.control?.focus()
   }
 
-  protected willUpdate(changed: PropertyValues<this>) {
+  protected override willUpdate(changed: PropertyValues<this>) {
     super.willUpdate(changed)
     this.focusedIndex = this.hasUpdated ? this.activeIndex : -1
   }
 
-  protected updated(changed: PropertyValues<this>) {
+  protected override updated(changed: PropertyValues<this>) {
     super.updated(changed)
     this.syncList()
     if (this.open && this.focusedIndex >= 0 && this.activeIndex < 0) this.focusNear(this.focusedIndex)
@@ -88,10 +93,10 @@ export class Select extends ListControlElement {
 
   private show(edge: 'first' | 'last' = 'first') {
     this.setOpenByUser(true)
-    const enabled = this.items.flatMap((item, index) => item.disabled ? [] : [index])
+    const enabled = this.items.flatMap((item, index) => (item.disabled ? [] : [index]))
     const selected = this.items.findIndex(item => item.value === this.value)
     const index = selected >= 0 ? selected : enabled[edge === 'first' ? 0 : enabled.length - 1]
-    if (index !== undefined) this.optionElements[index].focus()
+    if (index !== undefined) this.optionElements[index]?.focus()
   }
 
   private hide() {
@@ -144,7 +149,8 @@ export class Select extends ListControlElement {
     else if (key === 'Home') this.focusFrom(0, 1)
     else if (key === 'End') this.focusFrom(this.items.length - 1, -1)
     else if (key === 'Enter' || (key === ' ' && !this.typed)) {
-      if (index >= 0) this.choose(this.items[index])
+      const item = this.items[index]
+      if (item) this.choose(item)
     } else if (key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) this.focusTyped(key, index)
     else return
     event.preventDefault()
@@ -158,15 +164,21 @@ export class Select extends ListControlElement {
 
   private focusTyped(key: string, index: number) {
     clearTimeout(this.typedTimer)
-    this.typedTimer = setTimeout(() => { this.typed = '' }, 500)
+    this.typedTimer = setTimeout(() => {
+      this.typed = ''
+    }, 500)
     this.typed += key.toLowerCase()
     // The same letter again goes through the options that start with it
-    const repeated = [...this.typed].every(letter => letter === this.typed[0])
+    const first = this.typed.charAt(0)
+    const repeated = Array.from(this.typed).every(letter => letter === first)
     const start = repeated ? index + 1 : Math.max(index, 0)
-    const text = repeated ? this.typed[0] : this.typed
+    const text = repeated ? first : this.typed
     const order = this.items.map((_, offset) => (start + offset) % this.items.length)
-    const found = order.find(at => !this.items[at].disabled && this.items[at].label.toLowerCase().startsWith(text))
-    if (found !== undefined) this.optionElements[found].focus()
+    const found = order.find(at => {
+      const item = this.items[at]
+      return item !== undefined && !item.disabled && item.label.toLowerCase().startsWith(text)
+    })
+    if (found !== undefined) this.optionElements[found]?.focus()
   }
 
   /** Without CSS anchor positioning, the place is computed here for as long as the list is open. */
@@ -225,15 +237,19 @@ export class Select extends ListControlElement {
         @toggle="${this.handleToggle}"
         @keydown="${this.handleListKeydown}"
       >
-        ${this.items.map(item => html`
-          <div
-            role="option"
-            tabindex="-1"
-            aria-selected="${item.value === this.value}"
-            aria-disabled="${!!item.disabled}"
-            @click="${() => this.choose(item)}"
-          >${this.renderItem(item)}</div>
-        `)}
+        ${this.items.map(
+          item => html`
+            <div
+              role="option"
+              tabindex="-1"
+              aria-selected="${item.value === this.value}"
+              aria-disabled="${!!item.disabled}"
+              @click="${() => this.choose(item)}"
+            >
+              ${this.renderItem(item)}
+            </div>
+          `
+        )}
       </div>
     `
   }

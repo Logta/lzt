@@ -10,7 +10,7 @@ WAI-ARIAのパターンに沿ったWeb Componentsを提供します。
 
 - `packages/lit-components`: Litで開発されたWeb Componentsライブラリ(パッケージ名は `@logta/lzt`)
 - `packages/react-demo`: ReactでLitコンポーネントを使用するデモアプリケーション
-- `packages/test-jsdom`・`packages/test-solid-*`・`packages/types-*`: 配布物を、アプリと同じ使い方で確かめるためのパッケージ
+- `tests/test-jsdom`・`tests/test-solid-*`・`tests/types-*`: 配布物を、アプリと同じ使い方で確かめるためのパッケージ
 - `demo-go`: Goのテンプレートから使うデモサーバー
 
 ## セットアップ

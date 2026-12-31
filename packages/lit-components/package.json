@@ -7,9 +7,10 @@
     "url": "git+https://github.com/Logta/lzt.git",
     "directory": "packages/lit-components"
   },
-  "publishConfig": {
-    "access": "public"
-  },
+  "files": [
+    "dist",
+    "!dist/**/*.map"
+  ],
   "type": "module",
   "exports": {
     "./wc/button": {
@@ -151,16 +152,16 @@
     "./bundle": "./dist/bundle/lzt-components.iife.js",
     "./bundle/es": "./dist/bundle/lzt-components.js"
   },
-  "files": [
-    "dist",
-    "!dist/**/*.map"
-  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "dev": "storybook dev -p 6006",
     "build": "pnpm build:react && pnpm build:bundle",
     "build:wc": "tsc && vite build --config vite.config.wc.ts",
     "build:react": "pnpm build:wc && vite build --config vite.config.react.ts",
     "build:bundle": "vite build --config vite.config.bundle.ts",
+    "typecheck": "tsc && tsc -p tsconfig.check.json",
     "tokens": "node scripts/tokens.mjs",
     "tokens:check": "node scripts/tokens.mjs --check",
     "preview": "vite preview",
@@ -175,22 +176,6 @@
     "@zag-js/combobox": "^1.49.5",
     "@zag-js/vanilla": "^1.49.5",
     "lit": "^3.3.3"
-  },
-  "peerDependencies": {
-    "@solidjs/web": "^2.0.0",
-    "react": "^18.0.0 || ^19.0.0",
-    "solid-js": "^1.9.0 || ^2.0.0"
-  },
-  "peerDependenciesMeta": {
-    "@solidjs/web": {
-      "optional": true
-    },
-    "react": {
-      "optional": true
-    },
-    "solid-js": {
-      "optional": true
-    }
   },
   "devDependencies": {
     "@chromatic-com/storybook": "^5.6.2",
@@ -215,5 +200,21 @@
     "vite": "catalog:",
     "vite-plugin-dts": "^5.1.2",
     "vitest": "catalog:"
+  },
+  "peerDependencies": {
+    "@solidjs/web": "^2.0.0",
+    "react": "^18.0.0 || ^19.0.0",
+    "solid-js": "^1.9.0 || ^2.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@solidjs/web": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "solid-js": {
+      "optional": true
+    }
   }
 }

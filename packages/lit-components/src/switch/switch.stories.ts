@@ -16,7 +16,16 @@ const meta: Meta = {
     invalid: { control: 'boolean', description: 'アプリが見つけた誤りがある' },
     disabled: { control: 'boolean', description: '無効' }
   },
-  args: { label: '通知を受け取る', checked: false, help: '', error: '', size: 'md', required: false, invalid: false, disabled: false },
+  args: {
+    label: '通知を受け取る',
+    checked: false,
+    help: '',
+    error: '',
+    size: 'md',
+    required: false,
+    invalid: false,
+    disabled: false
+  },
   render: args => html`
     <lzt-switch
       .label=${args.label}

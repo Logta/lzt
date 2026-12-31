@@ -22,13 +22,41 @@ describe('lzt-switch', () => {
   })
 
   it.each([
-    ['its own label', '<div><lzt-switch label="x"></lzt-switch></div>', (root: Element) => userEvent.click(root.querySelector('lzt-switch')!.shadowRoot!.querySelector('label')!)],
-    ['its slotted label', '<div><lzt-switch><b slot="label">x</b></lzt-switch></div>', (root: Element) => userEvent.click(root.querySelector('b')!)],
-    ['an outer label', '<div><label for="s">x</label><lzt-switch id="s"></lzt-switch></div>', (root: Element) => userEvent.click(root.querySelector('label')!)],
-    ['a label around it', '<div><label><b>x</b><lzt-switch></lzt-switch></label></div>', (root: Element) => userEvent.click(root.querySelector('b')!)],
-    ['itself in a label', '<div><label><b>x</b><lzt-switch></lzt-switch></label></div>', () => userEvent.click(page.getByRole('switch'))],
-    ['click()', '<div><lzt-switch></lzt-switch></div>', async (root: Element) => root.querySelector('lzt-switch')!.click()],
-    ['click() in a label', '<div><label><b>x</b><lzt-switch></lzt-switch></label></div>', async (root: Element) => root.querySelector('lzt-switch')!.click()]
+    [
+      'its own label',
+      '<div><lzt-switch label="x"></lzt-switch></div>',
+      (root: Element) => userEvent.click(root.querySelector('lzt-switch')!.shadowRoot!.querySelector('label')!)
+    ],
+    [
+      'its slotted label',
+      '<div><lzt-switch><b slot="label">x</b></lzt-switch></div>',
+      (root: Element) => userEvent.click(root.querySelector('b')!)
+    ],
+    [
+      'an outer label',
+      '<div><label for="s">x</label><lzt-switch id="s"></lzt-switch></div>',
+      (root: Element) => userEvent.click(root.querySelector('label')!)
+    ],
+    [
+      'a label around it',
+      '<div><label><b>x</b><lzt-switch></lzt-switch></label></div>',
+      (root: Element) => userEvent.click(root.querySelector('b')!)
+    ],
+    [
+      'itself in a label',
+      '<div><label><b>x</b><lzt-switch></lzt-switch></label></div>',
+      () => userEvent.click(page.getByRole('switch'))
+    ],
+    [
+      'click()',
+      '<div><lzt-switch></lzt-switch></div>',
+      async (root: Element) => root.querySelector('lzt-switch')!.click()
+    ],
+    [
+      'click() in a label',
+      '<div><label><b>x</b><lzt-switch></lzt-switch></label></div>',
+      async (root: Element) => root.querySelector('lzt-switch')!.click()
+    ]
   ])('is toggled once by %s', async (_name, markup, activate) => {
     const root = await mount(markup)
     const host = root.querySelector('lzt-switch')!
@@ -57,9 +85,14 @@ describe('lzt-switch', () => {
   })
 
   it('shows its state with forced colors', async () => {
-    await emulate([{ name: 'forced-colors', value: 'active' }, { name: 'prefers-reduced-motion', value: 'reduce' }])
+    await emulate([
+      { name: 'forced-colors', value: 'active' },
+      { name: 'prefers-reduced-motion', value: 'reduce' }
+    ])
     try {
-      const root = await mount('<div><lzt-switch></lzt-switch><lzt-switch checked></lzt-switch><i style="color: Highlight"></i></div>')
+      const root = await mount(
+        '<div><lzt-switch></lzt-switch><lzt-switch checked></lzt-switch><i style="color: Highlight"></i></div>'
+      )
       const [off, on] = [...root.querySelectorAll('lzt-switch')].map(inner)
       const background = (element: Element, pseudo?: string) => getComputedStyle(element, pseudo).backgroundColor
       expect(background(on)).toBe(getComputedStyle(root.querySelector('i')!).color)

@@ -9,7 +9,12 @@ const box = (element: Element) => element.getBoundingClientRect()
 const bodyPadding = (host: Element) => getComputedStyle(part(host, '#body')).paddingLeft
 
 describe('lzt-card', () => {
-  it.each([['none', '0px'], ['sm', '12px'], ['md', '16px'], ['lg', '24px']])('has the padding %s', async (padding, expected) => {
+  it.each([
+    ['none', '0px'],
+    ['sm', '12px'],
+    ['md', '16px'],
+    ['lg', '24px']
+  ])('has the padding %s', async (padding, expected) => {
     expect(bodyPadding(await mount(`<lzt-card padding="${padding}">x</lzt-card>`))).toBe(expected)
   })
 
@@ -44,7 +49,12 @@ describe('lzt-card', () => {
     </div>`)
     for (const heading of page.querySelectorAll('h2, h6')) {
       const { marginTop, fontSize, fontWeight, lineHeight } = getComputedStyle(heading)
-      expect({ marginTop, fontSize, fontWeight, lineHeight }).toEqual({ marginTop: '0px', fontSize: '18px', fontWeight: '700', lineHeight: '27px' })
+      expect({ marginTop, fontSize, fontWeight, lineHeight }).toEqual({
+        marginTop: '0px',
+        fontSize: '18px',
+        fontWeight: '700',
+        lineHeight: '27px'
+      })
     }
   })
 
@@ -53,7 +63,8 @@ describe('lzt-card', () => {
   })
 
   it('clips the content to its corners only without padding', async () => {
-    const overflow = async (padding: string) => getComputedStyle(part(await mount(`<lzt-card padding="${padding}">x</lzt-card>`), '#card')).overflow
+    const overflow = async (padding: string) =>
+      getComputedStyle(part(await mount(`<lzt-card padding="${padding}">x</lzt-card>`), '#card')).overflow
     expect(await overflow('none')).not.toBe('visible')
     // Otherwise the focus ring of a control near the edge would be cut off
     expect(await overflow('md')).toBe('visible')
@@ -61,7 +72,9 @@ describe('lzt-card', () => {
 
   it('lines up the footers of cards with the same height', async () => {
     const card = (text: string) => `<lzt-card>${text}<button slot="footer">開く</button></lzt-card>`
-    const row = await mount(`<div style="display: grid; grid-template-columns: 1fr 1fr">${card('x')}${card('x<br>x<br>x')}</div>`)
+    const row = await mount(
+      `<div style="display: grid; grid-template-columns: 1fr 1fr">${card('x')}${card('x<br>x<br>x')}</div>`
+    )
     const [first, second] = [...row.children].map(host => box(part(host, 'footer')).bottom)
     expect(first).toBeCloseTo(second)
   })
@@ -75,7 +88,9 @@ describe('lzt-card', () => {
   })
 
   it('does not grow wider than its place', async () => {
-    const page = await mount(`<div style="width: 200px"><lzt-card><h3 slot="header">${'a'.repeat(80)}</h3>${'b'.repeat(80)}</lzt-card></div>`)
+    const page = await mount(
+      `<div style="width: 200px"><lzt-card><h3 slot="header">${'a'.repeat(80)}</h3>${'b'.repeat(80)}</lzt-card></div>`
+    )
     const card = page.firstElementChild!
     expect(card.scrollWidth).toBeLessThanOrEqual(200)
     expect(box(card.querySelector('h3')!).right).toBeLessThanOrEqual(box(card).right)
@@ -87,7 +102,10 @@ describe('lzt-card', () => {
       <li><lzt-card><h3 slot="header"><a class="cover" href="#invoice">INV-001</a></h3>本文<button class="above" slot="footer">複製</button></lzt-card></li>
     </ul>`)
     const pressed: string[] = []
-    page.addEventListener('click', event => { event.preventDefault(); pressed.push((event.target as Element).localName) })
+    page.addEventListener('click', event => {
+      event.preventDefault()
+      pressed.push((event.target as Element).localName)
+    })
     const card = page.querySelector('lzt-card')!
     await userEvent.click(card, { position: { x: box(card).width - 5, y: box(card).height / 2 } })
     await userEvent.click(page.querySelector('button')!)

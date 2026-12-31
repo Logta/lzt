@@ -35,7 +35,7 @@ abstract class Cell extends HTMLElement {
     this.setAttribute('role', this.cellRole)
   }
 
-  protected write(name: string, value: unknown) {
+  protected write(name: string, value: string | number | boolean | null | undefined) {
     if (value == null) this.removeAttribute(name)
     else this.setAttribute(name, `${value}`)
   }
@@ -51,7 +51,14 @@ export class TableCell extends Cell {
 @customElement('lzt-table-header')
 export class TableHeader extends Cell {
   static observedAttributes = ['sort', 'colspan', 'rowspan']
-  private static styles = [css`${unsafeCSS(internalTokens)}`, css`${unsafeCSS(styles)}`]
+  private static styles = [
+    css`
+      ${unsafeCSS(internalTokens)}
+    `,
+    css`
+      ${unsafeCSS(styles)}
+    `
+  ]
 
   protected get cellRole() {
     return this.parentElement?.slot === 'header' ? 'columnheader' : 'rowheader'
@@ -109,8 +116,19 @@ export class TableHeader extends Cell {
     return html`
       <button type="button" @click="${this.handleClick}">
         <span><slot></slot></span>
-        <svg class="${sort}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="${{ none: 'm5 6 3-3 3 3M5 10l3 3 3-3', ascending: 'M8 13V3M4 7l4-4 4 4', descending: 'M8 3v10M4 9l4 4 4-4' }[sort]}"></path>
+        <svg
+          class="${sort}"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path
+            d="${{ none: 'm5 6 3-3 3 3M5 10l3 3 3-3', ascending: 'M8 13V3M4 7l4-4 4 4', descending: 'M8 3v10M4 9l4 4 4-4' }[sort]}"
+          ></path>
         </svg>
       </button>
     `

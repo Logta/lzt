@@ -10,13 +10,20 @@ const tones: readonly unknown[] = ['neutral', 'accent', 'danger', 'success', 'wa
 /** 状態や分類を示す、短い文字。色だけでは伝わらないので、必ず文字を入れる。 */
 @customElement('lzt-badge')
 export class Badge extends BaseElement {
-  static styles = [...BaseElement.styles, css`${unsafeCSS(badgeStyles)}`]
+  static override styles = [
+    ...BaseElement.styles,
+    css`
+      ${unsafeCSS(badgeStyles)}
+    `
+  ]
 
   @property()
   tone: BadgeTone = 'neutral'
 
-  render() {
-    return html`<span class=${tones.includes(this.tone) ? this.tone : 'neutral'}><slot name="prefix"></slot><slot></slot></span>`
+  override render() {
+    return html`<span class=${tones.includes(this.tone) ? this.tone : 'neutral'}
+      ><slot name="prefix"></slot><slot></slot
+    ></span>`
   }
 }
 

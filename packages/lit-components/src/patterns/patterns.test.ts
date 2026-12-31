@@ -8,7 +8,7 @@ import * as layout from './layout.stories'
 import * as states from './states.stories'
 import * as toggles from './toggles.stories'
 
-type Example = { args?: object, render?: unknown }
+type Example = { args?: object; render?: unknown }
 
 async function show(story: Example) {
   const root = (story.render as (args: object) => HTMLElement)(story.args ?? {})
@@ -21,7 +21,11 @@ const button = (name: string) => page.getByRole('button', { name, exact: true })
 const focused = () => {
   let element = document.activeElement
   while (element?.shadowRoot?.activeElement) element = element.shadowRoot.activeElement
-  return element?.getAttribute('aria-label') ?? (element?.getRootNode() as ShadowRoot).host?.textContent?.trim() ?? element?.textContent?.trim()
+  return (
+    element?.getAttribute('aria-label') ??
+    (element?.getRootNode() as ShadowRoot | undefined)?.host?.textContent?.trim() ??
+    element?.textContent?.trim()
+  )
 }
 
 beforeEach(async () => {
@@ -29,8 +33,10 @@ beforeEach(async () => {
   await pointerAway()
 })
 
-const stories = Object.entries({ actions, forms, states, destructive, layout, toggles })
-  .flatMap(([file, { default: _, ...rest }]) => Object.entries(rest as Record<string, Example>).map(([name, story]) => ({ name: `${file} ${name}`, story })))
+const stories = Object.entries({ actions, forms, states, destructive, layout, toggles }).flatMap(
+  ([file, { default: _, ...rest }]) =>
+    Object.entries(rest as Record<string, Example>).map(([name, story]) => ({ name: `${file} ${name}`, story }))
+)
 
 describe('patterns', () => {
   it.each(stories)('have no accessibility violations in light and dark: $name', async ({ story }) => {
@@ -51,7 +57,8 @@ describe('patterns', () => {
   it('toggles: have a name together, say which one is chosen, and leave the strong look to the main action', async () => {
     const root = await show(toggles.View)
     await expect.element(page.getByRole('group', { name: '表示' })).toBeVisible()
-    const pressed = () => [...root.querySelectorAll('.toggles lzt-button')].map(element => element.getAttribute('aria-pressed'))
+    const pressed = () =>
+      [...root.querySelectorAll('.toggles lzt-button')].map(element => element.getAttribute('aria-pressed'))
     expect(pressed()).toEqual(['true', 'false'])
     await userEvent.click(button('合計'))
     expect(pressed()).toEqual(['false', 'true'])

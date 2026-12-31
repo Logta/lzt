@@ -11,12 +11,11 @@ const variants = ['solid', 'outline', 'ghost'] as const
 const tones = ['neutral', 'accent', 'danger', 'success'] as const
 const combinations = variants.flatMap(variant => tones.map(tone => ({ variant, tone, name: `${variant} ${tone}` })))
 
-const rgb = (hex: string) =>
-  `rgb(${[1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(', ')})`
+const rgb = (hex: string) => `rgb(${[1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(', ')})`
 
 // color-mix() computes to color(srgb 0 0.5 1), the other colors here to rgb(0, 128, 255)
 const fromComputed = (color: string) =>
-  color.match(/[\d.]+/g)!.map(n => color.startsWith('color(srgb') ? Number(n) : Number(n) / 255)
+  color.match(/[\d.]+/g)!.map(n => (color.startsWith('color(srgb') ? Number(n) : Number(n) / 255))
 
 const shadow = (host: Element, selector: string) => host.shadowRoot!.querySelector<HTMLElement>(selector)!
 
@@ -37,8 +36,12 @@ beforeEach(async () => {
   await pointerAway()
 })
 
-const buttons = () => mount(`<div>${combinations.map(({ variant, tone, name }) =>
-  `<lzt-button variant="${variant}" tone="${tone}">${name}</lzt-button>`).join('')}</div>`)
+const buttons = () =>
+  mount(
+    `<div>${combinations
+      .map(({ variant, tone, name }) => `<lzt-button variant="${variant}" tone="${tone}">${name}</lzt-button>`)
+      .join('')}</div>`
+  )
 
 async function openSelect() {
   const select = await mount(`
@@ -54,7 +57,7 @@ async function openSelect() {
 /** The [background, text, border] of each combination at rest and while hovered. */
 async function buttonColors() {
   const root = await buttons()
-  const result: Record<string, { rest: string[], hover: string[] }> = {}
+  const result: Record<string, { rest: string[]; hover: string[] }> = {}
   for (const [index, { name }] of combinations.entries()) {
     const host = root.children[index]
     const colors = () => {
@@ -72,12 +75,18 @@ const transparent = 'rgba(0, 0, 0, 0)'
 
 describe('tokens: defaults without any --lzt-* value', () => {
   it('colors every button variant and tone', async () => {
-    const solid = (bg: string, fg: string, hover: string) =>
-      ({ rest: [rgb(bg), rgb(fg), transparent], hover: [rgb(hover), rgb(fg), transparent] })
-    const outline = (fg: string, border: string, hoverFg: string, hoverBorder: string) =>
-      ({ rest: [rgb('#ffffff'), rgb(fg), rgb(border)], hover: [rgb('#f3f4f6'), rgb(hoverFg), rgb(hoverBorder)] })
-    const ghost = (fg: string, hoverFg: string) =>
-      ({ rest: [transparent, rgb(fg), transparent], hover: [rgb('#f3f4f6'), rgb(hoverFg), transparent] })
+    const solid = (bg: string, fg: string, hover: string) => ({
+      rest: [rgb(bg), rgb(fg), transparent],
+      hover: [rgb(hover), rgb(fg), transparent]
+    })
+    const outline = (fg: string, border: string, hoverFg: string, hoverBorder: string) => ({
+      rest: [rgb('#ffffff'), rgb(fg), rgb(border)],
+      hover: [rgb('#f3f4f6'), rgb(hoverFg), rgb(hoverBorder)]
+    })
+    const ghost = (fg: string, hoverFg: string) => ({
+      rest: [transparent, rgb(fg), transparent],
+      hover: [rgb('#f3f4f6'), rgb(hoverFg), transparent]
+    })
     expect(await buttonColors()).toEqual({
       'solid neutral': solid('#e5e7eb', '#111827', '#d1d5db'),
       'solid accent': solid('#2563eb', '#ffffff', '#1d4ed8'),
@@ -113,25 +122,52 @@ describe('tokens: defaults without any --lzt-* value', () => {
 
 describe('tokens: values given by the app', () => {
   it.each([
-    ['on :root', () => addRootStyle('--lzt-color-accent: rgb(1, 2, 3)'), '<div><lzt-button variant="solid" tone="accent">x</lzt-button></div>'],
-    ['on an ancestor', () => {}, '<div style="--lzt-color-accent: rgb(1, 2, 3)"><lzt-button variant="solid" tone="accent">x</lzt-button></div>'],
-    ['on the element', () => {}, '<div><lzt-button variant="solid" tone="accent" style="--lzt-color-accent: rgb(1, 2, 3)">x</lzt-button></div>']
+    [
+      'on :root',
+      () => addRootStyle('--lzt-color-accent: rgb(1, 2, 3)'),
+      '<div><lzt-button variant="solid" tone="accent">x</lzt-button></div>'
+    ],
+    [
+      'on an ancestor',
+      () => {},
+      '<div style="--lzt-color-accent: rgb(1, 2, 3)"><lzt-button variant="solid" tone="accent">x</lzt-button></div>'
+    ],
+    [
+      'on the element',
+      () => {},
+      '<div><lzt-button variant="solid" tone="accent" style="--lzt-color-accent: rgb(1, 2, 3)">x</lzt-button></div>'
+    ]
   ])('applies a color set %s', async (_, arrange, markup) => {
     arrange()
     const root = await mount(markup)
     expect(styleOf(shadow(root.firstElementChild!, 'button')).backgroundColor).toBe('rgb(1, 2, 3)')
   })
 
-  const names = ['bg', 'surface-strong', 'fg', 'border', 'border-strong', 'accent', 'accent-soft', 'on-accent',
-    'danger', 'on-danger', 'success', 'on-success', 'focus']
+  const names = [
+    'bg',
+    'surface-strong',
+    'fg',
+    'border',
+    'border-strong',
+    'accent',
+    'accent-soft',
+    'on-accent',
+    'danger',
+    'on-danger',
+    'success',
+    'on-success',
+    'focus'
+  ]
   const given = (name: string) => `rgb(${10 + names.indexOf(name) * 15}, 100, 50)`
   const giveAll = () => addRootStyle(names.map(name => `--lzt-color-${name}: ${given(name)}`).join('; '))
 
   it('uses each color token for its role in the buttons', async () => {
     giveAll()
     const colors = await buttonColors()
-    const rest = Object.fromEntries(Object.entries(colors).map(([name, { rest }]) => [name, rest]))
-    expect(rest).toEqual({
+    const restColors = Object.fromEntries(
+      Object.entries(colors).map(([name, { rest: restColor }]) => [name, restColor])
+    )
+    expect(restColors).toEqual({
       'solid neutral': [given('surface-strong'), given('fg'), transparent],
       'solid accent': [given('accent'), given('on-accent'), transparent],
       'solid danger': [given('danger'), given('on-danger'), transparent],
@@ -146,7 +182,10 @@ describe('tokens: values given by the app', () => {
       'ghost success': [transparent, given('success'), transparent]
     })
     // Hover colors follow the given color instead of staying at the default one
-    for (const { rest: [background], hover: [hovered] } of Object.values(colors)) {
+    for (const {
+      rest: [background],
+      hover: [hovered]
+    } of Object.values(colors)) {
       expect(hovered).not.toBe(background)
       expect(hovered).toMatch(/^color\(srgb/)
     }
@@ -163,7 +202,10 @@ describe('tokens: values given by the app', () => {
     const [selected, other] = select.shadowRoot!.querySelectorAll<HTMLElement>('[role=option]')
     // The list opens with the focus on the selected option, which then looks like a hovered one
     other.focus()
-    expect([styleOf(selected).backgroundColor, styleOf(selected).color]).toEqual([given('accent-soft'), given('accent')])
+    expect([styleOf(selected).backgroundColor, styleOf(selected).color]).toEqual([
+      given('accent-soft'),
+      given('accent')
+    ])
     expect(styleOf(other).color).toBe(given('fg'))
     await userEvent.hover(page.getByRole('option', { name: 'Banana' }))
     const halfway = document.body.appendChild(document.createElement('div'))
@@ -194,7 +236,9 @@ describe('tokens: values given by the app', () => {
       --lzt-radius-ui: 40px; --lzt-control-md: 200px; --lzt-duration-fast: 9s; --lzt-shadow-panel: none;
       --_radius-ui: 40px; --_color-accent: rgb(1, 2, 3);
       --color-blue-600: rgb(1, 2, 3); --color-white: rgb(1, 2, 3); --radius-md: 40px`)
-    const root = await mount('<div><lzt-button variant="solid" tone="accent" style="--_radius-ui: 40px">x</lzt-button></div>')
+    const root = await mount(
+      '<div><lzt-button variant="solid" tone="accent" style="--_radius-ui: 40px">x</lzt-button></div>'
+    )
     const button = getComputedStyle(shadow(root.firstElementChild!, 'button'))
     expect(button.borderTopLeftRadius).toBe('6px')
     expect(button.transitionDuration).toBe('0.15s')
@@ -210,7 +254,10 @@ describe('tokens: values given by the app', () => {
 describe('tokens: an option that is hovered and keyboard focused', () => {
   it.each([
     ['without any token', ''],
-    ['with the documented defaults set', '--lzt-color-bg: #ffffff; --lzt-color-surface-strong: #e5e7eb; --lzt-color-focus: #2563eb']
+    [
+      'with the documented defaults set',
+      '--lzt-color-bg: #ffffff; --lzt-color-surface-strong: #e5e7eb; --lzt-color-focus: #2563eb'
+    ]
   ])('keeps its focus outline at 3:1 %s', async (_, declarations) => {
     if (declarations) addRootStyle(declarations)
     const select = await openSelect()
@@ -266,12 +313,17 @@ describe('tokens: docs/design/tokens.md', () => {
   const themesOf = (value: string) => value.match(/#[0-9a-f]{3,6}/g)!.map(longHex)
 
   it('documents the value of every generated token', () => {
-    expect(colorRows.map(({ name, light, dark }) => ({ name, light, dark }))).toEqual(Object.entries(tokens.color).map(([name, { light, dark }]) => ({ name, light, dark })))
+    expect(colorRows.map(({ name, light, dark }) => ({ name, light, dark }))).toEqual(
+      Object.entries(tokens.color).map(([name, { light, dark }]) => ({ name, light, dark }))
+    )
 
     const { color: _, font, ...fixed } = tokens
     const documented = Object.fromEntries(fixedRows.map(({ name, value }) => [name, value]))
-    const generated = Object.fromEntries(Object.values(fixed)
-      .flatMap(group => Object.values<{ name: string, value: string }>(group).map(({ name, value }) => [name, value])))
+    const generated = Object.fromEntries(
+      Object.values(fixed).flatMap(group =>
+        Object.values<{ name: string; value: string }>(group).map(({ name, value }) => [name, value])
+      )
+    )
     expect(documented).toEqual(generated)
     expect(tokensDoc).toContain(`| \`${font.mono.name}\` | 等幅の文字 | \`${font.mono.value}\``)
   })
@@ -281,8 +333,9 @@ describe('tokens: docs/design/tokens.md', () => {
     const style = getComputedStyle(shadow(root.firstElementChild!, 'button'))
     const used = colorRows.filter(row => style.getPropertyValue(`--_color-${row.name}`))
     expect(used.length).toBeGreaterThan(10)
-    expect(used.map(row => [row.name, ...themesOf(style.getPropertyValue(`--_color-${row.name}`))]))
-      .toEqual(used.map(row => [row.name, row.light, row.dark]))
+    expect(used.map(row => [row.name, ...themesOf(style.getPropertyValue(`--_color-${row.name}`))])).toEqual(
+      used.map(row => [row.name, row.light, row.dark])
+    )
   })
 
   it('documents the same shape and motion values as the components use', async () => {
@@ -297,14 +350,18 @@ describe('tokens: docs/design/tokens.md', () => {
   it.each(['light', 'dark'] as const)('meets the required contrast for every listed pair: %s', theme => {
     const colors = Object.fromEntries(colorRows.map(row => [row.name, row[theme]]))
     expect(pairRows.length).toBeGreaterThan(20)
-    const failing = pairRows.filter(({ front, back, minimum }) => !(contrast(fromHex(colors[front]), fromHex(colors[back])) >= minimum))
+    const failing = pairRows.filter(
+      ({ front, back, minimum }) => !(contrast(fromHex(colors[front]), fromHex(colors[back])) >= minimum)
+    )
     expect(failing).toEqual([])
   })
 
   it.each(['light', 'dark'] as const)('documents the ratio that the colors have: %s', theme => {
     const colors = Object.fromEntries(colorRows.map(row => [row.name, row[theme]]))
-    const ratio = ({ front, back }: typeof pairRows[number]) => contrast(fromHex(colors[front]), fromHex(colors[back])).toFixed(2)
-    expect(pairRows.map(row => `${row.front} on ${row.back}: ${row[theme]}`))
-      .toEqual(pairRows.map(row => `${row.front} on ${row.back}: ${ratio(row)}`))
+    const ratio = ({ front, back }: (typeof pairRows)[number]) =>
+      contrast(fromHex(colors[front]), fromHex(colors[back])).toFixed(2)
+    expect(pairRows.map(row => `${row.front} on ${row.back}: ${row[theme]}`)).toEqual(
+      pairRows.map(row => `${row.front} on ${row.back}: ${ratio(row)}`)
+    )
   })
 })

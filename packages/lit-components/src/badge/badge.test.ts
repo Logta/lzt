@@ -44,16 +44,20 @@ describe('lzt-badge', () => {
   })
 
   it.each(['light', 'dark'])('has readable text in every tone of the %s theme', async theme => {
-    const page = await mount(`<div data-lzt-theme="${theme}">${tones.map(tone => `<lzt-badge tone="${tone}">${tone}</lzt-badge>`).join('')}</div>`)
+    const page = await mount(
+      `<div data-lzt-theme="${theme}">${tones.map(tone => `<lzt-badge tone="${tone}">${tone}</lzt-badge>`).join('')}</div>`
+    )
     for (const badge of page.children) {
       const { backgroundColor, color } = look(badge)
-      expect(contrast(channels(color), channels(backgroundColor)), badge.textContent!).toBeGreaterThanOrEqual(4.5)
+      expect(contrast(channels(color), channels(backgroundColor)), badge.textContent).toBeGreaterThanOrEqual(4.5)
     }
   })
 
   it('follows the colors of the app', async () => {
     const before = look(await mount('<lzt-badge tone="success">x</lzt-badge>'))
-    const page = await mount('<div style="--lzt-color-success: rgb(1, 2, 3)"><lzt-badge tone="success">x</lzt-badge></div>')
+    const page = await mount(
+      '<div style="--lzt-color-success: rgb(1, 2, 3)"><lzt-badge tone="success">x</lzt-badge></div>'
+    )
     expect(look(page.firstElementChild!).borderTopColor).toBe('rgb(1, 2, 3)')
     expect(look(page.firstElementChild!).backgroundColor).not.toBe(before.backgroundColor)
   })
@@ -64,13 +68,18 @@ describe('lzt-badge', () => {
     badge.append('FPS: ', '60')
     await settle()
     const range = document.createRange()
-    const box = (node: Node) => { range.selectNodeContents(node); return range.getBoundingClientRect() }
+    const box = (node: Node) => {
+      range.selectNodeContents(node)
+      return range.getBoundingClientRect()
+    }
     expect(badge.querySelector('svg')!.getBoundingClientRect().right).toBeLessThan(box(badge.childNodes[1]).left)
     expect(box(badge.childNodes[2]).left - box(badge.childNodes[1]).right).toBeLessThan(1)
   })
 
   it('is as small as its text, and wraps instead of running over', async () => {
-    const page = await mount(`<div style="width: 120px; font-size: 40px"><lzt-badge>x</lzt-badge><lzt-badge>${'長い文言'.repeat(8)}</lzt-badge></div>`)
+    const page = await mount(
+      `<div style="width: 120px; font-size: 40px"><lzt-badge>x</lzt-badge><lzt-badge>${'長い文言'.repeat(8)}</lzt-badge></div>`
+    )
     const [short, long] = [...page.children].map(badge => badge.getBoundingClientRect())
     expect(short.height).toBeLessThanOrEqual(24)
     expect(long.width).toBeLessThanOrEqual(120)
@@ -81,6 +90,8 @@ describe('lzt-badge', () => {
     const badge = await mount('<lzt-badge hidden>x</lzt-badge>')
     expect(getComputedStyle(badge).display).toBe('none')
     expect(badge.hasAttribute('role')).toBe(false)
-    expect(await axeViolations(await mount('<p>請求書 <lzt-badge tone="success">支払い済み</lzt-badge></p>'))).toEqual([])
+    expect(await axeViolations(await mount('<p>請求書 <lzt-badge tone="success">支払い済み</lzt-badge></p>'))).toEqual(
+      []
+    )
   })
 })

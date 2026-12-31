@@ -53,7 +53,10 @@ describe.each([
     expect(background(host)).toBe(accent.dark)
   })
 
-  it.each([['light', 'dark'], ['dark', 'light']] as const)('can be fixed to %s on the root', async (theme, scheme) => {
+  it.each([
+    ['light', 'dark'],
+    ['dark', 'light']
+  ] as const)('can be fixed to %s on the root', async (theme, scheme) => {
     await system(scheme)
     document.documentElement.dataset.lztTheme = theme
     expect(background(await mount(button))).toBe(accent[theme])
@@ -68,17 +71,26 @@ describe.each([
       </div>`)
     for (const scheme of ['light', 'dark'] as const) {
       await system(scheme)
-      expect([...root.querySelectorAll('lzt-button')].map(background)).toEqual([accent.light, accent.dark, accent.light])
+      expect([...root.querySelectorAll('lzt-button')].map(background)).toEqual([
+        accent.light,
+        accent.dark,
+        accent.light
+      ])
     }
   })
 
   it('can be fixed on the element itself', async () => {
-    expect(background(await mount('<lzt-button variant="solid" tone="accent" data-lzt-theme="dark">x</lzt-button>'))).toBe(accent.dark)
+    expect(
+      background(await mount('<lzt-button variant="solid" tone="accent" data-lzt-theme="dark">x</lzt-button>'))
+    ).toBe(accent.dark)
   })
 
   it('reach native controls in the part', async () => {
     const root = await mount('<div><p data-lzt-theme="dark"><input></p><p data-lzt-theme="light"><input></p></div>')
-    expect([...root.querySelectorAll('input')].map(input => getComputedStyle(input).colorScheme)).toEqual(['dark', 'light'])
+    expect([...root.querySelectorAll('input')].map(input => getComputedStyle(input).colorScheme)).toEqual([
+      'dark',
+      'light'
+    ])
   })
 
   it('leave a color of the app in place on the root, an ancestor and the element', async () => {
@@ -89,7 +101,11 @@ describe.each([
         <div style="--lzt-color-accent: rgb(4, 5, 6)">${button}</div>
         <lzt-button variant="solid" tone="accent" style="--lzt-color-accent: rgb(7, 8, 9)">x</lzt-button>
       </div>`)
-    expect([...root.querySelectorAll('lzt-button')].map(background)).toEqual(['rgb(1, 2, 3)', 'rgb(4, 5, 6)', 'rgb(7, 8, 9)'])
+    expect([...root.querySelectorAll('lzt-button')].map(background)).toEqual([
+      'rgb(1, 2, 3)',
+      'rgb(4, 5, 6)',
+      'rgb(7, 8, 9)'
+    ])
   })
 
   // The example of docs/design/tokens.md
@@ -98,7 +114,9 @@ describe.each([
       :root, [data-lzt-theme='light'] { --lzt-color-accent: rgb(1, 1, 1) }
       [data-lzt-theme='dark'] { --lzt-color-accent: rgb(2, 2, 2) }
       @media (prefers-color-scheme: dark) { :root:not([data-lzt-theme]) { --lzt-color-accent: rgb(2, 2, 2) } }`)
-    const root = await mount(`<div>${button}<div data-lzt-theme="dark">${button}<div data-lzt-theme="light">${button}</div></div></div>`)
+    const root = await mount(
+      `<div>${button}<div data-lzt-theme="dark">${button}<div data-lzt-theme="light">${button}</div></div></div>`
+    )
     const colors = () => [...root.querySelectorAll('lzt-button')].map(background)
     expect(colors()).toEqual(['rgb(1, 1, 1)', 'rgb(2, 2, 2)', 'rgb(1, 1, 1)'])
     await system('dark')
@@ -109,7 +127,8 @@ describe.each([
 
   it.each(['light', 'dark'] as const)('have no accessibility violations at rest and hovered: %s', async theme => {
     const variants = ['solid', 'outline', 'ghost'].flatMap(variant =>
-      ['neutral', 'accent', 'danger', 'success'].map(tone => `variant="${variant}" tone="${tone}"`))
+      ['neutral', 'accent', 'danger', 'success'].map(tone => `variant="${variant}" tone="${tone}"`)
+    )
     const page = theme === 'dark' ? tokens.color.bg.dark : tokens.color.bg.light
     const root = await mount(`
       <main data-lzt-theme="${theme}" style="background: ${page}">
@@ -125,7 +144,9 @@ describe.each([
     select.shadowRoot!.querySelector<HTMLElement>('#control')!.click()
     await settle()
     const items = select.shadowRoot!.querySelectorAll<HTMLElement>('[role=option]')
-    items.forEach(item => { item.style.transition = 'none' })
+    items.forEach(item => {
+      item.style.transition = 'none'
+    })
     await userEvent.hover(items[1])
     expect(await axeViolations(select)).toEqual([])
   })
@@ -148,8 +169,11 @@ describe('themes: form controls', () => {
 describe('themes: tokens.css on the page of the app', () => {
   it('gives the color of the theme that applies at the element', async () => {
     addStyle(publicTokens)
-    const root = await mount(`<div>${['', 'data-lzt-theme="dark"', 'data-lzt-theme="light"']
-      .map(theme => `<p ${theme}><b style="background: var(--lzt-color-surface)">x</b></p>`).join('')}</div>`)
+    const root = await mount(
+      `<div>${['', 'data-lzt-theme="dark"', 'data-lzt-theme="light"']
+        .map(theme => `<p ${theme}><b style="background: var(--lzt-color-surface)">x</b></p>`)
+        .join('')}</div>`
+    )
     const colors = () => [...root.querySelectorAll('b')].map(b => getComputedStyle(b).backgroundColor)
     expect(colors()).toEqual([surface.light, surface.dark, surface.light])
     await system('dark')

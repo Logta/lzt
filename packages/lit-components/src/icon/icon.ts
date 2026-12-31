@@ -14,13 +14,18 @@ const reported = new Set<unknown>()
 function warnUnknown(name: unknown) {
   if (reported.has(name)) return
   reported.add(name)
-  console.warn(`<lzt-icon>: "${name}" というアイコンはありません。`)
+  console.warn(`<lzt-icon>: "${String(name)}" というアイコンはありません。`)
 }
 
 /** 図形。大きさと色は、周りの文字に合わせる。図形だけで意味を伝えるときは `label` を付ける。 */
 @customElement('lzt-icon')
 export class Icon extends BaseElement {
-  static styles = [...BaseElement.styles, css`${unsafeCSS(iconStyles)}`]
+  static override styles = [
+    ...BaseElement.styles,
+    css`
+      ${unsafeCSS(iconStyles)}
+    `
+  ]
 
   /** 図形の名前 */
   @property()
@@ -39,7 +44,7 @@ export class Icon extends BaseElement {
     })
   }
 
-  render() {
+  override render() {
     if (!isKnown(this.name)) {
       if (this.name) warnUnknown(this.name)
       return nothing
@@ -55,7 +60,9 @@ export class Icon extends BaseElement {
         role="${this.label ? 'img' : nothing}"
         aria-label="${this.label || nothing}"
         aria-hidden="${this.label ? nothing : 'true'}"
-      >${this.draw(this.name)}</svg>
+      >
+        ${this.draw(this.name)}
+      </svg>
     `
   }
 }

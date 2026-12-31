@@ -18,7 +18,18 @@ const meta: Meta = {
     invalid: { control: 'boolean', description: 'アプリが見つけた誤りがある' },
     disabled: { control: 'boolean', description: '無効' }
   },
-  args: { label: '備考', placeholder: '', rows: 3, value: '', help: '', error: '', size: 'md', required: false, invalid: false, disabled: false },
+  args: {
+    label: '備考',
+    placeholder: '',
+    rows: 3,
+    value: '',
+    help: '',
+    error: '',
+    size: 'md',
+    required: false,
+    invalid: false,
+    disabled: false
+  },
   render: args => html`
     <lzt-textarea
       .label=${args.label}

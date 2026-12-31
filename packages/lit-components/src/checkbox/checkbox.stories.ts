@@ -18,7 +18,17 @@ const meta: Meta = {
     invalid: { control: 'boolean', description: 'アプリが見つけた誤りがある' },
     disabled: { control: 'boolean', description: '無効' }
   },
-  args: { label: '控えを自分にも送る', checked: false, indeterminate: false, help: '', error: '', size: 'md', required: false, invalid: false, disabled: false },
+  args: {
+    label: '控えを自分にも送る',
+    checked: false,
+    indeterminate: false,
+    help: '',
+    error: '',
+    size: 'md',
+    required: false,
+    invalid: false,
+    disabled: false
+  },
   render: args => html`
     <lzt-checkbox
       .label=${args.label}
@@ -43,13 +53,15 @@ export const Default: Story = {}
 
 export const States: Story = {
   render: () => html`
-    ${[false, true].map(disabled => html`
-      <div style="${column} margin-bottom: 1.5rem;">
-        <lzt-checkbox label="選んでいない" ?disabled=${disabled}></lzt-checkbox>
-        <lzt-checkbox label="選んでいる" checked ?disabled=${disabled}></lzt-checkbox>
-        <lzt-checkbox label="一部だけ選んでいる" indeterminate ?disabled=${disabled}></lzt-checkbox>
-      </div>
-    `)}
+    ${[false, true].map(
+      disabled => html`
+        <div style="${column} margin-bottom: 1.5rem;">
+          <lzt-checkbox label="選んでいない" ?disabled=${disabled}></lzt-checkbox>
+          <lzt-checkbox label="選んでいる" checked ?disabled=${disabled}></lzt-checkbox>
+          <lzt-checkbox label="一部だけ選んでいる" indeterminate ?disabled=${disabled}></lzt-checkbox>
+        </div>
+      `
+    )}
   `
 }
 
@@ -60,11 +72,19 @@ export const Invalid: Story = {
 /** 並びの見出しは <fieldset> と <legend> で付ける。同じ name の値が、選んだ数だけ送られる */
 export const Several: Story = {
   render: () => html`
-    <form style="${column} gap: 1rem;" @submit=${(event: SubmitEvent) => {
-      event.preventDefault()
-      const form = event.target as HTMLFormElement
-      form.querySelector('output')!.textContent = `送る値: ${new FormData(form).getAll('notify').join('、') || 'なし'}`
-    }}>
+    <form
+      style="${column} gap: 1rem;"
+      @submit=${(event: SubmitEvent) => {
+        event.preventDefault()
+        const form = event.target as HTMLFormElement
+        form.querySelector('output')!.textContent = `送る値: ${
+          new FormData(form)
+            .getAll('notify')
+            .filter((value): value is string => typeof value === 'string')
+            .join('、') || 'なし'
+        }`
+      }}
+    >
       <fieldset style="${column} margin: 0; padding: 0; border: 0;">
         <legend style="margin-bottom: 0.25rem; padding: 0;">知らせる相手</legend>
         <lzt-checkbox name="notify" value="経理" label="経理" checked></lzt-checkbox>
@@ -80,13 +100,19 @@ export const Several: Story = {
 /** 「すべて選ぶ」と各項目は、アプリがつなぐ */
 export const SelectAll: Story = {
   render: () => html`
-    <div style=${column} @change=${(event: Event) => {
-      const [all, ...items] = (event.currentTarget as Element).querySelectorAll('lzt-checkbox')
-      if (event.target === all) items.forEach(item => { item.checked = all.checked })
-      const count = items.filter(item => item.checked).length
-      all.checked = count === items.length
-      all.indeterminate = count > 0 && count < items.length
-    }}>
+    <div
+      style=${column}
+      @change=${(event: Event) => {
+        const [all, ...items] = (event.currentTarget as Element).querySelectorAll('lzt-checkbox')
+        if (event.target === all)
+          items.forEach(item => {
+            item.checked = all.checked
+          })
+        const count = items.filter(item => item.checked).length
+        all.checked = count === items.length
+        all.indeterminate = count > 0 && count < items.length
+      }}
+    >
       <lzt-checkbox label="すべて選ぶ" indeterminate></lzt-checkbox>
       ${['INV-001', 'INV-002', 'INV-003'].map((id, i) => html`<lzt-checkbox label=${id} ?checked=${i === 0} style="margin-inline-start: 1.5rem;"></lzt-checkbox>`)}
     </div>

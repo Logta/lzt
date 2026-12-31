@@ -26,10 +26,14 @@ const record = (el: Dialog) => {
 
 /** A page with a button that opens the dialog. */
 async function render(attributes = '', content?: string) {
-  const root = await mount(`<main><button id="opener">open</button>${markup(attributes, content)}<button id="after">after</button></main>`)
+  const root = await mount(
+    `<main><button id="opener">open</button>${markup(attributes, content)}<button id="after">after</button></main>`
+  )
   const el = root.querySelector('lzt-dialog')!
   const opener = root.querySelector<HTMLElement>('#opener')!
-  opener.addEventListener('click', () => { el.open = true })
+  opener.addEventListener('click', () => {
+    el.open = true
+  })
   return { root, el, opener }
 }
 
@@ -44,9 +48,10 @@ const backdrop = (el: Dialog) => {
   const { left, top } = inner(el).getBoundingClientRect()
   return { x: left / 2, y: top / 2 }
 }
-const press = (el: Dialog, down: { x: number, y: number }, up = down) => {
-  const send = (type: string, { x, y }: { x: number, y: number }) =>
-    document.elementsFromPoint(x, y)[0] && inner(el).dispatchEvent(new PointerEvent(type, { clientX: x, clientY: y, bubbles: true, composed: true }))
+const press = (el: Dialog, down: { x: number; y: number }, up = down) => {
+  const send = (type: string, { x, y }: { x: number; y: number }) =>
+    document.elementsFromPoint(x, y)[0] &&
+    inner(el).dispatchEvent(new PointerEvent(type, { clientX: x, clientY: y, bubbles: true, composed: true }))
   send('pointerdown', down)
   send('click', up)
 }
@@ -194,12 +199,21 @@ describe('lzt-dialog', () => {
       expect(el.open).toBe(false)
     })
 
-    it.each([{ isComposing: true }, { keyCode: 229 }])('keeps open for an Escape of an input method: %o', async init => {
-      const { root } = await renderOpen('', '<input>')
-      const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true, cancelable: true, ...init })
-      root.querySelector('input')!.dispatchEvent(event)
-      expect(event.defaultPrevented).toBe(true)
-    })
+    it.each([{ isComposing: true }, { keyCode: 229 }])(
+      'keeps open for an Escape of an input method: %o',
+      async init => {
+        const { root } = await renderOpen('', '<input>')
+        const event = new KeyboardEvent('keydown', {
+          key: 'Escape',
+          bubbles: true,
+          composed: true,
+          cancelable: true,
+          ...init
+        })
+        root.querySelector('input')!.dispatchEvent(event)
+        expect(event.defaultPrevented).toBe(true)
+      }
+    )
 
     it('closes only an open list inside with the first Escape', async () => {
       const { el, root } = await renderOpen('', '<lzt-select label="s"><lzt-option>a</lzt-option></lzt-select>')
@@ -215,7 +229,8 @@ describe('lzt-dialog', () => {
 
     it('is not closed by a cancel or close event of its content', async () => {
       const { el, root } = await renderOpen('', '<input type="file">')
-      for (const type of ['cancel', 'close']) root.querySelector('input')!.dispatchEvent(new Event(type, { bubbles: true }))
+      for (const type of ['cancel', 'close'])
+        root.querySelector('input')!.dispatchEvent(new Event(type, { bubbles: true }))
       expect(el.open).toBe(true)
     })
   })
@@ -245,7 +260,9 @@ describe('lzt-dialog', () => {
 
     it('is left out for a form or a long text', async () => {
       expect(inner((await renderOpen('', '<input>')).el).hasAttribute('aria-describedby')).toBe(false)
-      expect(inner((await renderOpen('', '<p style="height: 3000px">x</p>')).el).hasAttribute('aria-describedby')).toBe(false)
+      expect(inner((await renderOpen('', '<p style="height: 3000px">x</p>')).el).hasAttribute('aria-describedby')).toBe(
+        false
+      )
     })
   })
 
@@ -279,12 +296,14 @@ describe('lzt-dialog', () => {
     })
 
     it('has three widths, md for others', async () => {
-      const width = async (size: string) => Math.round(inner((await renderOpen(`size="${size}"`)).el).getBoundingClientRect().width)
+      const width = async (size: string) =>
+        Math.round(inner((await renderOpen(`size="${size}"`)).el).getBoundingClientRect().width)
       expect([await width('sm'), await width('md'), await width('lg'), await width('x')]).toEqual([384, 512, 768, 512])
     })
 
     it('is above any z-index and not cut off', async () => {
-      const root = await mount(`<main><div style="position: relative; z-index: 0; overflow: hidden; height: 10px">${markup('open')}</div>
+      const root =
+        await mount(`<main><div style="position: relative; z-index: 0; overflow: hidden; height: 10px">${markup('open')}</div>
         <div style="position: fixed; inset: 0; z-index: 2147483647; background: red"></div></main>`)
       await settle()
       const el = root.querySelector('lzt-dialog')!
@@ -293,7 +312,9 @@ describe('lzt-dialog', () => {
     })
 
     it('takes no room and shows no footer without buttons', async () => {
-      const root = await mount('<main style="display: flex; gap: 10px"><i>a</i><lzt-dialog label="x">text</lzt-dialog></main>')
+      const root = await mount(
+        '<main style="display: flex; gap: 10px"><i>a</i><lzt-dialog label="x">text</lzt-dialog></main>'
+      )
       const el = root.querySelector('lzt-dialog')!
       expect(root.querySelector('i')!.getBoundingClientRect().height).toBe(root.getBoundingClientRect().height)
       el.open = true
@@ -303,10 +324,17 @@ describe('lzt-dialog', () => {
     })
 
     it('does not take over the text style of its place', async () => {
-      const root = await mount(`<main style="white-space: nowrap; text-align: right; color: red; font-size: 40px">${markup('open')}</main>`)
+      const root = await mount(
+        `<main style="white-space: nowrap; text-align: right; color: red; font-size: 40px">${markup('open')}</main>`
+      )
       await settle()
       const { whiteSpace, textAlign, color, fontSize } = getComputedStyle(body(root.querySelector('lzt-dialog')!))
-      expect({ whiteSpace, textAlign, color, fontSize }).toEqual({ whiteSpace: 'normal', textAlign: 'start', color: 'rgb(17, 24, 39)', fontSize: '16px' })
+      expect({ whiteSpace, textAlign, color, fontSize }).toEqual({
+        whiteSpace: 'normal',
+        textAlign: 'start',
+        color: 'rgb(17, 24, 39)',
+        fontSize: '16px'
+      })
     })
   })
 
@@ -329,7 +357,9 @@ describe('lzt-dialog', () => {
     }
 
     afterEach(() => {
-      document.querySelectorAll('lzt-dialog').forEach(el => { el.open = false })
+      document.querySelectorAll('lzt-dialog').forEach(el => {
+        el.open = false
+      })
       for (const element of [root, document.body]) element.removeAttribute('style')
       document.head.querySelector('#page')?.remove()
       scrollTo(0, 0)
@@ -357,17 +387,23 @@ describe('lzt-dialog', () => {
       const { el } = await renderLong('', '<p style="height: 3000px">x</p>')
       await open(el)
       // Firefox only scrolls what it has painted, also in a native dialog
-      await vi.waitFor(async () => {
-        await wheel(body(el))
-        expect(body(el).scrollTop).toBeGreaterThan(0)
-      }, { timeout: 5000 })
+      await vi.waitFor(
+        async () => {
+          await wheel(body(el))
+          expect(body(el).scrollTop).toBeGreaterThan(0)
+        },
+        { timeout: 5000 }
+      )
       expect(scrollY).toBe(0)
     })
 
     it('stays while another dialog is open, whichever closes first', async () => {
       const { el, root: main } = await renderLong('', '<lzt-dialog label="Inner" id="inner">x</lzt-dialog>')
       const second = main.querySelector<Dialog>('#inner')!
-      for (const [first, last] of [[second, el], [el, second]]) {
+      for (const [first, last] of [
+        [second, el],
+        [el, second]
+      ]) {
         await open(el)
         await open(second)
         first.open = false
@@ -382,7 +418,13 @@ describe('lzt-dialog', () => {
       ['the close button', (el: Dialog) => userEvent.click(closeButton(el))],
       ['being removed', async (el: Dialog) => el.remove()],
       ['the browser', async (el: Dialog) => inner(el).close()],
-      ['the browser right before being removed', async (el: Dialog) => { inner(el).close(); el.remove() }]
+      [
+        'the browser right before being removed',
+        async (el: Dialog) => {
+          inner(el).close()
+          el.remove()
+        }
+      ]
     ])('is released by %s', async (_name, close) => {
       const { el } = await renderLong()
       await open(el)
@@ -416,8 +458,11 @@ describe('lzt-dialog', () => {
     })
 
     // Headless browsers have no scrollbar that takes room, so the width comes from the test
-    it.each([['takes', 15], ['keeps', 0]])('has room in place of a scrollbar that %s its own', async (_name, scrollbar) => {
-      const width = () => getComputedStyle(root).overflowY === 'hidden' ? 1000 : 1000 - scrollbar
+    it.each([
+      ['takes', 15],
+      ['keeps', 0]
+    ])('has room in place of a scrollbar that %s its own', async (_name, scrollbar) => {
+      const width = () => (getComputedStyle(root).overflowY === 'hidden' ? 1000 : 1000 - scrollbar)
       const rect = vi.spyOn(root, 'getBoundingClientRect').mockImplementation(() => new DOMRect(0, 0, width(), 1))
       root.style.paddingRight = '3px'
       const { el } = await renderLong()

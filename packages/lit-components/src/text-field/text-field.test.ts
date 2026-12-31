@@ -9,16 +9,34 @@ const inner = (host: Element) => host.shadowRoot!.querySelector<HTMLInputElement
 
 describe('lzt-text-field', () => {
   it('passes the native attributes on', async () => {
-    const field = await mount<TextField>(`<lzt-text-field type="number" placeholder="p" min="1" max="9" step="2" minlength="3"
+    const field =
+      await mount<TextField>(`<lzt-text-field type="number" placeholder="p" min="1" max="9" step="2" minlength="3"
       maxlength="4" pattern="a+" autocomplete="email" inputmode="numeric" readonly></lzt-text-field>`)
     const { type, placeholder, min, max, step, minLength, maxLength, pattern, inputMode, readOnly } = inner(field)
     expect({ type, placeholder, min, max, step, minLength, maxLength, pattern, inputMode, readOnly }).toEqual({
-      type: 'number', placeholder: 'p', min: '1', max: '9', step: '2', minLength: 3, maxLength: 4, pattern: 'a+', inputMode: 'numeric', readOnly: true
+      type: 'number',
+      placeholder: 'p',
+      min: '1',
+      max: '9',
+      step: '2',
+      minLength: 3,
+      maxLength: 4,
+      pattern: 'a+',
+      inputMode: 'numeric',
+      readOnly: true
     })
     expect(inner(field).getAttribute('autocomplete')).toBe('email')
 
     const plain = inner(await mount('<lzt-text-field></lzt-text-field>'))
-    expect(plain.getAttributeNames().sort()).toEqual(['class', 'id', 'type'].filter(name => plain.hasAttribute(name)))
+    expect(plain.getAttributeNames().toSorted()).toEqual(
+      ['class', 'id', 'type'].filter(name => plain.hasAttribute(name))
+    )
+  })
+
+  it('treats a number as its text, also before the first rendering', () => {
+    const field = document.createElement('lzt-text-field')
+    Object.assign(field, { value: 1 })
+    expect(field.value).toBe('1')
   })
 
   it('is a text input for an unknown type, and for one that is not text', async () => {
@@ -28,8 +46,10 @@ describe('lzt-text-field', () => {
   })
 
   it.each([
-    ['type="email"', 'nope', 'typeMismatch'], ['pattern="[0-9]+"', 'abc', 'patternMismatch'],
-    ['type="number" max="5"', '9', 'rangeOverflow'], ['minlength="3"', 'a', 'tooShort']
+    ['type="email"', 'nope', 'typeMismatch'],
+    ['pattern="[0-9]+"', 'abc', 'patternMismatch'],
+    ['type="number" max="5"', '9', 'rangeOverflow'],
+    ['minlength="3"', 'a', 'tooShort']
   ] as const)('checks %s, and shows the error on change', async (attributes, text, flag) => {
     const field = await mount<TextField>(`<lzt-text-field label="x" ${attributes}></lzt-text-field>`)
     inner(field).focus()
@@ -43,7 +63,9 @@ describe('lzt-text-field', () => {
   })
 
   it('has the value of the native input right after it is set', async () => {
-    const form = await mount<HTMLFormElement>('<form><lzt-text-field name="x" type="number" required></lzt-text-field></form>')
+    const form = await mount<HTMLFormElement>(
+      '<form><lzt-text-field name="x" type="number" required></lzt-text-field></form>'
+    )
     const field = form.querySelector('lzt-text-field')!
     field.value = '12'
     expect([field.value, new FormData(form).get('x'), form.checkValidity()]).toEqual(['12', '12', true])
@@ -55,14 +77,18 @@ describe('lzt-text-field', () => {
 
   it('keeps an unfinished number while the app sets the value it was given', async () => {
     const field = await mount<TextField>('<lzt-text-field type="number"></lzt-text-field>')
-    field.addEventListener('input', () => { field.value = field.value + '' })
+    field.addEventListener('input', () => {
+      field.value = field.value.slice()
+    })
     inner(field).focus()
     await userEvent.keyboard('-5')
     expect(field.value).toBe('-5')
   })
 
   it('puts prefix and suffix around the input, and focuses it from them', async () => {
-    const field = await mount<TextField>('<lzt-text-field label="x"><i slot="suffix">円</i><i slot="prefix">¥</i></lzt-text-field>')
+    const field = await mount<TextField>(
+      '<lzt-text-field label="x"><i slot="suffix">円</i><i slot="prefix">¥</i></lzt-text-field>'
+    )
     const left = (element: Element) => element.getBoundingClientRect().left
     const [suffix, prefix] = field.children
     expect(left(prefix)).toBeLessThan(left(inner(field)))
@@ -74,9 +100,14 @@ describe('lzt-text-field', () => {
 
 describe('lzt-text-field: Enter', () => {
   const setup = async (button = '', attributes = '') => {
-    const form = await mount<HTMLFormElement>(`<form><lzt-text-field name="x" label="x" ${attributes}></lzt-text-field>${button}</form>`)
+    const form = await mount<HTMLFormElement>(
+      `<form><lzt-text-field name="x" label="x" ${attributes}></lzt-text-field>${button}</form>`
+    )
     const events: string[] = []
-    form.addEventListener('submit', event => { event.preventDefault(); events.push('submit') })
+    form.addEventListener('submit', event => {
+      event.preventDefault()
+      events.push('submit')
+    })
     form.addEventListener('change', () => events.push('change'))
     const field = form.querySelector('lzt-text-field')!
     field.focus()
@@ -102,9 +133,13 @@ describe('lzt-text-field: Enter', () => {
   })
 
   it('goes through the submit button, and does nothing while it is disabled', async () => {
-    const { form, events } = await setup('<button type="button">other</button><button name="by" value="b">send</button>')
+    const { form, events } = await setup(
+      '<button type="button">other</button><button name="by" value="b">send</button>'
+    )
     let submitter: unknown
-    form.addEventListener('submit', event => { submitter = (event as SubmitEvent).submitter })
+    form.addEventListener('submit', event => {
+      submitter = event.submitter
+    })
     await userEvent.keyboard('{Enter}')
     await settle()
     expect(events).toEqual(['submit'])
@@ -144,7 +179,9 @@ describe('lzt-text-field: Enter', () => {
     ['neither', {}, 1]
   ])('while converting Japanese text does not submit: %s', async (_name, init, times) => {
     const { field, events } = await setup()
-    inner(field).dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, composed: true, cancelable: true, ...init }))
+    inner(field).dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, composed: true, cancelable: true, ...init })
+    )
     await settle()
     expect(events).toHaveLength(times)
   })

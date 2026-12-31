@@ -56,7 +56,12 @@ function releasePage(dialog: Dialog) {
 
 @customElement('lzt-dialog')
 export class Dialog extends BaseElement {
-  static styles = [...BaseElement.styles, css`${unsafeCSS(styles)}`]
+  static override styles = [
+    ...BaseElement.styles,
+    css`
+      ${unsafeCSS(styles)}
+    `
+  ]
 
   private isOpen = false
 
@@ -115,13 +120,13 @@ export class Dialog extends BaseElement {
     releasePage(this)
   }
 
-  connectedCallback() {
+  override connectedCallback() {
     super.connectedCallback()
     // The browser does not keep a moved dialog modal
     if (this.hasUpdated) this.requestUpdate()
   }
 
-  disconnectedCallback() {
+  override disconnectedCallback() {
     super.disconnectedCallback()
     this.resizeObserver?.disconnect()
     const wasOpen = this.dialog?.open
@@ -131,7 +136,7 @@ export class Dialog extends BaseElement {
     if (document.activeElement === document.body) this.opener?.focus()
   }
 
-  protected updated() {
+  protected override updated() {
     const dialog = this.dialog!
     if (!this.isConnected || !this.isOpen || dialog.open) return
     this.opener = findFocused()
@@ -159,12 +164,15 @@ export class Dialog extends BaseElement {
     await Promise.all([...this.querySelectorAll<BaseElement>('*')].map(element => element.updateComplete))
     if (!this.dialog!.open) return
     const contents = (selector: string) =>
-      this.renderRoot.querySelector<HTMLSlotElement>(selector)!.assignedElements({ flatten: true })
+      this.renderRoot
+        .querySelector<HTMLSlotElement>(selector)!
+        .assignedElements({ flatten: true })
         .flatMap(element => [element, ...element.querySelectorAll('*')]) as HTMLElement[]
-    const focus = (elements: HTMLElement[]) => elements.some(element => {
-      element.focus()
-      return element.matches(':focus-within')
-    })
+    const focus = (elements: HTMLElement[]) =>
+      elements.some(element => {
+        element.focus()
+        return element.matches(':focus-within')
+      })
     const body = contents('#body slot')
     const footer = contents('footer slot')
     const operable = (elements: HTMLElement[]) => elements.filter(element => element.getAttribute('tabindex') !== '-1')
@@ -230,7 +238,7 @@ export class Dialog extends BaseElement {
     this.hasFooter = (event.target as HTMLSlotElement).assignedElements({ flatten: true }).length > 0
   }
 
-  render() {
+  override render() {
     return html`
       <dialog
         class="${this.size}"
@@ -250,7 +258,14 @@ export class Dialog extends BaseElement {
             aria-disabled="${this.closedBy === 'none' ? 'true' : nothing}"
             @click="${this.handleCloseButton}"
           >
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+            <svg
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
               <path d="m4 4 8 8M12 4l-8 8"></path>
             </svg>
           </button>
@@ -260,7 +275,9 @@ export class Dialog extends BaseElement {
           tabindex="${this.isScrollable ? 0 : nothing}"
           role="${this.isScrollable ? 'group' : nothing}"
           aria-labelledby="${this.isScrollable ? 'label' : nothing}"
-        ><div><slot></slot></div></div>
+        >
+          <div><slot></slot></div>
+        </div>
         <footer ?hidden="${!this.hasFooter}"><slot name="footer" @slotchange="${this.updateFooter}"></slot></footer>
       </dialog>
     `

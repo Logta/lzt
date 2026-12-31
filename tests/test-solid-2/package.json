@@ -1,21 +1,21 @@
 {
-  "name": "@lzt/test-jsdom",
-  "private": true,
+  "name": "@lzt/test-solid-2",
   "version": "0.0.1",
+  "private": true,
   "type": "module",
   "scripts": {
     "check": "vitest run"
   },
   "dependencies": {
     "@logta/lzt": "workspace:*",
-    "react": "catalog:",
-    "react-dom": "catalog:"
+    "@solidjs/web": "2.0.6",
+    "solid-js": "2.0.6"
   },
   "devDependencies": {
-    "@testing-library/react": "16.3.3",
-    "@vitejs/plugin-react": "^6.4.0",
+    "@solidjs/vite-plugin": "3.0.1",
     "happy-dom": "^21.0.4",
-    "jsdom": "31.3.0",
+    "typescript": "catalog:",
+    "vite": "catalog:",
     "vitest": "catalog:"
   }
 }

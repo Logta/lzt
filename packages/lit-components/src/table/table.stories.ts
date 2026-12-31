@@ -9,7 +9,11 @@ import type { RowMoveEvent, SortChangeEvent, TableSort } from './table'
 const meta: Meta = {
   title: 'Components/Table',
   component: 'lzt-table',
-  subcomponents: { 'lzt-table-row': 'lzt-table-row', 'lzt-table-header': 'lzt-table-header', 'lzt-table-cell': 'lzt-table-cell' },
+  subcomponents: {
+    'lzt-table-row': 'lzt-table-row',
+    'lzt-table-header': 'lzt-table-header',
+    'lzt-table-cell': 'lzt-table-cell'
+  },
   tags: ['autodocs'],
   argTypes: {
     label: { control: 'text', description: '表の名前。画面には出さず、読み上げに使う' },
@@ -26,7 +30,7 @@ const papers = [
   { id: 2, title: '進化する通信の、小さな集団での安定性について', year: 2019, state: '読みかけ' },
   { id: 3, title: '協力の起源', year: 2021, state: '未読' }
 ]
-type Paper = typeof papers[number]
+type Paper = (typeof papers)[number]
 
 const cells = ({ title, year, state }: Paper) => html`
   <lzt-table-header>${title}</lzt-table-header>
@@ -35,7 +39,10 @@ const cells = ({ title, year, state }: Paper) => html`
 `
 
 /** 状態を持つ例。アプリでは React や Solid が受け持つ */
-function stateful<State>(initial: State, view: (state: State, set: (change: Partial<State>) => void) => TemplateResult) {
+function stateful<State>(
+  initial: State,
+  view: (state: State, set: (change: Partial<State>) => void) => TemplateResult
+) {
   const root = document.createElement('div')
   let state = initial
   const set = (change: Partial<State>) => {
@@ -61,23 +68,34 @@ export const Default: Story = {
 
 /** 部品は並べ替えない。アプリが、行の順と sort を一緒に変える */
 export const Sortable: Story = {
-  render: () => stateful({ by: 'year' as 'title' | 'year', sort: 'descending' as TableSort }, ({ by, sort }, set) => {
-    const direction = sort === 'ascending' ? 1 : -1
-    const sorted = papers.toSorted((a, b) => direction * (by === 'year' ? a.year - b.year : a.title.localeCompare(b.title, 'ja')))
-    const header = (key: typeof by, text: string, align: string) => html`
-      <lzt-table-header align=${align} sort=${by === key ? sort : 'none'} @sortchange=${(event: SortChangeEvent) => set({ by: key, sort: event.detail.sort })}>${text}</lzt-table-header>
-    `
-    return html`
-      <lzt-table label="論文の一覧" columns="2fr 6rem 8rem">
-        <lzt-table-row slot="header">
-          ${header('title', '題名', 'start')}
-          ${header('year', '年', 'end')}
-          <lzt-table-header>状態</lzt-table-header>
-        </lzt-table-row>
-        ${repeat(sorted, paper => paper.id, paper => html`<lzt-table-row>${cells(paper)}</lzt-table-row>`)}
-      </lzt-table>
-    `
-  })
+  render: () =>
+    stateful<{ by: 'title' | 'year'; sort: TableSort }>({ by: 'year', sort: 'descending' }, ({ by, sort }, set) => {
+      const direction = sort === 'ascending' ? 1 : -1
+      const sorted = papers.toSorted(
+        (a, b) => direction * (by === 'year' ? a.year - b.year : a.title.localeCompare(b.title, 'ja'))
+      )
+      const header = (key: typeof by, text: string, align: string) => html`
+        <lzt-table-header
+          align=${align}
+          sort=${by === key ? sort : 'none'}
+          @sortchange=${(event: SortChangeEvent) => set({ by: key, sort: event.detail.sort })}
+          >${text}</lzt-table-header
+        >
+      `
+      return html`
+        <lzt-table label="論文の一覧" columns="2fr 6rem 8rem">
+          <lzt-table-row slot="header">
+            ${header('title', '題名', 'start')} ${header('year', '年', 'end')}
+            <lzt-table-header>状態</lzt-table-header>
+          </lzt-table-row>
+          ${repeat(
+            sorted,
+            paper => paper.id,
+            paper => html`<lzt-table-row>${cells(paper)}</lzt-table-row>`
+          )}
+        </lzt-table>
+      `
+    })
 }
 
 /**
@@ -85,47 +103,84 @@ export const Sortable: Story = {
  * 行の key には、並びの番号ではなく行の id を使う
  */
 export const Reorderable: Story = {
-  render: () => stateful({ rows: Array.from({ length: 12 }, (_, i) => ({ ...papers[i % 3], id: i, title: `${papers[i % 3].title} ${i + 1}` })) }, ({ rows }, set) => html`
-    <lzt-table
-      label="読む順番"
-      columns="2fr 6rem 8rem"
-      style="max-height: 24rem"
-      reorderable
-      @rowmove=${({ detail: { from, to } }: RowMoveEvent) => {
-        const moved = rows.toSpliced(from, 1)
-        set({ rows: moved.toSpliced(to, 0, rows[from]) })
-      }}
-    >
-      <lzt-table-row slot="header">
-        <lzt-table-header>題名</lzt-table-header>
-        <lzt-table-header align="end">年</lzt-table-header>
-        <lzt-table-header>状態</lzt-table-header>
-      </lzt-table-row>
-      ${repeat(rows, paper => paper.id, paper => html`<lzt-table-row>${cells(paper)}</lzt-table-row>`)}
-    </lzt-table>
-  `)
+  render: () =>
+    stateful(
+      {
+        rows: Array.from({ length: 12 }, (_, i) => ({
+          ...papers[i % 3],
+          id: i,
+          title: `${papers[i % 3].title} ${i + 1}`
+        }))
+      },
+      ({ rows }, set) => html`
+        <lzt-table
+          label="読む順番"
+          columns="2fr 6rem 8rem"
+          style="max-height: 24rem"
+          reorderable
+          @rowmove=${({ detail: { from, to } }: RowMoveEvent) => {
+            const moved = rows.toSpliced(from, 1)
+            set({ rows: moved.toSpliced(to, 0, rows[from]) })
+          }}
+        >
+          <lzt-table-row slot="header">
+            <lzt-table-header>題名</lzt-table-header>
+            <lzt-table-header align="end">年</lzt-table-header>
+            <lzt-table-header>状態</lzt-table-header>
+          </lzt-table-row>
+          ${repeat(
+            rows,
+            paper => paper.id,
+            paper => html`<lzt-table-row>${cells(paper)}</lzt-table-row>`
+          )}
+        </lzt-table>
+      `
+    )
 }
 
 /** 行の余白を押しても、題名のボタンを押したことになる。キーボードでは、題名のボタンを使う */
 export const InteractiveRows: Story = {
-  render: () => stateful({ open: 1 }, ({ open }, set) => html`
-    <style>.title { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; text-decoration: underline; cursor: pointer; }</style>
-    <lzt-table label="論文の一覧" columns="2fr 6rem 8rem">
-      <lzt-table-row slot="header">
-        <lzt-table-header>題名</lzt-table-header>
-        <lzt-table-header align="end">年</lzt-table-header>
-        <lzt-table-header>操作</lzt-table-header>
-      </lzt-table-row>
-      ${papers.map(({ id, title, year }) => html`
-        <lzt-table-row interactive ?current=${id === open}>
-          <lzt-table-header><button class="title" type="button" @click=${() => set({ open: id })}>${title}</button></lzt-table-header>
-          <lzt-table-cell align="end">${year}</lzt-table-cell>
-          <lzt-table-cell><lzt-button size="sm" variant="ghost" aria-label="${title} を複製">複製</lzt-button></lzt-table-cell>
-        </lzt-table-row>
-      `)}
-    </lzt-table>
-    <p>開いている論文: ${papers.find(({ id }) => id === open)!.title}</p>
-  `)
+  render: () =>
+    stateful(
+      { open: 1 },
+      ({ open }, set) => html`
+        <style>
+          .title {
+            padding: 0;
+            border: 0;
+            background: none;
+            color: inherit;
+            font: inherit;
+            text-align: start;
+            text-decoration: underline;
+            cursor: pointer;
+          }
+        </style>
+        <lzt-table label="論文の一覧" columns="2fr 6rem 8rem">
+          <lzt-table-row slot="header">
+            <lzt-table-header>題名</lzt-table-header>
+            <lzt-table-header align="end">年</lzt-table-header>
+            <lzt-table-header>操作</lzt-table-header>
+          </lzt-table-row>
+          ${papers.map(
+            ({ id, title, year }) => html`
+              <lzt-table-row interactive ?current=${id === open}>
+                <lzt-table-header
+                  ><button class="title" type="button" @click=${() => set({ open: id })}>
+                    ${title}
+                  </button></lzt-table-header
+                >
+                <lzt-table-cell align="end">${year}</lzt-table-cell>
+                <lzt-table-cell
+                  ><lzt-button size="sm" variant="ghost" aria-label="${title} を複製">複製</lzt-button></lzt-table-cell
+                >
+              </lzt-table-row>
+            `
+          )}
+        </lzt-table>
+        <p>開いている論文: ${papers.find(({ id }) => id === open)!.title}</p>
+      `
+    )
 }
 
 export const TwoHeaderRows: Story = {
@@ -139,12 +194,17 @@ export const TwoHeaderRows: Story = {
       <lzt-table-row slot="header">
         ${['開始', '終了', '開始', '終了'].map(text => html`<lzt-table-header align="end">${text}</lzt-table-header>`)}
       </lzt-table-row>
-      ${[['近くだけと対戦', '50.0%', '82.4%', '100%', '71.0%'], ['全員と対戦', '50.0%', '3.1%', '100%', '18.5%']].map(([name, ...values]) => html`
-        <lzt-table-row>
-          <lzt-table-header>${name}</lzt-table-header>
-          ${values.map(value => html`<lzt-table-cell align="end">${value}</lzt-table-cell>`)}
-        </lzt-table-row>
-      `)}
+      ${[
+        ['近くだけと対戦', '50.0%', '82.4%', '100%', '71.0%'],
+        ['全員と対戦', '50.0%', '3.1%', '100%', '18.5%']
+      ].map(
+        ([name, ...values]) => html`
+          <lzt-table-row>
+            <lzt-table-header>${name}</lzt-table-header>
+            ${values.map(value => html`<lzt-table-cell align="end">${value}</lzt-table-cell>`)}
+          </lzt-table-row>
+        `
+      )}
     </lzt-table>
   `
 }
