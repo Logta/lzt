@@ -24,6 +24,7 @@ catalogs:
 
 overrides:
   vite@>=7.0.0 <7.3.7: 7.3.7
+  babel-plugin-jsx-dom-expressions>parse5: ^8.1.1
 
 importers:
 
@@ -1520,10 +1521,6 @@ packages:
   electron-to-chromium@1.5.515:
     resolution: {integrity: sha512-WF3ablRiaduQgpJUG2CaaZE/mE9KoJJoe7vbcZ8SgxD1eo3iSEANlgo7UOl34qFxhsFjxq+/9AISR3ySEnrdqw==}
 
-  entities@6.0.1:
-    resolution: {integrity: sha512-aN97NXWF6AWBTahfVOIrB/NShkzi5H7F9r1s9mD3cDj4Ko5f2qhhVoYMibXF7GlLveb/D2ioWay8lxI97Ven3g==}
-    engines: {node: '>=0.12'}
-
   entities@7.0.1:
     resolution: {integrity: sha512-TWrgLOFUQTH994YUyl1yT4uyavY5nNB5muff+RtWaqNVCAK408b5ZnnbNAUEWLTCpum9w6arT70i1XdQ4UeOPA==}
     engines: {node: '>=0.12'}
@@ -1791,9 +1788,6 @@ packages:
 
   parse5-parser-stream@8.1.1:
     resolution: {integrity: sha512-hMcVbbUJcQmP8rURWUdYrT1flRiBiBVjq/RYGguJpDUgIXSqdYKlE0CxthmdMWoSlBAuL5bUBa73g0pttSy7Hw==}
-
-  parse5@7.3.0:
-    resolution: {integrity: sha512-IInvU7fabl34qmi9gY8XOVxhYyMyuH2xUNpb2q8/Y+7552KlejkRvqvD19nMoUW/uQGGbqNpA6Tufu5FL5BZgw==}
 
   parse5@8.1.1:
     resolution: {integrity: sha512-EcR/6WDcU7b2N3vQSxKALCk9lXGtUMQxXio008OEMBE0kavu/7JLfBEeFPzi43nMqVDSbEn3QCK+BMCc9zO//w==}
@@ -3177,7 +3171,7 @@ snapshots:
       '@babel/plugin-syntax-jsx': 7.29.17(@babel/core@7.29.21)
       '@babel/types': 7.29.20
       html-entities: 2.3.3
-      parse5: 7.3.0
+      parse5: 8.1.1
 
   babel-preset-solid@1.9.19(@babel/core@7.29.21)(solid-js@1.9.21):
     dependencies:
@@ -3250,8 +3244,6 @@ snapshots:
   dom-accessibility-api@0.5.16: {}
 
   electron-to-chromium@1.5.515: {}
-
-  entities@6.0.1: {}
 
   entities@7.0.1: {}
 
@@ -3552,10 +3544,6 @@ snapshots:
   parse5-parser-stream@8.1.1:
     dependencies:
       parse5: 8.1.1
-
-  parse5@7.3.0:
-    dependencies:
-      entities: 6.0.1
 
   parse5@8.1.1:
     dependencies:
