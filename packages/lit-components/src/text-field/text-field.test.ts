@@ -33,6 +33,12 @@ describe('lzt-text-field', () => {
     )
   })
 
+  it('treats a number as its text, also before the first rendering', () => {
+    const field = document.createElement('lzt-text-field')
+    Object.assign(field, { value: 1 })
+    expect(field.value).toBe('1')
+  })
+
   it('is a text input for an unknown type, and for one that is not text', async () => {
     for (const type of ['nope', 'checkbox', 'file']) {
       expect(inner(await mount(`<lzt-text-field type="${type}"></lzt-text-field>`)).type).toBe('text')

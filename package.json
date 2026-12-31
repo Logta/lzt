@@ -15,7 +15,7 @@
     "lint": "oxlint --type-aware",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "typecheck": "pnpm --filter @logta/lzt typecheck && pnpm --filter @lzt/react-demo exec tsc --noEmit && pnpm --filter '@lzt/types-*' check"
+    "typecheck": "pnpm --filter @logta/lzt typecheck && pnpm --filter @lzt/react-demo exec tsc --noEmit && pnpm --filter '@lzt/types-*' check && pnpm --filter '@lzt/test-*' exec tsc"
   },
   "devDependencies": {
     "oxfmt": "^0.84.0",

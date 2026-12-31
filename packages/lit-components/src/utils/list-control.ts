@@ -52,7 +52,7 @@ export abstract class ListControlElement extends FormControlElement {
   }
 
   set value(value: string) {
-    this.currentValue = value ?? ''
+    this.currentValue = String(value ?? '')
     this.syncValue()
   }
 

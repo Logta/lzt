@@ -26,10 +26,11 @@
 
 ## TypeScript と型検査
 
-`pnpm typecheck` で、すべてのパッケージを TypeScript 7 で検査する。
+`pnpm typecheck` で、すべてのパッケージを TypeScript 7 で検査する。ビルドした型を読むパッケージがあるので、先に `pnpm build` を実行する。
 
 - `packages/lit-components/tsconfig.json`: ライブラリ本体(`src` からテスト・Storybook・`for-react.ts` を除いた範囲)を検査する。`strict` に加え、`noUnusedLocals`・`noUnusedParameters`・`noImplicitOverride`・`noFallthroughCasesInSwitch`・`noUncheckedIndexedAccess` を有効にする
-- `packages/lit-components/tsconfig.check.json`: テスト・`*.stories.ts`・`for-react.ts`・`dist-test`・`.storybook`・`vitest*.config.ts` を含めて検査する(`src/solid/v1.d.ts` は `tests/types-solid-1` で検査する)
+- `packages/lit-components/tsconfig.check.json`: テスト・`*.stories.ts`・`for-react.ts`・`dist-test`・`.storybook`・`vitest*.config.ts` を含めて検査する(`src/solid/v1.d.ts` は `tests/types-solid-1` で検査する)。`lib` はここだけ `ES2023` にする。本体は `ES2020` のままにして、新しい API が配布物に混じるのを型で防ぐ
+- `tests/test-*`・`tests/types-*`: ビルドしたライブラリを使う側として検査する
 - `any` は使わない(`typescript/no-explicit-any: error`)。外部ライブラリの型が合わないときは `unknown` と型ガードで絞る
 - 継承先のメソッドや `static styles` には `override` を付ける
 

@@ -53,6 +53,16 @@ describe('lzt-select', () => {
       expect(text(el)).toBe('pick')
     })
 
+    it('treats a number as its text, as Solid 1 and plain JavaScript may give one', async () => {
+      const form = await mount<HTMLFormElement>(
+        '<form><lzt-select name="x"><lzt-option value="1">One</lzt-option></lzt-select></form>'
+      )
+      const el = form.querySelector<Select>('lzt-select')!
+      Object.assign(el, { value: 1 })
+      await settle()
+      expect([el.value, text(el), new FormData(form).get('x')]).toEqual(['1', 'One', '1'])
+    })
+
     it('treats null and undefined as none', async () => {
       const el = await render('value="b"')
       for (const value of [null, undefined]) {

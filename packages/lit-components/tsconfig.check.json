@@ -2,6 +2,7 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "rootDir": ".",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "noUncheckedIndexedAccess": false
   },
   "include": ["src/**/*", "dist-test/**/*", ".storybook/**/*", "vitest*.config.ts"],
