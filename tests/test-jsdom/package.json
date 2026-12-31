@@ -18,6 +18,7 @@
     "@vitejs/plugin-react": "^6.4.0",
     "happy-dom": "^21.0.4",
     "jsdom": "31.3.0",
+    "typescript": "catalog:",
     "vitest": "catalog:"
   }
 }

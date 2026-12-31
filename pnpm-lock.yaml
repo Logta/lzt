@@ -182,6 +182,9 @@ importers:
       jsdom:
         specifier: 31.3.0
         version: 31.3.0
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2))
@@ -198,6 +201,9 @@ importers:
       happy-dom:
         specifier: ^21.0.4
         version: 21.0.4
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
       vite:
         specifier: 'catalog:'
         version: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)
@@ -226,6 +232,9 @@ importers:
       happy-dom:
         specifier: ^21.0.4
         version: 21.0.4
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
       vite:
         specifier: 'catalog:'
         version: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)
