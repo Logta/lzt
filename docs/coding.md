@@ -8,7 +8,7 @@
 | --- | --- | --- | --- |
 | lint | `oxlint` + `oxlint-tsgolint`(`--type-aware`) | `pnpm lint` | `.oxlintrc.json` |
 | format | `oxfmt` | `pnpm format` / `pnpm format:check` | `.oxfmtrc.json` |
-| 型検査 | TypeScript 7(`tsc`) | `pnpm typecheck` | `packages/*/tsconfig*.json` |
+| 型検査 | TypeScript 7(`tsc`) | `pnpm typecheck` | `{packages,tests}/*/tsconfig*.json` |
 
 - `oxlint` と `oxfmt` を選んだ理由: すでに Vite 8 と TypeScript 7 を使っており、Oxc 系のツールチェインで揃うため。`oxlint --type-aware` で TS7 の型情報を使った lint まで高速に回せる
 - 生成物(`tokens.css`・`internal-tokens.css`・`tailwind.css`・`panda-preset.ts`・`tokens.ts`・`dist`・`storybook-static`)は lint・format の対象から外す
@@ -29,7 +29,7 @@
 `pnpm typecheck` で、すべてのパッケージを TypeScript 7 で検査する。
 
 - `packages/lit-components/tsconfig.json`: ライブラリ本体(`src` からテスト・Storybook・`for-react.ts` を除いた範囲)を検査する。`strict` に加え、`noUnusedLocals`・`noUnusedParameters`・`noImplicitOverride`・`noFallthroughCasesInSwitch`・`noUncheckedIndexedAccess` を有効にする
-- `packages/lit-components/tsconfig.check.json`: テスト・`*.stories.ts`・`for-react.ts`・`dist-test`・`.storybook`・`vitest*.config.ts` を含めて検査する(`src/solid/v1.d.ts` は `packages/types-solid-1` で検査する)
+- `packages/lit-components/tsconfig.check.json`: テスト・`*.stories.ts`・`for-react.ts`・`dist-test`・`.storybook`・`vitest*.config.ts` を含めて検査する(`src/solid/v1.d.ts` は `tests/types-solid-1` で検査する)
 - `any` は使わない(`typescript/no-explicit-any: error`)。外部ライブラリの型が合わないときは `unknown` と型ガードで絞る
 - 継承先のメソッドや `static styles` には `override` を付ける
 

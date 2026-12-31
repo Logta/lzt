@@ -1,5 +1,6 @@
 packages:
   - packages/*
+  - tests/*
 
 catalog:
   react: 19.3.1

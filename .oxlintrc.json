@@ -19,7 +19,7 @@
   },
   "overrides": [
     {
-      "files": ["packages/types-solid-*/**"],
+      "files": ["tests/types-solid-*/**"],
       "rules": {
         "no-unassigned-vars": "off"
       }

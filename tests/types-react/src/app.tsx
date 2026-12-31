@@ -25,7 +25,7 @@ import { Textarea, type TextareaProps } from '@logta/lzt/react/textarea'
 import { Tooltip, type TooltipProps } from '@logta/lzt/react/tooltip'
 import { useRef, useState } from 'react'
 import type { Button as ButtonElement } from '@logta/lzt/wc/button'
-import type { Elements, PropName } from '../../lit-components/src/solid/props'
+import type { Elements, PropName } from '../../../packages/lit-components/src/solid/props'
 
 interface Wrappers {
   'lzt-badge': BadgeProps
