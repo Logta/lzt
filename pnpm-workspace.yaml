@@ -10,9 +10,6 @@ catalog:
 
 overrides:
   vite@>=7.0.0 <7.3.7: 7.3.7
-  # parse5 7.x にはサービス拒否の脆弱性がある。babel-plugin-jsx-dom-expressions は ^7 を
-  # 指定したままなので、8 にする。使うのは test-solid-1 のビルドだけ。上流が 8 を使えば消す。
-  babel-plugin-jsx-dom-expressions>parse5: ^8.1.1
 
 # 公開から7日経っていない版は入れない。悪意のある版が取り下げられる時間を取る。
 # 日数は mise.toml の minimum_release_age と、Dependabot の cooldown にもそろえる。
