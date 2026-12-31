@@ -32,7 +32,6 @@
 
 - Dialog を開いている間、後ろのページがホイールやキーでスクロールしていた([#130](https://github.com/Logta/lzt/issues/130))。開いている間は `<html>`(`<body>` だけに `overflow` を指定しているページでは `<body>`)に `overflow: hidden` を付け、閉じると元の指定へ戻す。アプリが同じことをしていたら、その処理は要らなくなる
 - Firefox で、`<label>` の中の Button と Switch に `click()` を呼ぶと、2回押したことになっていた([#128](https://github.com/Logta/lzt/issues/128))
-- Combobox が使う [Zag.js](https://github.com/chakra-ui/zag/blob/main/CHANGELOG.md) を 1.50.0 以上にした。無効な項目が Enter で選ばれる問題など、Zag.js 側の修正が入る
 
 ## 0.1.0-beta.3 (2026-12-27)
 

@@ -12,6 +12,10 @@ updates:
       day: "monday"
       time: "09:00"
       timezone: "Asia/Tokyo"
+    # pnpm-workspace.yaml の minimumReleaseAge(7日)にそろえる。若い版の PR は install で失敗する。
+    # 効くのは version update だけ。security update で失敗したら、版を指定して例外に足す。
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
     commit-message:
       prefix: "chore"
