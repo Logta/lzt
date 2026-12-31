@@ -2,9 +2,9 @@
 
 `@logta/lzt` の、使う側に影響する変更を書く。版の付け方は [ADR 0002](docs/adr/0002-distribution.md#版の付け方) にある。0.x の間は、壊れる変更で真ん中の数字を上げる。
 
-## 未公開
+## 0.1.0-beta.4 (2026-12-31)
 
-次の版は 0.2.0。旧い名前を消した、壊れる変更を含む。
+旧い名前を消した、壊れる変更を含む。
 
 ### 消したもの
 
@@ -27,6 +27,7 @@
 - Checkbox(`<lzt-checkbox label="同意する">`)。一部だけ選んだ状態(`indeterminate`)も出せる([#134](https://github.com/Logta/lzt/issues/134))。Switch との使い分けは [README](https://github.com/Logta/lzt/blob/main/README.md#checkbox) にある
 - Table(`<lzt-table label="論文の一覧" columns="2fr 6rem">`)。読むための表で、ソートの操作、見出しの固定、行を押す操作、今の行の表示ができる([#135](https://github.com/Logta/lzt/issues/135))。狭い画面では、セルを隠して列を減らせる([#150](https://github.com/Logta/lzt/issues/150))。使い方は [README](https://github.com/Logta/lzt/blob/main/README.md#table) にある
 - Table の行の順番を、利用者が変えられるようにする `reorderable` と `rowmove`([#136](https://github.com/Logta/lzt/issues/136))。ドラッグと、押すだけの操作の両方で動かせる。行を並べ替えるのはアプリ。使い方は [README](https://github.com/Logta/lzt/blob/main/README.md#table) にある
+- レイアウトと文字組みを揃えるためのトークン(`leading`・`weight`・`container`・`focus`・`color.on-warning`・`easing.standard`)と、Tailwind v4 の `--text-lzt-*--line-height`、Panda CSS の `textStyles`、移行ガイドの記載([#156](https://github.com/Logta/lzt/issues/156))
 
 ### 直したもの
 
