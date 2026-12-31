@@ -115,9 +115,35 @@ export const Text = fixed(
   value => html`<span style="font-size: ${value}; line-height: 1.5; white-space: nowrap;">請求書 Aa</span>`
 )
 
+export const Leading = fixed(
+  'leading',
+  value =>
+    html`<div style="max-width: 16rem; font-size: 0.875rem; line-height: ${value};">
+      見出しや本文の行間を揃えるための値。2行以上になったときの見え方を確かめる。
+    </div>`
+)
+
+export const Weight = fixed(
+  'weight',
+  value => html`<span style="font-size: 1rem; font-weight: ${value}; white-space: nowrap;">請求書 Aa</span>`
+)
+
 export const Radius = fixed('radius', value => box(`width: 6rem; height: 3rem; border-radius: ${value};`))
 
 export const ControlHeight = fixed('control', value => box(`width: 6rem; height: ${value};`))
+
+export const Container = fixed(
+  'container',
+  value => html`<div style="width: ${value}; max-width: 100%; height: 1rem; background: currentColor;"></div>`
+)
+
+export const Focus = fixed(
+  'focus',
+  value =>
+    html`<div
+      style="width: 3rem; height: 1.5rem; margin: 0.25rem; outline: ${value} solid currentColor; outline-offset: ${value};"
+    ></div>`
+)
 
 /** 影は、dark の背景の上ではほとんど見えない */
 export const Shadow = fixed(

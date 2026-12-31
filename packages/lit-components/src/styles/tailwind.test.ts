@@ -5,20 +5,28 @@ import source from './tailwind.css?raw'
 import publicTokens from './tokens.css?raw'
 
 /** The utility and CSS property that shows a token. */
-const utilities: Record<keyof typeof tokens, [utility: (name: string) => string, property: string]> = {
-  color: [name => `bg-lzt-${name}`, 'background-color'],
-  font: [name => `font-lzt-${name}`, 'font-family'],
-  space: [name => `p-lzt-${name}`, 'padding'],
-  radius: [name => `rounded-lzt-${name}`, 'border-radius'],
-  control: [name => `min-h-lzt-control-${name}`, 'min-height'],
-  text: [name => `text-lzt-${name}`, 'font-size'],
-  shadow: [name => `shadow-lzt-${name}`, 'box-shadow'],
-  duration: [name => `duration-lzt-${name}`, 'transition-duration']
+const utilities: Record<keyof typeof tokens, (name: string) => [utility: string, property: string]> = {
+  color: name => [`bg-lzt-${name}`, 'background-color'],
+  font: name => [`font-lzt-${name}`, 'font-family'],
+  space: name => [`p-lzt-${name}`, 'padding'],
+  radius: name => [`rounded-lzt-${name}`, 'border-radius'],
+  control: name => [`min-h-lzt-control-${name}`, 'min-height'],
+  container: name => [`max-w-lzt-${name}`, 'max-width'],
+  text: name => [`text-lzt-${name}`, 'font-size'],
+  leading: name => [`leading-lzt-${name}`, 'line-height'],
+  weight: name => [`font-lzt-${name}`, 'font-weight'],
+  focus: name =>
+    name === 'width'
+      ? ['outline-lzt-focus-width', 'outline-width']
+      : ['outline-offset-lzt-focus-offset', 'outline-offset'],
+  shadow: name => [`shadow-lzt-${name}`, 'box-shadow'],
+  duration: name => [`duration-lzt-${name}`, 'transition-duration'],
+  easing: name => [`ease-lzt-${name}`, 'transition-timing-function']
 }
 const all = Object.entries(tokens).flatMap(([group, members]) =>
   Object.entries(members).map(([name, token]) => {
-    const [utility, property] = utilities[group as keyof typeof tokens]
-    return { utility: utility(name), property, variable: token.name as string }
+    const [utility, property] = utilities[group as keyof typeof tokens](name)
+    return { utility, property, variable: token.name as string }
   })
 )
 
@@ -75,9 +83,16 @@ describe('tailwind.css', () => {
     expect(box('<p class="brand"><i class="bg-lzt-accent"></i></p>').backgroundColor).toBe('rgb(4, 5, 6)')
   })
 
+  it('sets line-height for text utilities according to size', () => {
+    const css = build(['text-lzt-sm', 'text-lzt-xl'])
+    const rule = (name: string) => css.match(new RegExp(`\\.${name} \\{([^}]*)\\}`))?.[1]
+    expect(rule('text-lzt-sm')).toContain('line-height: var(--tw-leading, var(--lzt-leading-normal))')
+    expect(rule('text-lzt-xl')).toContain('line-height: var(--tw-leading, var(--lzt-leading-tight))')
+  })
+
   it('leaves the utilities of the app alone', () => {
     const own = [...source.matchAll(/^\s*(--[\w-]+):/gm)].map(match => match[1])
-    expect(own.length).toBe(all.length)
+    expect(own.length).toBe(all.length + Object.keys(tokens.text).length)
     expect(own.filter(name => !/^--[a-z-]+?-lzt-/.test(name))).toEqual([])
   })
 })

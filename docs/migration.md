@@ -11,7 +11,7 @@
 | ボタンに見えるリンク | Button はリンクにならない。画面の移動は `<a>` やルーターのリンクのままにする |
 | 部品の形そのものが、アプリの特徴になっているもの | 高さ・余白・角丸は変えられない。つまみの中に値を出すスライダーなど |
 | タブ、チップ、つながった切り替えボタン | 当てはまる部品が無い。Button を並べて代わりにしない |
-| 見出し、段組みなどの配置 | [提供しない](adr/0003-delivery.md)。アプリの CSS のままにする |
+| 見出し、段組みなどの配置 | [提供しない](adr/0003-delivery.md)。アプリの CSS や既存部品のままにし、[トークンで揃える](#レイアウトと文字組み) |
 
 見た目は少し変わる。Button は高さが 32 / 40 / 48px になり、文字は `sm` で14px になる。揃えたくない画面には使わない。
 
@@ -83,6 +83,101 @@
 | Dialog の `onOpenChange={open => …}` | `onOpenChange={event => … event.detail.open}` |
 
 ラベルを横に置くときは、部品の `label` を使わず、`<label>` で外側から包む。
+
+## レイアウトと文字組み
+
+アプリの `Box`・`Stack`・`Heading`・`Text` は lzt に置き換えずにそのまま残す。lzt はレイアウトと文字組みの部品を提供せず、揃えるための値だけをトークンで渡す([理由](design/scope.md#部品))。
+
+### 新しく作るとき
+
+無理に `Box`・`Stack` を自作せず、アプリが使っている CSS の仕組みの標準の書き方に `lzt` のトークンを合わせる。
+
+| CSS の仕組み | 書き方の方針 | 例 |
+| --- | --- | --- |
+| Panda CSS | 標準の JSX パターン(`styled-system/jsx` の `Box`・`Stack`・`Center` など)を使い、`lzt.*` トークンと `textStyle` を渡す | `<Stack gap={{ base: 'lzt.sm', md: 'lzt.lg' }} maxW="lzt.container-narrow">` |
+| Tailwind v4 | レスポンシブ props を受ける `Box`・`Stack` を新設せず、クラスを直接書く | `<div class="flex flex-col gap-lzt-sm md:gap-lzt-lg max-w-lzt-narrow">` |
+| 素の HTML / CSS | `@logta/lzt/tokens.css` を読み込み、CSS 変数を参照する | `gap: var(--lzt-space-sm); max-width: var(--lzt-container-narrow);` |
+
+### 既存の `Box`・`Stack`・`Heading`・`Text` を lzt のトークンに合わせる
+
+部品の中で `` `lzt.${gap}` `` や `` `gap-lzt-${gap}` `` のように文字列を動的に組み立てると、Panda CSS や Tailwind の静的解析に拾われずスタイルが出力されない。
+
+既存のトークン名(`sm`〜`6xl` など)と呼び出し側を保ったまま揃えるには、アプリ側のトークン定義の参照先を `var(--lzt-*)` に差し替える。
+
+**Panda CSS (`panda.config.ts`)**
+
+```ts
+import { defineConfig } from '@pandacss/dev'
+import lzt from '@logta/lzt/panda-preset'
+
+export default defineConfig({
+  presets: ['@pandacss/preset-base', '@pandacss/preset-panda', lzt],
+  theme: {
+    extend: {
+      semanticTokens: {
+        // 既存のトークン名を残したまま、参照先を lzt に向ける
+        spacing: {
+          sm: { value: 'var(--lzt-space-sm)' },
+          md: { value: 'var(--lzt-space-md)' },
+          lg: { value: 'var(--lzt-space-lg)' }
+        },
+        fontSizes: {
+          sm: { value: 'var(--lzt-text-sm)' },
+          md: { value: 'var(--lzt-text-md)' },
+          xl: { value: 'var(--lzt-text-xl)' }
+        },
+        lineHeights: {
+          tight: { value: 'var(--lzt-leading-tight)' },
+          normal: { value: 'var(--lzt-leading-normal)' }
+        },
+        fontWeights: {
+          normal: { value: 'var(--lzt-weight-normal)' },
+          medium: { value: 'var(--lzt-weight-medium)' },
+          bold: { value: 'var(--lzt-weight-bold)' }
+        },
+        colors: {
+          fg: { value: { base: 'var(--lzt-color-fg)', _lztTheme: 'var(--lzt-color-fg)' } },
+          'fg-muted': { value: { base: 'var(--lzt-color-fg-muted)', _lztTheme: 'var(--lzt-color-fg-muted)' } }
+        }
+      }
+    }
+  }
+})
+```
+
+**Tailwind v4 (アプリの CSS)**
+
+```css
+@import 'tailwindcss';
+@import '@logta/lzt/tailwind.css';
+
+/* 既存のクラス名(gap-sm・text-sm・font-bold・text-fg など)を保ったまま、参照先を lzt に向ける */
+@theme inline {
+  --spacing-sm: var(--lzt-space-sm);
+  --spacing-md: var(--lzt-space-md);
+  --spacing-lg: var(--lzt-space-lg);
+  --text-sm: var(--lzt-text-sm);
+  --text-sm--line-height: var(--lzt-leading-normal);
+  --text-xl: var(--lzt-text-xl);
+  --text-xl--line-height: var(--lzt-leading-tight);
+  --font-weight-normal: var(--lzt-weight-normal);
+  --font-weight-medium: var(--lzt-weight-medium);
+  --font-weight-bold: var(--lzt-weight-bold);
+  --color-fg: var(--lzt-color-fg);
+  --color-fg-muted: var(--lzt-color-fg-muted);
+}
+```
+
+`Heading` や `Text` のように決まった段数だけの部品なら、アプリ側で静的な対応表を持つ書き方でも静的抽出を壊さない。
+
+```ts
+// Tailwind のクラスは完全な文字列で並べる(テンプレート文字列で組み立てない)
+const headingClass = {
+  1: 'text-lzt-3xl font-lzt-bold text-lzt-fg',
+  2: 'text-lzt-2xl font-lzt-bold text-lzt-fg',
+  3: 'text-lzt-xl font-lzt-bold text-lzt-fg'
+} as const
+```
 
 ## つまずきやすい所
 

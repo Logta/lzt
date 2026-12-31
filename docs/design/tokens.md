@@ -61,11 +61,15 @@ Storybook の Design/Tokens に、色・余白・文字・角丸などの一覧�
 | `bg-lzt-accent`、`text-lzt-accent`、`border-lzt-accent` | `--lzt-color-accent` |
 | `p-lzt-lg`、`gap-lzt-lg` | `--lzt-space-lg` |
 | `min-h-lzt-control-md` | `--lzt-control-md` |
+| `max-w-lzt-narrow` | `--lzt-container-narrow` |
 | `rounded-lzt-panel` | `--lzt-radius-panel` |
-| `text-lzt-sm`(行の高さは変えない) | `--lzt-text-sm` |
+| `text-lzt-sm`、`text-lzt-xl`(行の高さも付く) | `--lzt-text-sm`、`--lzt-leading-normal` / `tight` |
+| `leading-lzt-normal`、`leading-lzt-tight` | `--lzt-leading-normal`、`--lzt-leading-tight` |
+| `font-lzt-medium`、`font-lzt-bold` | `--lzt-weight-medium`、`--lzt-weight-bold` |
 | `font-lzt-mono` | `--lzt-font-mono` |
+| `outline-lzt-focus-width`、`outline-offset-lzt-focus-offset` | `--lzt-focus-width`、`--lzt-focus-offset` |
 | `shadow-lzt-panel` | `--lzt-shadow-panel` |
-| `duration-lzt-fast` | `--lzt-duration-fast` |
+| `duration-lzt-fast`、`ease-lzt-standard` | `--lzt-duration-fast`、`--lzt-easing-standard` |
 
 クラスは `--lzt-*` を直接読むので、テーマの切り替えと、アプリの色の指定に、どの要素でも追従する。
 
@@ -93,8 +97,18 @@ export default defineConfig({
 `presets` を書くと標準の preset が外れることがあるので、使うものを並べて書く。Panda 2 では、標準の2つもインストールする。Panda 1.12 と 2.8 で動くことを確かめた。preset は CSS 変数を参照するだけなので、アプリで `import '@logta/lzt/tokens.css'` も読み込む。
 
 ```ts
-css({ bg: 'lzt.surface', color: 'lzt.fg', p: 'lzt.lg', rounded: 'lzt.panel', fontSize: 'lzt.sm', minH: 'lzt.control-md' })
+css({
+  bg: 'lzt.surface',
+  color: 'lzt.fg',
+  p: 'lzt.lg',
+  rounded: 'lzt.panel',
+  textStyle: 'lzt.sm',
+  minH: 'lzt.control-md',
+  maxW: 'lzt.container-narrow'
+})
 ```
+
+文字サイズと行の高さ・太さをまとめて当てるときは `textStyle: 'lzt.xs'`〜`'lzt.5xl'`(`xs`〜`lg` は `normal`、`xl`〜`5xl` は `tight` と `bold`)を使う。個別に指定するときは `fontSize: 'lzt.sm'`・`lineHeight: 'lzt.normal'`・`fontWeight: 'lzt.medium'` を使う。フォーカス枠は `outlineWidth: 'lzt.focus-width'`・`outlineOffset: 'lzt.focus-offset'`、動きは `transitionDuration: 'lzt.fast'`・`transitionTimingFunction: 'lzt.standard'` で参照できる。
 
 テーマの切り替えには、一部だけのテーマも含めて追従する。アプリが色を変えるときは、`:root` か、`data-lzt-theme` の付いた要素で指定する。Panda は値をその要素で写すので、ほかの要素で指定しても、`lzt.*` には反映されない(部品には反映される)。
 
@@ -203,6 +217,7 @@ css({ bg: 'lzt.surface', color: 'lzt.fg', p: 'lzt.lg', rounded: 'lzt.panel', fon
 | `--lzt-color-success` | 成功 | `#15803d` | `#4ade80` | `success` のボタン |
 | `--lzt-color-on-success` | `success` の上の文字 | `#ffffff` | `#111827` | `solid` + `success` のボタン |
 | `--lzt-color-warning` | 注意 | `#b45309` | `#fbbf24` | `warning` の Badge |
+| `--lzt-color-on-warning` | `warning` の上の文字 | `#ffffff` | `#111827` | まだ無い |
 | `--lzt-color-focus` | フォーカスの表示 | `#2563eb` | `#60a5fa` | 部品のフォーカス |
 
 `border` は飾りの線で、コントラストの下限を満たさない。部品の輪郭を見分けるのに枠線が必要な場合は `border-strong` を使う。Select の枠は、設計し直すとき([#66](https://github.com/Logta/lzt/issues/66))に見直す。
@@ -245,6 +260,14 @@ light と dark で同じ値を使う。アプリが値を変えても、部品�
 | `--lzt-control-md` | 2.5rem (40px) | 標準の部品の高さの最小値 |
 | `--lzt-control-lg` | 3rem (48px) | 大きい部品の高さの最小値 |
 
+### コンテンツ幅
+
+| トークン | 値 | 用途 |
+| --- | --- | --- |
+| `--lzt-container-narrow` | 32rem (512px) | フォーム、標準のダイアログ |
+| `--lzt-container-prose` | 48rem (768px) | 本文、広いダイアログ |
+| `--lzt-container-wide` | 64rem (1024px) | 画面全体のコンテナ |
+
 ### 文字サイズ
 
 | トークン | 値 | 用途 |
@@ -259,12 +282,30 @@ light と dark で同じ値を使う。アプリが値を変えても、部品�
 | `--lzt-text-4xl` | 2.25rem (36px) | 目立たせる数値や見出し |
 | `--lzt-text-5xl` | 3rem (48px) | 最も大きい数値や見出し |
 
+### 行の高さ・文字の太さ
+
+| トークン | 値 | 用途 |
+| --- | --- | --- |
+| `--lzt-leading-tight` | 1.25 | 見出し |
+| `--lzt-leading-normal` | 1.5 | 本文、部品 |
+| `--lzt-weight-normal` | 400 | 本文 |
+| `--lzt-weight-medium` | 500 | ラベル、ボタン、表の見出し |
+| `--lzt-weight-bold` | 700 | 見出し、強調 |
+
+### フォーカス枠
+
+| トークン | 値 | 用途 |
+| --- | --- | --- |
+| `--lzt-focus-width` | 2px | フォーカス枠の太さ |
+| `--lzt-focus-offset` | 2px | フォーカス枠と要素の隙間 |
+
 ### 影・動き
 
 | トークン | 値 | 用途 |
 | --- | --- | --- |
 | `--lzt-shadow-panel` | `0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1)` | 重なって浮く面(Select の一覧など) |
 | `--lzt-duration-fast` | 150ms | 色や枠の切り替え |
+| `--lzt-easing-standard` | `cubic-bezier(0.4, 0, 0.2, 1)` | 動きの加減速 |
 
 ## 文字色と背景色のペア
 
@@ -293,6 +334,7 @@ light と dark で同じ値を使う。アプリが値を変えても、部品�
 | `on-success` | `success` | 4.5 | 5.02 | 10.18 |
 | `warning` | `bg` | 4.5 | 5.02 | 10.63 |
 | `warning` | `surface` | 4.5 | 4.81 | 8.79 |
+| `on-warning` | `warning` | 4.5 | 5.02 | 10.63 |
 | `focus` | `bg` | 3 | 5.17 | 6.98 |
 | `focus` | `surface` | 3 | 4.95 | 5.77 |
 | `focus` | `surface-strong` | 3 | 4.17 | 4.05 |
