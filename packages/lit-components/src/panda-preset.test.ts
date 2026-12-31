@@ -19,4 +19,16 @@ describe('panda-preset', () => {
     expect(preset.conditions.extend.lztTheme).toBe('[data-lzt-theme] &')
     for (const { value } of Object.values(semanticTokens.colors.lzt)) expect(value._lztTheme).toBe(value.base)
   })
+
+  it('defines textStyles for every text size with lineHeight and fontWeight', () => {
+    const { textStyles } = preset.theme.extend
+    const sizes = Object.keys(tokens.text)
+    expect(Object.keys(textStyles.lzt)).toEqual(sizes)
+    for (const size of sizes) {
+      const style = textStyles.lzt[size as keyof typeof textStyles.lzt].value
+      expect(style.fontSize).toBe(`lzt.${size}`)
+      expect(['lzt.tight', 'lzt.normal']).toContain(style.lineHeight)
+      expect(['lzt.normal', 'lzt.bold']).toContain(style.fontWeight)
+    }
+  })
 })

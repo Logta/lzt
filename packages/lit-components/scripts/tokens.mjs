@@ -19,6 +19,8 @@ const toCss = {
   color: value => value,
   dimension: ({ value, unit }) => `${value}${unit}`,
   duration: ({ value, unit }) => `${value}${unit}`,
+  number: value => String(value),
+  fontWeight: value => String(value),
   fontFamily: value =>
     [value]
       .flat()
@@ -191,16 +193,28 @@ const quote = text => `'${text.replaceAll('\\', '\\\\').replaceAll("'", "\\'")}'
 // tokens.css は inherit のトークンを宣言しないので、参照する側に書く
 const reference = ({ group, name, value }) => `var(--lzt-${group}-${name}${value === 'inherit' ? ', inherit' : ''})`
 
-/** 仕組みごとの、トークンの種類に当たる名前。control は、ほかの寸法と混ざらないように名前へ残す。 */
+/** 見出し向けの大きい文字サイズ。行の高さは tight、Panda の textStyles は bold にする。 */
+const headingTextSizes = new Set(['xl', '2xl', '3xl', '4xl', '5xl'])
+const leadingForText = name => (headingTextSizes.has(name) ? 'tight' : 'normal')
+
+/** 仕組みごとの、トークンの種類に当たる名前。control と container と focus は、ほかの寸法と混ざらないように名前へ残す。 */
 const tailwindNames = {
   color: 'color-lzt',
   font: 'font-lzt',
   space: 'spacing-lzt',
   radius: 'radius-lzt',
   control: 'spacing-lzt-control',
+  container: 'container-lzt',
   text: 'text-lzt',
+  leading: 'leading-lzt',
+  weight: 'font-weight-lzt',
   shadow: 'shadow-lzt',
-  duration: 'transition-duration-lzt'
+  duration: 'transition-duration-lzt',
+  easing: 'ease-lzt'
+}
+const tailwindFocusNames = {
+  width: 'outline-width-lzt-focus-width',
+  offset: 'outline-offset-lzt-focus-offset'
 }
 const pandaNames = {
   color: 'colors',
@@ -208,9 +222,17 @@ const pandaNames = {
   space: 'spacing',
   radius: 'radii',
   control: 'sizes',
+  container: 'sizes',
   text: 'fontSizes',
+  leading: 'lineHeights',
+  weight: 'fontWeights',
   shadow: 'shadows',
-  duration: 'durations'
+  duration: 'durations',
+  easing: 'easings'
+}
+const pandaFocusNames = {
+  width: 'borderWidths',
+  offset: 'spacing'
 }
 const nameIn = (names, group) =>
   names[group] ??
@@ -219,9 +241,16 @@ const nameIn = (names, group) =>
   })()
 
 function tailwind() {
-  const lines = publicTokens.map(
-    token => `  --${nameIn(tailwindNames, token.group)}-${token.name}: ${reference(token)};`
-  )
+  const lines = publicTokens.flatMap(token => {
+    if (token.group === 'focus') {
+      return [`  --${nameIn(tailwindFocusNames, token.name)}: ${reference(token)};`]
+    }
+    const line = `  --${nameIn(tailwindNames, token.group)}-${token.name}: ${reference(token)};`
+    if (token.group === 'text') {
+      return [line, `  --text-lzt-${token.name}--line-height: var(--lzt-leading-${leadingForText(token.name)});`]
+    }
+    return [line]
+  })
   return `/* ${notice} */
 
 /* アプリの指定が、@layer base の中でも優先されるように、いちばん弱い層に置く */
@@ -235,14 +264,30 @@ ${lines.join('\n')}
 }
 
 function panda() {
-  const groups = Object.entries(Object.groupBy(publicTokens, token => token.group)).map(([group, members]) => {
-    const lines = members.map(token => {
-      const value = quote(reference(token))
-      const values = group === 'color' || group === 'font' ? `base: ${value}, _lztTheme: ${value}` : `base: ${value}`
-      return `            ${quote(group === 'control' ? `control-${token.name}` : token.name)}: { value: { ${values} } }`
+  const categories = new Map()
+  for (const token of publicTokens) {
+    const category = token.group === 'focus' ? nameIn(pandaFocusNames, token.name) : nameIn(pandaNames, token.group)
+    const tokenKey =
+      token.group === 'control' || token.group === 'container' || token.group === 'focus'
+        ? `${token.group}-${token.name}`
+        : token.name
+    const value = quote(reference(token))
+    const values =
+      token.group === 'color' || token.group === 'font' ? `base: ${value}, _lztTheme: ${value}` : `base: ${value}`
+    const entry = `            ${quote(tokenKey)}: { value: { ${values} } }`
+    if (!categories.has(category)) categories.set(category, [])
+    categories.get(category).push(entry)
+  }
+  const groups = [...categories].map(
+    ([category, lines]) => `        ${category}: {\n          lzt: {\n${lines.join(',\n')}\n          }\n        }`
+  )
+  const textStyleLines = publicTokens
+    .filter(token => token.group === 'text')
+    .map(token => {
+      const leading = leadingForText(token.name)
+      const weight = headingTextSizes.has(token.name) ? 'bold' : 'normal'
+      return `          ${quote(token.name)}: { value: { fontSize: ${quote(`lzt.${token.name}`)}, lineHeight: ${quote(`lzt.${leading}`)}, fontWeight: ${quote(`lzt.${weight}`)} } }`
     })
-    return `        ${nameIn(pandaNames, group)}: {\n          lzt: {\n${lines.join(',\n')}\n          }\n        }`
-  })
   return `// ${notice}
 
 /**
@@ -258,6 +303,11 @@ const preset = {
     extend: {
       semanticTokens: {
 ${groups.join(',\n')}
+      },
+      textStyles: {
+        lzt: {
+${textStyleLines.join(',\n')}
+        }
       }
     }
   }

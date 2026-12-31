@@ -19,6 +19,7 @@
   --lzt-color-success: #15803d;
   --lzt-color-on-success: #ffffff;
   --lzt-color-warning: #b45309;
+  --lzt-color-on-warning: #ffffff;
   --lzt-color-focus: #2563eb;
   --lzt-font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   --lzt-space-xxs: 0.25rem;
@@ -38,6 +39,9 @@
   --lzt-control-sm: 2rem;
   --lzt-control-md: 2.5rem;
   --lzt-control-lg: 3rem;
+  --lzt-container-narrow: 32rem;
+  --lzt-container-prose: 48rem;
+  --lzt-container-wide: 64rem;
   --lzt-text-xs: 0.75rem;
   --lzt-text-sm: 0.875rem;
   --lzt-text-md: 1rem;
@@ -47,8 +51,16 @@
   --lzt-text-3xl: 1.875rem;
   --lzt-text-4xl: 2.25rem;
   --lzt-text-5xl: 3rem;
+  --lzt-leading-tight: 1.25;
+  --lzt-leading-normal: 1.5;
+  --lzt-weight-normal: 400;
+  --lzt-weight-medium: 500;
+  --lzt-weight-bold: 700;
+  --lzt-focus-width: 2px;
+  --lzt-focus-offset: 2px;
   --lzt-shadow-panel: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
   --lzt-duration-fast: 150ms;
+  --lzt-easing-standard: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* light / dark の色。使う要素の color-scheme で決まるので、:root に1度だけ宣言する */
@@ -70,6 +82,7 @@
     --lzt-color-success: light-dark(#15803d, #4ade80);
     --lzt-color-on-success: light-dark(#ffffff, #111827);
     --lzt-color-warning: light-dark(#b45309, #fbbf24);
+    --lzt-color-on-warning: light-dark(#ffffff, #111827);
     --lzt-color-focus: light-dark(#2563eb, #60a5fa);
   }
 }

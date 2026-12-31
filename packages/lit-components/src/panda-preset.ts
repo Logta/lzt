@@ -30,6 +30,7 @@ const preset = {
             'success': { value: { base: 'var(--lzt-color-success)', _lztTheme: 'var(--lzt-color-success)' } },
             'on-success': { value: { base: 'var(--lzt-color-on-success)', _lztTheme: 'var(--lzt-color-on-success)' } },
             'warning': { value: { base: 'var(--lzt-color-warning)', _lztTheme: 'var(--lzt-color-warning)' } },
+            'on-warning': { value: { base: 'var(--lzt-color-on-warning)', _lztTheme: 'var(--lzt-color-on-warning)' } },
             'focus': { value: { base: 'var(--lzt-color-focus)', _lztTheme: 'var(--lzt-color-focus)' } }
           }
         },
@@ -51,7 +52,8 @@ const preset = {
             '3xl': { value: { base: 'var(--lzt-space-3xl)' } },
             '4xl': { value: { base: 'var(--lzt-space-4xl)' } },
             '5xl': { value: { base: 'var(--lzt-space-5xl)' } },
-            '6xl': { value: { base: 'var(--lzt-space-6xl)' } }
+            '6xl': { value: { base: 'var(--lzt-space-6xl)' } },
+            'focus-offset': { value: { base: 'var(--lzt-focus-offset)' } }
           }
         },
         radii: {
@@ -65,7 +67,10 @@ const preset = {
           lzt: {
             'control-sm': { value: { base: 'var(--lzt-control-sm)' } },
             'control-md': { value: { base: 'var(--lzt-control-md)' } },
-            'control-lg': { value: { base: 'var(--lzt-control-lg)' } }
+            'control-lg': { value: { base: 'var(--lzt-control-lg)' } },
+            'container-narrow': { value: { base: 'var(--lzt-container-narrow)' } },
+            'container-prose': { value: { base: 'var(--lzt-container-prose)' } },
+            'container-wide': { value: { base: 'var(--lzt-container-wide)' } }
           }
         },
         fontSizes: {
@@ -81,6 +86,24 @@ const preset = {
             '5xl': { value: { base: 'var(--lzt-text-5xl)' } }
           }
         },
+        lineHeights: {
+          lzt: {
+            'tight': { value: { base: 'var(--lzt-leading-tight)' } },
+            'normal': { value: { base: 'var(--lzt-leading-normal)' } }
+          }
+        },
+        fontWeights: {
+          lzt: {
+            'normal': { value: { base: 'var(--lzt-weight-normal)' } },
+            'medium': { value: { base: 'var(--lzt-weight-medium)' } },
+            'bold': { value: { base: 'var(--lzt-weight-bold)' } }
+          }
+        },
+        borderWidths: {
+          lzt: {
+            'focus-width': { value: { base: 'var(--lzt-focus-width)' } }
+          }
+        },
         shadows: {
           lzt: {
             'panel': { value: { base: 'var(--lzt-shadow-panel)' } }
@@ -90,6 +113,24 @@ const preset = {
           lzt: {
             'fast': { value: { base: 'var(--lzt-duration-fast)' } }
           }
+        },
+        easings: {
+          lzt: {
+            'standard': { value: { base: 'var(--lzt-easing-standard)' } }
+          }
+        }
+      },
+      textStyles: {
+        lzt: {
+          'xs': { value: { fontSize: 'lzt.xs', lineHeight: 'lzt.normal', fontWeight: 'lzt.normal' } },
+          'sm': { value: { fontSize: 'lzt.sm', lineHeight: 'lzt.normal', fontWeight: 'lzt.normal' } },
+          'md': { value: { fontSize: 'lzt.md', lineHeight: 'lzt.normal', fontWeight: 'lzt.normal' } },
+          'lg': { value: { fontSize: 'lzt.lg', lineHeight: 'lzt.normal', fontWeight: 'lzt.normal' } },
+          'xl': { value: { fontSize: 'lzt.xl', lineHeight: 'lzt.tight', fontWeight: 'lzt.bold' } },
+          '2xl': { value: { fontSize: 'lzt.2xl', lineHeight: 'lzt.tight', fontWeight: 'lzt.bold' } },
+          '3xl': { value: { fontSize: 'lzt.3xl', lineHeight: 'lzt.tight', fontWeight: 'lzt.bold' } },
+          '4xl': { value: { fontSize: 'lzt.4xl', lineHeight: 'lzt.tight', fontWeight: 'lzt.bold' } },
+          '5xl': { value: { fontSize: 'lzt.5xl', lineHeight: 'lzt.tight', fontWeight: 'lzt.bold' } }
         }
       }
     }

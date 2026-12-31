@@ -19,6 +19,7 @@ export const tokens = {
     success: { name: '--lzt-color-success', light: '#15803d', dark: '#4ade80' },
     'on-success': { name: '--lzt-color-on-success', light: '#ffffff', dark: '#111827' },
     warning: { name: '--lzt-color-warning', light: '#b45309', dark: '#fbbf24' },
+    'on-warning': { name: '--lzt-color-on-warning', light: '#ffffff', dark: '#111827' },
     focus: { name: '--lzt-color-focus', light: '#2563eb', dark: '#60a5fa' }
   },
   font: {
@@ -48,6 +49,11 @@ export const tokens = {
     md: { name: '--lzt-control-md', value: '2.5rem' },
     lg: { name: '--lzt-control-lg', value: '3rem' }
   },
+  container: {
+    narrow: { name: '--lzt-container-narrow', value: '32rem' },
+    prose: { name: '--lzt-container-prose', value: '48rem' },
+    wide: { name: '--lzt-container-wide', value: '64rem' }
+  },
   text: {
     xs: { name: '--lzt-text-xs', value: '0.75rem' },
     sm: { name: '--lzt-text-sm', value: '0.875rem' },
@@ -59,11 +65,27 @@ export const tokens = {
     '4xl': { name: '--lzt-text-4xl', value: '2.25rem' },
     '5xl': { name: '--lzt-text-5xl', value: '3rem' }
   },
+  leading: {
+    tight: { name: '--lzt-leading-tight', value: '1.25' },
+    normal: { name: '--lzt-leading-normal', value: '1.5' }
+  },
+  weight: {
+    normal: { name: '--lzt-weight-normal', value: '400' },
+    medium: { name: '--lzt-weight-medium', value: '500' },
+    bold: { name: '--lzt-weight-bold', value: '700' }
+  },
+  focus: {
+    width: { name: '--lzt-focus-width', value: '2px' },
+    offset: { name: '--lzt-focus-offset', value: '2px' }
+  },
   shadow: {
     panel: { name: '--lzt-shadow-panel', value: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1)' }
   },
   duration: {
     fast: { name: '--lzt-duration-fast', value: '150ms' }
+  },
+  easing: {
+    standard: { name: '--lzt-easing-standard', value: 'cubic-bezier(0.4, 0, 0.2, 1)' }
   }
 } as const
 
