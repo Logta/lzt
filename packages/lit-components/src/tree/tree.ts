@@ -10,7 +10,8 @@ export type ItemPressEvent = CustomEvent<{ value: string }>
 /** How long the letters of a search belong together. */
 const searchTime = 500
 
-const itemsIn = (parent: Element) => [...parent.children].filter(child => child instanceof TreeItem)
+const itemsIn = (parent: Element) =>
+  [...parent.children].filter(child => child instanceof TreeItem).filter(item => !item.hidden)
 
 /** ツリーの項目。子の項目は、そのまま中に置く。 */
 @customElement('lzt-tree-item')
@@ -46,6 +47,15 @@ export class TreeItem extends BaseElement {
     super.connectedCallback()
     // Where it is in the tree
     this.requestUpdate()
+  }
+
+  static override get observedAttributes() {
+    return [...super.observedAttributes, 'hidden']
+  }
+
+  override attributeChangedCallback(name: string, old: string | null, value: string | null) {
+    super.attributeChangedCallback(name, old, value)
+    if (name === 'hidden') this.sync()
   }
 
   private get row() {
@@ -129,6 +139,8 @@ export class Tree extends BaseElement {
   // The one that had the focus last
   private active?: TreeItem
 
+  private isSyncing = false
+
   private search = { text: '', time: 0 }
 
   constructor() {
@@ -156,8 +168,17 @@ export class Tree extends BaseElement {
     return walk(this)
   }
 
-  /** @internal Keeps exactly one item in the order of the Tab key. */
+  /** @internal Keeps exactly one item in the order of the Tab key. Once for all items that change together. */
   sync() {
+    if (this.isSyncing) return
+    this.isSyncing = true
+    queueMicrotask(() => {
+      this.isSyncing = false
+      this.updateReachable()
+    })
+  }
+
+  private updateReachable() {
     const { shown } = this
     const reachable = shown.find(item => item === this.active) ?? shown.find(item => item.current) ?? shown[0]
     for (const item of this.querySelectorAll('lzt-tree-item')) item.setReachable(item === reachable)
@@ -200,6 +221,7 @@ export class Tree extends BaseElement {
     const { shown } = this
     const index = shown.indexOf(item)
     const isOpen = item.expandable && item.open
+    const isMirrored = getComputedStyle(this).direction === 'rtl'
     switch (key) {
       case 'ArrowDown':
         return shown[index + 1] ?? null
@@ -209,11 +231,11 @@ export class Tree extends BaseElement {
         return shown[0] ?? null
       case 'End':
         return shown[shown.length - 1] ?? null
-      case 'ArrowRight':
+      case isMirrored ? 'ArrowLeft' : 'ArrowRight':
         if (isOpen) return itemsIn(item)[0] ?? null
         if (item.expandable) item.toggle()
         return null
-      case 'ArrowLeft':
+      case isMirrored ? 'ArrowRight' : 'ArrowLeft':
         if (!isOpen) return item.parentElement instanceof TreeItem ? item.parentElement : null
         item.toggle()
         return null

@@ -218,6 +218,11 @@ describe('an app that is tested without a browser', () => {
     )
     fireEvent.keyDown(host.shadowRoot!.querySelector('[role=separator]')!, { key: 'ArrowRight' })
     expect(onChange).toHaveBeenCalledWith(32)
+    fireEvent.click(host.shadowRoot!.querySelector('[role=separator]')!)
+    fireEvent.click(
+      [...host.shadowRoot!.querySelectorAll('button')].find(button => button.textContent?.trim() === '大きく')!
+    )
+    expect(onChange).toHaveBeenLastCalledWith(37)
   })
 
   it('renders a closed dialog again', async () => {

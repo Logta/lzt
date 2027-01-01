@@ -133,4 +133,76 @@ describe('lzt-split', () => {
     const [x, y] = center(handle(host))
     expect(host.shadowRoot!.elementFromPoint(x + 3, y)).toBe(handle(host))
   })
+
+  const menu = (host: Element) => host.shadowRoot!.querySelector<HTMLElement>('[popover]')!
+  const isOpen = (host: Element) => menu(host).matches(':popover-open')
+  const button = (host: Element, text: string) =>
+    [...menu(host).querySelectorAll('button')].find(({ textContent }) => textContent.trim() === text)!
+
+  it('can be moved by presses only, without dragging', async () => {
+    const host = await mount<Split>(page())
+    const seen = record(host)
+    await userEvent.click(handle(host))
+    expect([isOpen(host), menu(host).ariaLabel]).toEqual([true, 'ファイル一覧の幅'])
+    expect(await axeViolations(host)).toEqual([])
+    for (const text of ['大きく', '大きく', '小さく', '最大', '最小']) await userEvent.click(button(host, text))
+    expect(seen.filter(entry => entry.startsWith('change'))).toEqual([
+      'change 30',
+      'change 35',
+      'change 30',
+      'change 60',
+      'change 10'
+    ])
+    expect([isOpen(host), menu(host).querySelector('[role=status]')!.textContent]).toEqual([true, '10%'])
+  })
+
+  it('keeps the focus on a button that has come to the end', async () => {
+    const host = await mount<Split>(page())
+    const seen = record(host)
+    await userEvent.click(handle(host))
+    await userEvent.click(button(host, '最小'))
+    await userEvent.keyboard('{Enter}')
+    expect(seen).toEqual(['input 10', 'change 10'])
+    expect([button(host, '最小').ariaDisabled, button(host, '大きく').ariaDisabled]).toEqual(['true', null])
+    expect(host.shadowRoot!.activeElement).toBe(button(host, '最小'))
+  })
+
+  it('closes the buttons with Escape, Tab, a press elsewhere and another one on the handle', async () => {
+    const host = await mount<Split>(page())
+    const ends: [string, () => Promise<void>][] = [
+      ['Escape', () => userEvent.keyboard('{Escape}')],
+      ['Tab', () => userEvent.keyboard('{Shift>}{Tab}{/Shift}')],
+      ['elsewhere', () => userEvent.click(host.querySelector('[slot=end]')!, { position: { x: 5, y: 5 } })],
+      ['handle', () => userEvent.click(handle(host), { position: { x: 0, y: 5 } })]
+    ]
+    for (const [name, end] of ends) {
+      await userEvent.click(handle(host), { position: { x: 0, y: 200 } })
+      expect(isOpen(host), name).toBe(true)
+      await end()
+      expect(isOpen(host), name).toBe(false)
+    }
+  })
+
+  it('gives the focus back to the handle', async () => {
+    const host = await mount<Split>(page())
+    await userEvent.click(handle(host))
+    await userEvent.keyboard('{Escape}')
+    expect(host.shadowRoot!.activeElement).toBe(handle(host))
+  })
+
+  it('does not show the buttons after dragging, and keeps them in the window', async () => {
+    const host = await mount<Split>(page('orientation="vertical"'))
+    const [x, y] = center(handle(host))
+    await commands.mouse('move', x, y)
+    await commands.mouse('down')
+    await commands.mouse('move', x, y + 40)
+    await commands.mouse('up')
+    await settle()
+    expect(isOpen(host)).toBe(false)
+
+    await userEvent.click(handle(host), { position: { x: 1, y: 0 } })
+    const { left, top, right, bottom } = menu(host).getBoundingClientRect()
+    expect(Math.min(left, top)).toBeGreaterThanOrEqual(0)
+    expect([right <= innerWidth, bottom <= innerHeight]).toEqual([true, true])
+  })
 })

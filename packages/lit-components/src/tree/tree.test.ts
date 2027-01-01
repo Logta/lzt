@@ -1,8 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { axeViolations, mount, settle } from '../test/utils'
-import './tree'
-import type { ItemPressEvent, Tree, TreeItem } from './tree'
+import { TreeItem, type ItemPressEvent, type Tree } from './tree'
 
 const files = `
   <lzt-tree label="ファイル">
@@ -154,5 +153,55 @@ describe('lzt-tree', () => {
     const rows = ['styles', 'styles/print.css'].map(value => row(host, value).getBoundingClientRect())
     expect(rows[0].left).toBe(rows[1].left)
     expect(Math.min(...rows.map(({ height }) => height))).toBeGreaterThanOrEqual(24)
+  })
+
+  it('skips hidden items', async () => {
+    const host = await mount<Tree>(files)
+    item(host, 'styles/print.css').hidden = true
+    item(host, 'assets').focus()
+    const walk = []
+    for (const key of ['{ArrowDown}', '{ArrowRight}', '{ArrowUp}', 'p']) {
+      await userEvent.keyboard(key)
+      walk.push(focused())
+    }
+    expect(walk).toEqual(['styles', 'styles/slides.css', 'styles', 'styles'])
+    item(host, 'styles').hidden = true
+    item(host, 'assets').focus()
+    await userEvent.keyboard('{ArrowDown}')
+    expect(focused()).toBe('index.html')
+  })
+
+  it('can be reached when the first item is hidden, also later', async () => {
+    const host = await mount<Tree>(
+      '<lzt-tree label="x"><lzt-tree-item value="a" label="a" hidden></lzt-tree-item><lzt-tree-item value="b" label="b"></lzt-tree-item></lzt-tree>'
+    )
+    expect(reachable(host)).toEqual(['b'])
+    item(host, 'a').hidden = false
+    await settle()
+    expect(reachable(host)).toEqual(['a'])
+    item(host, 'a').hidden = true
+    await settle()
+    expect(reachable(host)).toEqual(['b'])
+  })
+
+  it('goes through its items a few times to show them, not once for each', async () => {
+    const visits = vi.spyOn(TreeItem.prototype, 'setReachable')
+    const count = 200
+    const host = await mount<Tree>(
+      `<lzt-tree label="x">${Array.from({ length: count }, (_, i) => `<lzt-tree-item value="${i}" label="${i}"></lzt-tree-item>`).join('')}</lzt-tree>`
+    )
+    const { length } = visits.mock.calls
+    visits.mockRestore()
+    expect(length).toBeLessThanOrEqual(count * 5)
+    expect(reachable(host)).toEqual(['0'])
+  })
+
+  it('opens and closes the other way in a right-to-left page', async () => {
+    const page = await mount(`<div dir="rtl">${files}</div>`)
+    const host = page.querySelector('lzt-tree')!
+    const seen = record(host)
+    item(host, 'assets').focus()
+    await userEvent.keyboard('{ArrowLeft}{ArrowRight}')
+    expect(seen).toEqual(['open assets', 'close assets'])
   })
 })

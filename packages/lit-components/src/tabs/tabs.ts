@@ -30,13 +30,27 @@ export class Tab extends BaseElement {
     this.setAttribute('role', 'tab')
   }
 
+  static override get observedAttributes() {
+    return [...super.observedAttributes, 'hidden']
+  }
+
+  override attributeChangedCallback(name: string, old: string | null, value: string | null) {
+    super.attributeChangedCallback(name, old, value)
+    if (name === 'hidden') this.closest('lzt-tabs')?.requestSync()
+  }
+
+  /** @internal */
+  isCloseMark(node: EventTarget) {
+    return node === this.renderRoot.querySelector('.close')
+  }
+
   protected override updated(changed: PropertyValues<this>) {
     if (changed.has('closable')) {
       if (this.closable) this.setAttribute('aria-keyshortcuts', 'Delete')
       else this.removeAttribute('aria-keyshortcuts')
     }
     // The framework can set it after the tab is in the page
-    if (changed.has('value')) this.closest('lzt-tabs')?.sync()
+    if (changed.has('value')) this.closest('lzt-tabs')?.requestSync()
   }
 
   // What is in a tab is not told to assistive technology, so the mark is only for the pointer. The key is for everyone
@@ -74,7 +88,7 @@ export class Tabs extends BaseElement {
   @property()
   value = ''
 
-  // Closed with the key: when the app removes it, the focus would be lost
+  // It had the focus when the user asked to close it. When the app takes it away, the focus would be lost
   private closing?: Tab
 
   constructor() {
@@ -82,6 +96,7 @@ export class Tabs extends BaseElement {
     this.addEventListener('click', this.handleClick)
     this.addEventListener('auxclick', this.handleAuxclick)
     this.addEventListener('keydown', this.handleKeydown)
+    this.addEventListener('focusout', this.handleFocusout)
   }
 
   override connectedCallback() {
@@ -101,19 +116,33 @@ export class Tabs extends BaseElement {
     if (changed.has('value')) this.sync()
   }
 
-  /** @internal */
-  sync() {
+  private isSyncing = false
+
+  /** @internal Once for all tabs that change together, and after the app has also changed the value. */
+  requestSync() {
+    if (this.isSyncing) return
+    this.isSyncing = true
+    queueMicrotask(() => {
+      this.isSyncing = false
+      this.sync()
+    })
+  }
+
+  private sync() {
     const { tabs } = this
     const selected = tabs.find(tab => tab.value === this.value)
-    const reachable = selected ?? tabs[0]
+    const reachable = selected && !selected.hidden ? selected : tabs.find(tab => !tab.hidden)
     for (const tab of tabs) {
       tab.setAttribute('aria-selected', `${tab === selected}`)
       tab.tabIndex = tab === reachable ? 0 : -1
     }
     if (selected) this.reveal(selected)
-    if (this.closing && !this.closing.isConnected) {
+    const { closing } = this
+    if (closing && (!closing.isConnected || closing.hidden)) {
       this.closing = undefined
-      if (!document.activeElement || document.activeElement === document.body) reachable?.focus()
+      const active = document.activeElement
+      // The browser takes the focus from a hidden element only later
+      if (!active || active === document.body || active === closing) reachable?.focus()
     }
   }
 
@@ -135,6 +164,7 @@ export class Tabs extends BaseElement {
 
   private close(tab: Tab) {
     const { value } = tab
+    this.closing = tab.matches(':focus') ? tab : undefined
     this.dispatchEvent(new CustomEvent('tabclose', { detail: { value }, bubbles: true }) satisfies TabCloseEvent)
   }
 
@@ -145,8 +175,7 @@ export class Tabs extends BaseElement {
   private handleClick = (event: MouseEvent) => {
     const tab = this.tabOf(event)
     if (!tab) return
-    const isClose = event.composedPath().some(node => node instanceof Element && node.matches('.close'))
-    if (isClose && tab.closable) this.close(tab)
+    if (event.composedPath().some(node => tab.isCloseMark(node))) this.close(tab)
     else this.select(tab)
   }
 
@@ -155,15 +184,23 @@ export class Tabs extends BaseElement {
     if (event.button === 1 && tab?.closable) this.close(tab)
   }
 
+  // The app did not close it, and the user left it for no other element. What opens a dialog has one, and a window
+  // that loses the focus gives it back. Not at once: a browser can send this for an element that is being removed
+  private handleFocusout = (event: FocusEvent) => {
+    if (event.relatedTarget || !document.hasFocus()) return
+    queueMicrotask(() => {
+      if (this.closing?.isConnected && !this.closing.hidden) this.closing = undefined
+    })
+  }
+
   private handleKeydown = (event: KeyboardEvent) => {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
-    const { tabs } = this
+    const tabs = this.tabs.filter(tab => !tab.hidden)
     const index = tabs.indexOf(event.target as Tab)
     const tab = tabs[index]
     if (!tab) return
     if (event.key === 'Delete') {
       if (!tab.closable) return
-      this.closing = tab
       this.close(tab)
     } else {
       const forward = getComputedStyle(this).direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight'

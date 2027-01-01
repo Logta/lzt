@@ -10,9 +10,9 @@ export interface SplitProps extends Omit<React.HTMLAttributes<SplitElement>, 'on
   value?: number
   min?: number
   max?: number
-  /** 境目を動かしている間に呼ばれる。値は `event.currentTarget.value` */
+  /** 境目を動かしている間に呼ばれる。値は `event.currentTarget.value`。中の部品のものも届くので、`event.target === event.currentTarget` で見分ける */
   onInput?: (event: SplitEvent) => void
-  /** 動かし終えると呼ばれる */
+  /** 動かし終えると呼ばれる。中の部品のものも届く */
   onChange?: (event: SplitEvent) => void
 }
 

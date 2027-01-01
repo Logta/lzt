@@ -150,7 +150,7 @@ Button の既定は `variant="outline" tone="neutral"` にする。何も指定�
 - `bubbles: true` にする。バブルしないと、`onClick` / `onInput` などの書き方では届かない版がある
 - 独自イベントは `composed: false` にする。部品はホスト要素から出すので、アプリには届く
 - 中のネイティブの `change` は Shadow DOM の外に出ない。値を持つ部品は、ホストから出し直す。`input` はそのまま外に出るので、二重に出さない
-- バブルするので、入れ子にした部品(Dialog の中の Select など)の `openchange` は外側にも届く。受ける側は `event.target === event.currentTarget` で見分ける
+- バブルするので、入れ子にした部品(Dialog の中の Select など)の `openchange` は外側にも届く。受ける側は `event.target === event.currentTarget` で見分ける。中にアプリの中身を入れる Split では、`input` と `change` も同じ
 - 取り消しは、ネイティブのイベントの `preventDefault()` に任せる。独自イベントは、起きた後の通知だけに使う(`sortchange` は、アプリへの依頼なので例外)
 
 - `itempress` は `click` と分けた。Tree の項目は入れ子なので、`click` を項目で受けると、中の項目を押しても外側の項目に届く

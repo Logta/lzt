@@ -141,4 +141,75 @@ describe('lzt-tabs', () => {
     const { width, height } = closeMark(tabsOf(host)[0])!.getBoundingClientRect()
     expect(Math.min(width, height)).toBeGreaterThanOrEqual(24)
   })
+
+  it('takes only its own mark for closing, not a class of the app', async () => {
+    const page = await mount(`<div class="close">${files}</div>`)
+    const host = page.querySelector('lzt-tabs')!
+    const seen = record(host)
+    const [first] = tabsOf(host)
+    first.innerHTML = '<span class="close">index.html</span>'
+    await userEvent.click(first.querySelector('span')!)
+    expect(seen).toEqual(['change a'])
+  })
+
+  it('skips hidden tabs', async () => {
+    const host = await mount<Tabs>(files)
+    const seen = record(host)
+    tabsOf(host)[2].hidden = true
+    tabsOf(host)[1].focus()
+    await userEvent.keyboard('{ArrowRight}{End}')
+    expect(seen).toEqual(['change a', 'change b'])
+  })
+
+  it('can be reached when the first or the selected tab is hidden', async () => {
+    const host = await mount<Tabs>(files)
+    tabsOf(host)[1].hidden = true
+    await settle()
+    expect([selected(host), reachable(host)]).toEqual([['b'], ['a']])
+    tabsOf(host)[0].hidden = true
+    await settle()
+    expect(reachable(host)).toEqual(['c'])
+    tabsOf(host)[1].hidden = false
+    await settle()
+    expect(reachable(host)).toEqual(['b'])
+  })
+
+  it.each(['remove', 'hide'])('keeps the focus in the tabs when a press on the mark makes the app %s it', async way => {
+    const host = await mount<Tabs>(files)
+    host.addEventListener('tabclose', () => {
+      if (way === 'hide') tabsOf(host)[1].hidden = true
+      else tabsOf(host)[1].remove()
+      host.value = 'c'
+    })
+    await userEvent.click(closeMark(tabsOf(host)[1])!)
+    await settle()
+    expect((document.activeElement as HTMLElement).textContent).toBe('slides.js')
+  })
+
+  it('leaves the focus alone when a tab goes away later, after the app did not close it', async () => {
+    const page = await mount(`<div>${files}<p style="margin-top: 50px">blank</p></div>`)
+    const host = page.querySelector('lzt-tabs')!
+    await userEvent.click(closeMark(tabsOf(host)[1])!)
+    await userEvent.click(page.querySelector('p')!)
+    expect(document.activeElement).toBe(document.body)
+    tabsOf(host)[1].remove()
+    await settle()
+    expect(document.activeElement).toBe(document.body)
+  })
+
+  it('keeps the focus after the app asked in a dialog first', async () => {
+    const page = await mount(`<div>${files}<dialog><button>ok</button></dialog></div>`)
+    const host = page.querySelector('lzt-tabs')!
+    const dialog = page.querySelector('dialog')!
+    host.addEventListener('tabclose', () => dialog.showModal())
+    dialog.querySelector('button')!.addEventListener('click', () => {
+      dialog.close()
+      tabsOf(host)[1].remove()
+      host.value = 'c'
+    })
+    await userEvent.click(closeMark(tabsOf(host)[1])!)
+    await userEvent.click(dialog.querySelector('button')!)
+    await settle()
+    expect((document.activeElement as HTMLElement).textContent).toBe('slides.js')
+  })
 })

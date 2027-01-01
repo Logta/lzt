@@ -75,7 +75,68 @@
   outline: 2px solid var(--_color-focus);
 }
 
+/* 境目を押すと出る、ドラッグの代わりのボタン */
+#menu {
+  position: fixed;
+  flex-wrap: wrap;
+  align-items: center;
+  max-width: calc(100vw - 2 * var(--_space-sm));
+  margin: 0;
+  padding: var(--_space-xxs);
+  border: 1px solid var(--_color-border);
+  border-radius: var(--_radius-ui);
+  background-color: var(--_color-bg);
+  color: var(--_color-fg);
+  font-size: var(--_text-sm);
+  line-height: 1.5;
+  box-shadow: var(--_shadow-panel);
+}
+
+#menu:popover-open {
+  display: flex;
+}
+
+#menu button {
+  min-height: var(--_control-sm);
+  padding: var(--_space-xxs) var(--_space-sm);
+  border: 0;
+  border-radius: var(--_radius-ui);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+#menu button:hover {
+  background-color: var(--_color-item-hover);
+}
+
+#menu button:focus-visible {
+  outline: 2px solid var(--_color-focus);
+  outline-offset: -2px;
+}
+
+#menu button[aria-disabled='true'] {
+  background: none;
+  color: var(--_color-fg-muted);
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+/* 桁が変わっても、ボタンの並びを揺らさない */
+[role='status'] {
+  min-width: 2.5rem;
+  padding-inline: var(--_space-xs);
+  color: var(--_color-fg-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
 @media (forced-colors: active) {
+  #menu button[aria-disabled='true'] {
+    color: GrayText;
+  }
+
   #handle {
     background-color: CanvasText;
     forced-color-adjust: none;
