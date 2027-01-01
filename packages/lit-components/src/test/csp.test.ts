@@ -11,7 +11,10 @@ import '../icon/icon'
 import '../select/select'
 import '../slider/slider'
 import '../switch/switch'
+import '../split/split'
 import '../table/table'
+import '../tabs/tabs'
+import '../tree/tree'
 import '../text-field/text-field'
 import '../textarea/textarea'
 import '../tooltip/tooltip'
@@ -92,6 +95,20 @@ describe('with a content security policy that forbids inline styles', () => {
     expect(violations).toEqual([])
     root.querySelector('lzt-dialog')!.open = false
     await settle()
+  })
+
+  it('places the panes of a split and the items of a tree, and shows the selected tab', async () => {
+    const root = await show(`
+      <lzt-split label="幅" value="25" style="height: 200px">
+        <lzt-tree slot="start" label="ファイル">
+          <lzt-tree-item label="styles" expandable open><lzt-tree-item label="a.css"></lzt-tree-item></lzt-tree-item>
+        </lzt-tree>
+        <lzt-tabs slot="end" label="開いているファイル" value="a"><lzt-tab value="a" closable>a.css</lzt-tab></lzt-tabs>
+      </lzt-split>`)
+    const width = (name: string) => root.querySelector(`[slot=${name}]`)!.getBoundingClientRect().width
+    expect(width('end') / width('start')).toBeCloseTo(3, 1)
+    const [parent, child] = [...root.querySelectorAll('lzt-tree-item')].map(item => part(item, '.label'))
+    expect(child.getBoundingClientRect().left).toBeGreaterThan(parent.getBoundingClientRect().left)
   })
 
   it('lets the rows of a table be moved, with a header of two rows', async () => {

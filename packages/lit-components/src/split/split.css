@@ -1,0 +1,88 @@
+/* Split styles */
+
+:host {
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+
+:host([hidden]) {
+  display: none !important;
+}
+
+#panes {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, var(--start)) auto minmax(0, var(--end));
+  height: 100%;
+}
+
+#panes.vertical {
+  grid-template: minmax(0, var(--start)) auto minmax(0, var(--end)) / minmax(0, 1fr);
+}
+
+/* 中身は領域いっぱいに広げる。はみ出す分のスクロールは、アプリが中身の側で決める */
+.pane {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  overflow: hidden;
+}
+
+/* 見た目は細い線のまま、つかめる範囲を左右(上下)に広げる */
+#handle {
+  position: relative;
+  z-index: 1;
+  width: 1px;
+  background-color: var(--_color-border);
+  cursor: col-resize;
+  touch-action: none;
+}
+
+#handle::after {
+  content: '';
+  position: absolute;
+  inset: 0 -4px;
+}
+
+.vertical > #handle {
+  width: auto;
+  height: 1px;
+  cursor: row-resize;
+}
+
+.vertical > #handle::after {
+  inset: -4px 0;
+}
+
+/* 指では、細い線をつかめない */
+@media (any-pointer: coarse) {
+  #handle::after {
+    inset: 0 -12px;
+  }
+
+  .vertical > #handle::after {
+    inset: -12px 0;
+  }
+}
+
+#handle:hover,
+#handle:active {
+  background-color: var(--_color-accent);
+  outline: 1px solid var(--_color-accent);
+}
+
+#handle:focus-visible {
+  outline: 2px solid var(--_color-focus);
+}
+
+@media (forced-colors: active) {
+  #handle {
+    background-color: CanvasText;
+    forced-color-adjust: none;
+  }
+
+  #handle:is(:hover, :active, :focus-visible) {
+    background-color: Highlight;
+    outline-color: Highlight;
+  }
+}

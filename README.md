@@ -310,7 +310,7 @@ pnpm add https://github.com/Logta/lzt/releases/download/v0.1.0-beta.3/logta-lzt-
 
 ### 読み込み
 
-アプリでは、使う部品だけを `@logta/lzt/wc/部品名` か `@logta/lzt/react/部品名` から読み込みます。すべてをまとめて読み込む入口はありません。読み込んだ時点でタグを登録するので、まとめた入口では、使わない部品までアプリに残るためです。部品名は `button` / `text-field` / `textarea` / `select` / `combobox` / `option` / `switch` / `slider` / `dialog` / `tooltip` / `badge` / `card` / `icon` / `checkbox` / `table` です。
+アプリでは、使う部品だけを `@logta/lzt/wc/部品名` か `@logta/lzt/react/部品名` から読み込みます。すべてをまとめて読み込む入口はありません。読み込んだ時点でタグを登録するので、まとめた入口では、使わない部品までアプリに残るためです。部品名は `button` / `text-field` / `textarea` / `select` / `combobox` / `option` / `switch` / `slider` / `dialog` / `tooltip` / `badge` / `card` / `icon` / `checkbox` / `table` / `tabs` / `tree` / `split` です。
 
 読み込みを忘れた `<lzt-*>` は、エラーを出さずに中身だけが表示されます。`lzt-option` は、`wc/select` か `wc/combobox` を読み込めば使えます。
 
@@ -389,7 +389,7 @@ const ref = useRef<ButtonElement>(null);
 
 Vitest や Jest と Testing Library の、普段の設定で動きます。happy-dom でも同じです。部品の中身は Shadow DOM にあるので、書き方が2つ変わります。
 
-- `getByRole` は中のボタンや入力欄を見つけられません(Table の `row`・`columnheader`・`rowheader`・`cell` は見つけられます)。文言か要素の名前で部品を探し、値の入力は中の `#control` に送ります
+- `getByRole` は中のボタンや入力欄を見つけられません(Table の `row`・`columnheader`・`rowheader`・`cell` と、Tabs の `tab` は見つけられます)。文言か要素の名前で部品を探し、値の入力は中の `#control` に送ります
 - 部品の描画は非同期です。中身を見る前に `updateComplete` を待ちます
 
 ```tsx
@@ -686,7 +686,7 @@ confirm.addEventListener('openchange', event => {
 
 大きさと色は、周りの文字に合わせます。大きく見せるときは `font-size` を付けます。
 
-使える名前: `activity`、`arrow-left`、`arrow-left-to-line`、`arrow-up-down`、`bird`、`bookmark`、`chart-column`、`check`、`chevron-down`、`chevron-right`、`chevron-up`、`copy`、`corner-down-right`、`disc-3`、`divide`、`external-link`、`house`、`magnet`、`mic`、`mic-off`、`minus`、`moon`、`mouse-pointer`、`pause`、`pen-line`、`play`、`plus`、`refresh-cw`、`rotate-ccw`、`rotate-cw`、`save`、`search`、`settings`、`square`、`step-forward`、`sun`、`trash`、`user`、`user-plus`、`users`、`volume-2`、`volume-x`、`vote`、`x`、`zap`
+使える名前: `activity`、`arrow-left`、`arrow-left-to-line`、`arrow-up-down`、`bird`、`bookmark`、`chart-column`、`check`、`chevron-down`、`chevron-right`、`chevron-up`、`copy`、`corner-down-right`、`disc-3`、`divide`、`external-link`、`file`、`folder`、`folder-open`、`folder-plus`、`house`、`magnet`、`mic`、`mic-off`、`minus`、`moon`、`mouse-pointer`、`pause`、`pen-line`、`play`、`plus`、`refresh-cw`、`rotate-ccw`、`rotate-cw`、`save`、`search`、`settings`、`square`、`step-forward`、`sun`、`trash`、`user`、`user-plus`、`users`、`volume-2`、`volume-x`、`vote`、`x`、`zap`
 
 図形は [Lucide](https://lucide.dev/) のもので、部品に含めて配っています。アプリに Lucide を入れる必要はありません。一覧に無い図形は、`<svg slot="prefix" aria-hidden="true">` のように直接置けます。足す基準は [対象範囲](docs/design/scope.md#部品) にあります。
 
@@ -818,6 +818,90 @@ Card は、読み上げに意味を伝えません。一覧にするときは、
 **高さ:** `height` か `max-height` を決めると、表の中でスクロールし、見出しが上に残ります。決めなければ行の数だけ伸び、ページをスクロールしても見出しは残りません。
 
 画面の外の行は、ブラウザが描画を省きます。ページ内検索は、すべての行に届きます。1,000行くらいまでを目安にし、それより多いときはページを分けてください。空のときの表示、絞り込み、行の選択、列幅の変更はありません。
+
+### Tabs
+
+同じ場所の中身を切り替えるタブの並びです。
+
+```html
+<lzt-tabs label="開いているファイル" value="index.html">
+  <lzt-tab value="index.html" closable>index.html</lzt-tab>
+  <lzt-tab value="slides.css" closable>slides.css</lzt-tab>
+</lzt-tabs>
+```
+
+`lzt-tabs` と `lzt-tab` は、`@logta/lzt/wc/tabs` か `@logta/lzt/react/tabs`(`Tabs`・`Tab`)からまとめて読み込みます。
+
+| 要素 | 名前 | 動き |
+| --- | --- | --- |
+| `lzt-tabs` | `label` | 並びの名前。画面には出さず、読み上げに使う。必ず付ける |
+| | `value` | 選んでいるタブの値 |
+| `lzt-tab` | `value` | このタブを表す値 |
+| | `closable` | 利用者が閉じられるようにする。「×」が出る |
+
+**イベント(`lzt-tabs` から出る):**
+
+- `change`: 利用者がタブを選んだときに発火。値は `event.currentTarget.value`
+- `tabclose`: 「×」か中ボタンを押すか、Delete キーを押したときに発火。`event.detail.value`。**部品はタブを取り除かず、`value` も変えないので、アプリが両方を変えます**
+
+中身は部品に含みません。アプリが `value` に合わせて出し、`role="tabpanel"` と `aria-labelledby`(タブの `id`)を付けます。収まらないタブは横にスクロールし、選んだタブが見える位置まで動きます。
+
+**キーボード操作:** `←` / `→` / `Home` / `End` で移動し、移動した先を選びます。Delete で閉じます。
+
+### Tree
+
+入れ子の一覧です。フォルダーとファイルのように、開閉しながらたどるものに使います。
+
+```html
+<lzt-tree label="ファイル">
+  <lzt-tree-item value="styles" label="styles" expandable open>
+    <lzt-tree-item value="styles/slides.css" label="slides.css" current></lzt-tree-item>
+  </lzt-tree-item>
+  <lzt-tree-item value="index.html" label="index.html"></lzt-tree-item>
+</lzt-tree>
+```
+
+`lzt-tree` と `lzt-tree-item` は、`@logta/lzt/wc/tree` か `@logta/lzt/react/tree`(`Tree`・`TreeItem`)からまとめて読み込みます。
+
+| 要素 | 名前 | 動き |
+| --- | --- | --- |
+| `lzt-tree` | `label` | 一覧の名前。画面には出さず、読み上げに使う。必ず付ける |
+| `lzt-tree-item` | `value` | この項目を表す値 |
+| | `label` | 項目の文言 |
+| | `expandable` | 子を持てる。押すと開閉する。子を後から読み込むときは、子が無いうちから付ける |
+| | `open` | 子を見せているか |
+| | `current` | 今の項目。背景と左端の線で示し、読み上げにも伝える。部品は書き換えない |
+| | `prefix` の slot | 文言の前のアイコン |
+
+**イベント:**
+
+- `itempress`: 開閉しない項目を押したときに、`lzt-tree` から発火。`event.detail.value`。今の項目を押しても出る
+- `openchange`: 利用者が開閉した後に、その項目から発火。`event.detail.open`。外側の項目と `lzt-tree` にも届くので、どの項目かは `event.target` で見分ける
+
+**キーボード操作:** `↑` / `↓` / `Home` / `End` で移動し、`→` で開くか子へ、`←` で閉じるか親へ移ります。Enter / Space で押し、文字を打つとその文字で始まる項目へ移ります。
+
+複数の選択、項目の移動、項目の中のボタンはありません。
+
+### Split
+
+2つの領域に分け、境目を動かせるようにします。
+
+```html
+<lzt-split label="ファイル一覧の幅" value="25" min="10" max="60" style="height: 30rem">
+  <div slot="start">一覧</div>
+  <div slot="end">本文</div>
+</lzt-split>
+```
+
+- `label`: 境目の名前。何の大きさが変わるかを書く。画面には出さず、読み上げに使う。必ず付ける
+- `orientation`: `'horizontal' | 'vertical'` - 領域を並べる向き。左右か上下 (デフォルト: `'horizontal'`)
+- `value` / `min` / `max`: `start` の大きさと、その下限・上限。全体に対する百分率 (デフォルト: `50` / `10` / `90`)
+- `start` / `end` の slot: 領域の中身を1つずつ入れる。中身は領域いっぱいに広がる。スクロールさせるには、中身に `overflow: auto` を付ける
+- `input` は動かしている間、`change` は動かし終えたときに発火。値は `event.currentTarget.value`
+
+高さは置いた場所いっぱいに広がるので、`lzt-split` か親の高さを決めます。3つ以上に分けるときは入れ子にします。大きさの保存はアプリがします。
+
+境目にフォーカスして、矢印キーで 2% ずつ、Home / End で端まで動かせます。
 
 ### TextField・Textarea・Switch・Slider
 

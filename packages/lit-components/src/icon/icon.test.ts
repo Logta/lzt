@@ -31,7 +31,7 @@ describe('lzt-icon', () => {
       )
     })
     expect(drawn.map(icon => icon.getAttribute('name'))).toEqual([...iconNames])
-    expect(new Set([...page.children].map(icon => drawing(icon)!.innerHTML)).size).toBe(45)
+    expect(new Set([...page.children].map(icon => drawing(icon)!.innerHTML)).size).toBe(49)
   })
 
   it('draws nothing for a name it does not know, and says so once', async () => {

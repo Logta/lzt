@@ -2,6 +2,15 @@
 
 `@logta/lzt` の、使う側に影響する変更を書く。版の付け方は [ADR 0002](docs/adr/0002-distribution.md#版の付け方) にある。0.x の間は、壊れる変更で真ん中の数字を上げる。
 
+## 未公開
+
+### 加えたもの
+
+- Tabs(`<lzt-tabs label="開いているファイル">`)。閉じられるタブも作れる。使い方は [README](https://github.com/Logta/lzt/blob/main/README.md#tabs) にある
+- Tree(`<lzt-tree label="ファイル">`)。開閉しながらたどる、入れ子の一覧。使い方は [README](https://github.com/Logta/lzt/blob/main/README.md#tree) にある
+- Split(`<lzt-split label="一覧の幅">`)。2つの領域に分け、境目をドラッグとキーボードで動かせる。使い方は [README](https://github.com/Logta/lzt/blob/main/README.md#split) にある
+- Icon に `file`・`folder`・`folder-open`・`folder-plus`
+
 ## 0.1.0-beta.4 (2026-12-31)
 
 旧い名前を消した、壊れる変更を含む。
