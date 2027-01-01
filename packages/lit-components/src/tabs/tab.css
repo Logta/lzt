@@ -1,0 +1,92 @@
+/* Tab styles */
+
+:host {
+  flex: none;
+  outline: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+:host([hidden]) {
+  display: none !important;
+}
+
+/* 下の線は選択中だけに出す。文字の色だけには頼らない */
+.text,
+.close {
+  color: var(--_color-fg-muted);
+}
+
+:host {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.text {
+  display: flex;
+  align-items: center;
+  gap: var(--_space-xs);
+  min-height: var(--_control-sm);
+  padding-inline: var(--_space-md);
+  font-size: var(--_text-sm);
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.text:has(+ .close) {
+  padding-inline-end: var(--_space-xxs);
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-inline-end: var(--_space-xxs);
+  border-radius: var(--_radius-ui);
+}
+
+.close:hover {
+  background-color: var(--_color-item-hover);
+  color: var(--_color-fg);
+}
+
+svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+:host(:hover) .text,
+:host([aria-selected='true']) .text {
+  color: var(--_color-fg);
+}
+
+/* 枠は中の要素に描く。:host では内部のトークンを参照できない */
+.text::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-bottom: 2px solid transparent;
+  pointer-events: none;
+}
+
+:host([aria-selected='true']) .text::after {
+  border-color: var(--_color-accent);
+}
+
+:host(:focus-visible) .text::after {
+  outline: 2px solid var(--_color-focus);
+  outline-offset: -2px;
+}
+
+@media (forced-colors: active) {
+  :host([aria-selected='true']) .text::after {
+    border-color: Highlight;
+  }
+
+  :host(:not([aria-selected='true'])) .text::after {
+    border-color: Canvas;
+  }
+}

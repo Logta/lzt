@@ -10,11 +10,14 @@ import type { Icon } from '@logta/lzt/wc/icon'
 import type { Option } from '@logta/lzt/wc/option'
 import type { Select } from '@logta/lzt/wc/select'
 import type { Slider } from '@logta/lzt/wc/slider'
+import type { Split } from '@logta/lzt/wc/split'
 import type { Switch } from '@logta/lzt/wc/switch'
 import type { RowMoveEvent, SortChangeEvent, Table, TableCell, TableHeader, TableRow } from '@logta/lzt/wc/table'
+import type { Tab, TabCloseEvent, Tabs } from '@logta/lzt/wc/tabs'
 import type { TextField } from '@logta/lzt/wc/text-field'
 import type { Textarea } from '@logta/lzt/wc/textarea'
 import type { Tooltip } from '@logta/lzt/wc/tooltip'
+import type { ItemPressEvent, Tree, TreeItem } from '@logta/lzt/wc/tree'
 
 export interface Elements {
   'lzt-badge': Badge
@@ -27,14 +30,19 @@ export interface Elements {
   'lzt-option': Option
   'lzt-select': Select
   'lzt-slider': Slider
+  'lzt-split': Split
   'lzt-switch': Switch
+  'lzt-tab': Tab
   'lzt-table': Table
   'lzt-table-cell': TableCell
   'lzt-table-header': TableHeader
   'lzt-table-row': TableRow
+  'lzt-tabs': Tabs
   'lzt-text-field': TextField
   'lzt-textarea': Textarea
   'lzt-tooltip': Tooltip
+  'lzt-tree': Tree
+  'lzt-tree-item': TreeItem
 }
 
 type Same<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false
@@ -63,11 +71,15 @@ export type Value<T> = undefined | (string extends T ? T | number : number exten
 
 export type OpenChangeEvent = CustomEvent<{ open: boolean }>
 /** `openchange` を出す部品。 */
-export type Opens<E, Props> = E extends { open: boolean } ? Props : unknown
-export type { RowMoveEvent, SortChangeEvent }
+export type Opens<E, Props> = E extends { open: boolean } | Tree ? Props : unknown
+export type { ItemPressEvent, RowMoveEvent, SortChangeEvent, TabCloseEvent }
 /** `sortchange` を出す部品。 */
 export type Sorts<E, Props> = E extends TableHeader ? Props : unknown
 /** `rowmove` を出す部品。 */
 export type Reorders<E, Props> = E extends Table ? Props : unknown
+/** `tabclose` を出す部品。 */
+export type Closes<E, Props> = E extends Tabs ? Props : unknown
+/** `itempress` を出す部品。 */
+export type Presses<E, Props> = E extends Tree ? Props : unknown
 /** フォームの外に置いても、`form` の id で結び付けられる部品。 */
 export type InForm<E, Props> = E extends { name: string; checkValidity(): boolean } | Button ? Props : unknown

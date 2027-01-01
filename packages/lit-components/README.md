@@ -2,7 +2,7 @@
 
 Lit で作った Web Components の部品集です。React、Solid 1.9 / 2、素の HTML で同じ部品を使えます。
 
-- 部品: Button、TextField、Textarea、Select、Combobox、Switch、Checkbox、Slider、Dialog、Tooltip、Badge、Card、Icon、Table
+- 部品: Button、TextField、Textarea、Select、Combobox、Switch、Checkbox、Slider、Dialog、Tooltip、Badge、Card、Icon、Table、Tabs、Tree、Split
 - 色と書体は CSS 変数で変えられ、light / dark に対応しています
 - 必要な部品だけを読み込みます
 

@@ -86,6 +86,27 @@ export const works = () => (
         <lzt-table-cell align="end">x</lzt-table-cell>
       </lzt-table-row>
     </lzt-table>
+    <lzt-tabs
+      label="x"
+      value={text()}
+      onChange={event => setText(event.currentTarget.value)}
+      onTabClose={event => setText(event.detail.value)}
+    >
+      <lzt-tab value="a" closable>
+        x
+      </lzt-tab>
+    </lzt-tabs>
+    <lzt-tree
+      label="x"
+      onItemPress={event => setText(event.detail.value)}
+      onOpenChange={event => setOn(event.detail.open)}
+    >
+      <lzt-tree-item value="a" label="x" expandable open={on()} current></lzt-tree-item>
+    </lzt-tree>
+    <lzt-split label="x" orientation="vertical" value={25} min={10} max="60">
+      <div slot="start">x</div>
+      <div slot="end">x</div>
+    </lzt-split>
     <lzt-tooltip>
       <lzt-badge tone="warning">x</lzt-badge>
       <span slot="content">x</span>
@@ -108,6 +129,10 @@ export const fails = () => (
     <lzt-table onSortChange={() => {}}></lzt-table>
     {/* @ts-expect-error 表だけのイベント */}
     <lzt-table-row onRowMove={() => {}}></lzt-table-row>
+    {/* @ts-expect-error 並びだけのイベント */}
+    <lzt-tab onTabClose={() => {}}></lzt-tab>
+    {/* @ts-expect-error ツリーだけのイベント */}
+    <lzt-tree-item onItemPress={() => {}}></lzt-tree-item>
     {/* @ts-expect-error 値の書き間違い */}
     <lzt-button variant="sold">x</lzt-button>
     {/* @ts-expect-error Badge だけの値 */}

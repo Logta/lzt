@@ -1,0 +1,12 @@
+/* Tabs styles */
+
+/* 収まらないタブは、並びの中で横にスクロールする */
+:host {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+:host([hidden]) {
+  display: none !important;
+}

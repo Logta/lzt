@@ -11,11 +11,14 @@ import { Icon } from '@logta/lzt/react/icon'
 import { Option } from '@logta/lzt/react/option'
 import { Select } from '@logta/lzt/react/select'
 import { Slider } from '@logta/lzt/react/slider'
+import { Split } from '@logta/lzt/react/split'
 import { Switch } from '@logta/lzt/react/switch'
 import { Table, TableCell, TableHeader, TableRow } from '@logta/lzt/react/table'
+import { Tab, Tabs } from '@logta/lzt/react/tabs'
 import { TextField } from '@logta/lzt/react/text-field'
 import { Textarea } from '@logta/lzt/react/textarea'
 import { Tooltip } from '@logta/lzt/react/tooltip'
+import { Tree, TreeItem } from '@logta/lzt/react/tree'
 
 type Element = HTMLElement & { updateComplete: Promise<boolean>; value?: string }
 
@@ -162,6 +165,64 @@ describe('an app that is tested without a browser', () => {
     })
     fireEvent.click([...host.shadowRoot!.querySelectorAll('button')].find(button => button.textContent === '上へ')!)
     expect(onRowMove.mock.calls).toEqual([[{ from: 1, to: 0 }]])
+  })
+
+  it('finds the tabs by their role, and tells which one was chosen or closed', async () => {
+    const onChange = vi.fn()
+    const onTabClose = vi.fn()
+    await show(
+      <Tabs
+        label="ファイル"
+        value="a"
+        onChange={event => onChange(event.currentTarget.value)}
+        onTabClose={event => onTabClose(event.detail.value)}
+      >
+        <Tab value="a" closable>
+          index.html
+        </Tab>
+        <Tab value="b">slides.css</Tab>
+      </Tabs>
+    )
+    expect(screen.getByRole('tab', { selected: true }).textContent).toBe('index.html')
+    fireEvent.click(screen.getByRole('tab', { name: 'slides.css' }))
+    fireEvent.keyDown(screen.getByRole('tab', { name: 'index.html' }), { key: 'Delete' })
+    expect([onChange.mock.calls, onTabClose.mock.calls]).toEqual([[['b']], [['a']]])
+  })
+
+  it('tells which item of a tree was pressed or opened', async () => {
+    const onItemPress = vi.fn()
+    const onOpenChange = vi.fn()
+    const { host } = await show(
+      <Tree
+        label="ファイル"
+        onItemPress={event => onItemPress(event.detail.value)}
+        onOpenChange={event => onOpenChange(event.detail.open)}
+      >
+        <TreeItem value="styles" label="styles" expandable open>
+          <TreeItem value="styles/a.css" label="a.css" />
+        </TreeItem>
+      </Tree>
+    )
+    fireEvent.click(host.querySelector('lzt-tree-item lzt-tree-item')!)
+    fireEvent.click(host.querySelector('lzt-tree-item')!)
+    expect([onItemPress.mock.calls, onOpenChange.mock.calls]).toEqual([[['styles/a.css']], [[false]]])
+  })
+
+  it('moves the handle of a split with the keys', async () => {
+    const onChange = vi.fn()
+    const { host } = await show(
+      <Split label="幅" value={30} onChange={event => onChange(event.currentTarget.value)}>
+        <div slot="start">a</div>
+        <div slot="end">b</div>
+      </Split>
+    )
+    fireEvent.keyDown(host.shadowRoot!.querySelector('[role=separator]')!, { key: 'ArrowRight' })
+    expect(onChange).toHaveBeenCalledWith(32)
+    fireEvent.click(host.shadowRoot!.querySelector('[role=separator]')!)
+    fireEvent.click(
+      [...host.shadowRoot!.querySelectorAll('button')].find(button => button.textContent?.trim() === '大きく')!
+    )
+    expect(onChange).toHaveBeenLastCalledWith(37)
   })
 
   it('renders a closed dialog again', async () => {

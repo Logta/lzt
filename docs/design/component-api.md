@@ -41,8 +41,11 @@ select.addEventListener('change', event => { console.log(event.currentTarget.val
 | `label` / `help` / `error` | 入力部品の見出し・補足・エラー文 | 文字列 | 空文字列 |
 | `align` | 中身を寄せる向き(Table のセル) | `start` / `center` / `end` | `start` |
 | `sort` | この列での行の順(Table の見出し。`aria-sort` と同じ) | `none` / `ascending` / `descending` | 指定なし(並べ替えられない) |
-| `current` | 今いる所(Table の行。`aria-current` と同じ) | 真偽値 | `false` |
+| `current` | 今いる所(Table の行と Tree の項目。`aria-current` と同じ) | 真偽値 | `false` |
 | `reorderable` | 利用者が行の順番を変えられる(Table) | 真偽値 | `false` |
+| `closable` | 利用者が閉じられる(Tab) | 真偽値 | `false` |
+| `expandable` | 子を持ち、開閉できる(Tree の項目) | 真偽値 | `false` |
+| `orientation` | 並べる向き(Split) | `horizontal` / `vertical` | `horizontal` |
 | `placeholder` | 未入力・未選択のときの表示 | 文字列 | 空文字列 |
 
 - 形と意味は分ける。`variant="danger"` のように、1つの属性に両方を持たせない
@@ -98,6 +101,7 @@ Button の既定は `variant="outline" tone="neutral"` にする。何も指定�
 - 利用者が操作したら、部品が自分で `value` や `open` を更新し、その後でイベントを出す
 - アプリがプロパティを変えたときは、イベントを出さない
 - アプリは、必要なら値を入れ直す。入れ直さなくても、部品は動き続ける
+- `tabclose` も、閉じるのをアプリに頼むだけにする。保存の確認などで、閉じないことがある
 - **例外は、Table の `sort` と行の順番。** 部品は書き換えず、`sortchange` と `rowmove` でアプリに頼む。行はアプリのものなので、部品が先に印だけを変えたり、行を動かしたりすると、アプリの持つ順と食い違う
 
 ### `disabled` と `loading`
@@ -123,6 +127,8 @@ Button の既定は `variant="outline" tone="neutral"` にする。何も指定�
 | `openchange` | 利用者の操作で開閉した後 | `CustomEvent` | `event.detail.open` |
 | `sortchange` | Table の見出しを押したとき。値はまだ変わっていない | `CustomEvent` | `event.detail.sort`(次の向き) |
 | `rowmove` | Table の行を、利用者が動かし終えたとき。行はまだ動いていない | `CustomEvent` | `event.detail.from` と `event.detail.to`(動かす行を除いた並びでの位置) |
+| `tabclose` | Tab を、利用者が閉じようとしたとき。タブはまだ残っている | `CustomEvent` | `event.detail.value` |
+| `itempress` | Tree の開閉しない項目を押したとき | `CustomEvent` | `event.detail.value` |
 
 `click`・`input`・`change` は、3つの版すべてで `onClick`・`onInput`・`onChange` と書ける。独自イベントは、版ごとに書き方が変わる。
 
@@ -144,8 +150,10 @@ Button の既定は `variant="outline" tone="neutral"` にする。何も指定�
 - `bubbles: true` にする。バブルしないと、`onClick` / `onInput` などの書き方では届かない版がある
 - 独自イベントは `composed: false` にする。部品はホスト要素から出すので、アプリには届く
 - 中のネイティブの `change` は Shadow DOM の外に出ない。値を持つ部品は、ホストから出し直す。`input` はそのまま外に出るので、二重に出さない
-- バブルするので、入れ子にした部品(Dialog の中の Select など)の `openchange` は外側にも届く。受ける側は `event.target === event.currentTarget` で見分ける
+- バブルするので、入れ子にした部品(Dialog の中の Select など)の `openchange` は外側にも届く。受ける側は `event.target === event.currentTarget` で見分ける。中にアプリの中身を入れる Split では、`input` と `change` も同じ
 - 取り消しは、ネイティブのイベントの `preventDefault()` に任せる。独自イベントは、起きた後の通知だけに使う(`sortchange` は、アプリへの依頼なので例外)
+
+- `itempress` は `click` と分けた。Tree の項目は入れ子なので、`click` を項目で受けると、中の項目を押しても外側の項目に届く
 
 ## 差し込み
 

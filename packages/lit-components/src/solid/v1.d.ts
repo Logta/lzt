@@ -3,15 +3,19 @@
 // `readonly={…}` と書いても黙って無視されるので、`prop:readOnly` だけを許す
 import type { JSX } from 'solid-js'
 import type {
+  Closes,
   Elements,
   InForm,
+  ItemPressEvent,
   OpenChangeEvent,
   Opens,
+  Presses,
   PropName,
   Reorders,
   RowMoveEvent,
   SortChangeEvent,
   Sorts,
+  TabCloseEvent,
   Value
 } from './props.js'
 
@@ -36,6 +40,20 @@ type Attributes<E> = JSX.HTMLAttributes<E> & {
     {
       onRowMove?: JSX.EventHandlerUnion<E, RowMoveEvent>
       'on:rowmove'?: JSX.EventHandlerWithOptionsUnion<E, RowMoveEvent>
+    }
+  > &
+  Closes<
+    E,
+    {
+      onTabClose?: JSX.EventHandlerUnion<E, TabCloseEvent>
+      'on:tabclose'?: JSX.EventHandlerWithOptionsUnion<E, TabCloseEvent>
+    }
+  > &
+  Presses<
+    E,
+    {
+      onItemPress?: JSX.EventHandlerUnion<E, ItemPressEvent>
+      'on:itempress'?: JSX.EventHandlerWithOptionsUnion<E, ItemPressEvent>
     }
   > &
   InForm<E, { 'attr:form'?: string }>

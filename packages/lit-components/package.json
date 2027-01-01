@@ -57,6 +57,18 @@
       "types": "./dist/wc/table.d.ts",
       "import": "./dist/wc/table.js"
     },
+    "./wc/tabs": {
+      "types": "./dist/wc/tabs.d.ts",
+      "import": "./dist/wc/tabs.js"
+    },
+    "./wc/tree": {
+      "types": "./dist/wc/tree.d.ts",
+      "import": "./dist/wc/tree.js"
+    },
+    "./wc/split": {
+      "types": "./dist/wc/split.d.ts",
+      "import": "./dist/wc/split.js"
+    },
     "./wc/tooltip": {
       "types": "./dist/wc/tooltip.d.ts",
       "import": "./dist/wc/tooltip.js"
@@ -116,6 +128,18 @@
     "./react/table": {
       "types": "./dist/react/table.d.ts",
       "import": "./dist/react/table.js"
+    },
+    "./react/tabs": {
+      "types": "./dist/react/tabs.d.ts",
+      "import": "./dist/react/tabs.js"
+    },
+    "./react/tree": {
+      "types": "./dist/react/tree.d.ts",
+      "import": "./dist/react/tree.js"
+    },
+    "./react/split": {
+      "types": "./dist/react/split.d.ts",
+      "import": "./dist/react/split.js"
     },
     "./react/tooltip": {
       "types": "./dist/react/tooltip.d.ts",
