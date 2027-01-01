@@ -58,6 +58,13 @@ export class Split extends BaseElement {
   // At the press, which closes the buttons before the click comes
   private wasMenuOpen = false
 
+  // The browser closes the buttons and lets go of the pointer without an event for them
+  override disconnectedCallback() {
+    super.disconnectedCallback()
+    this.isMenuOpen = this.wasMenuOpen = false
+    this.drag = undefined
+  }
+
   private get isVertical() {
     return this.orientation === 'vertical'
   }

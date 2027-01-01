@@ -205,4 +205,30 @@ describe('lzt-split', () => {
     expect(Math.min(left, top)).toBeGreaterThanOrEqual(0)
     expect([right <= innerWidth, bottom <= innerHeight]).toEqual([true, true])
   })
+
+  it('shows the buttons again after it was taken out of the page with them open', async () => {
+    const host = await mount<Split>(page())
+    await userEvent.click(handle(host))
+    host.remove()
+    document.body.append(host)
+    expect(isOpen(host)).toBe(false)
+    await userEvent.click(handle(host))
+    expect(isOpen(host)).toBe(true)
+  })
+
+  it('lets go of the handle when it is taken out of the page', async () => {
+    const host = await mount<Split>(page())
+    const [x, y] = center(handle(host))
+    await commands.mouse('move', x, y)
+    await commands.mouse('down')
+    await commands.mouse('move', x + 20, y)
+    host.remove()
+    await commands.mouse('up')
+    document.body.append(host)
+    const { value } = host
+    const [nextX, nextY] = center(handle(host))
+    await commands.mouse('move', nextX, nextY)
+    await commands.mouse('move', nextX + 3, nextY)
+    expect(host.value).toBe(value)
+  })
 })

@@ -89,8 +89,9 @@ export class TreeItem extends BaseElement {
     this.sync()
   }
 
+  // In a page that was there before the components, the tree is still a plain element here. It updates by itself
   private sync = () => {
-    this.closest('lzt-tree')?.sync()
+    ;(this.closest('lzt-tree') as Partial<Tree> | null)?.sync?.()
   }
 
   override render() {

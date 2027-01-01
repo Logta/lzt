@@ -36,7 +36,8 @@ export class Tab extends BaseElement {
 
   override attributeChangedCallback(name: string, old: string | null, value: string | null) {
     super.attributeChangedCallback(name, old, value)
-    if (name === 'hidden') this.closest('lzt-tabs')?.requestSync()
+    // In a page that was there before the components, the tabs are still a plain element here. They update by themselves
+    if (name === 'hidden') (this.closest('lzt-tabs') as Partial<Tabs> | null)?.requestSync?.()
   }
 
   /** @internal */
