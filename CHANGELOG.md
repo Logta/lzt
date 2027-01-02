@@ -7,6 +7,7 @@
 ### 見た目が変わるもの
 
 - Button の `size` の既定が `md` から `sm` になった([#168](https://github.com/Logta/lzt/issues/168))。指定の無いボタンは、高さが 40px から 32px、文字が 16px から 14px になる。今の大きさのままにするには、`size="md"` を付ける。入力欄の既定は `md` のままなので、横に並べたボタンも `size="md"` にする
+- Switch の `size="md"`(指定なし)の高さが 28px から 24px になり、見出しの1行と揃った。幅も 49px から 42px になる。`size="sm"` は、md と差が付くように 24px から 20px にした(押せる範囲は 24px のまま)([#169](https://github.com/Logta/lzt/issues/169))
 
 ### 加えたもの
 
