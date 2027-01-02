@@ -8,8 +8,8 @@ node = "26.15.1"
 # pnpm package manager
 pnpm = "12.31.0"
 
-# Go for demo-go
-go = "latest"
+# Go for demo-go。demo-go/go.mod と同じ版にする
+go = "1.27.5"
 
 # 公開から7日経っていない版は選ばない。pnpm-workspace.yaml の minimumReleaseAge と同じ日数。
 # 版をそのまま指定したツールは、日数にかかわらず入る。

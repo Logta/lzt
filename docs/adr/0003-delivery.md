@@ -1,6 +1,6 @@
 # ADR 0003: 部品はすべて Web Components で提供し、レイアウトと文字組みは提供しない
 
-- 状態: 提案([#50](https://github.com/Logta/lzt/issues/50))。PR のマージで採用とする
+- 状態: 採用([#50](https://github.com/Logta/lzt/issues/50))
 - 日付: 2026-12-27
 - 対象: 部品の提供の仕方
 
