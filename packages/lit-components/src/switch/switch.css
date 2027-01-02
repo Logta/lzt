@@ -17,7 +17,7 @@ label {
   cursor: pointer;
 }
 
-/* つまみの大きさは高さから決まる。いちばん小さくても、押せる範囲は 24px ある */
+/* つまみの大きさは高さから決まる。md は、文字 16px の見出し1行(24px)と高さを揃える */
 input {
   --height: 1.5rem;
   flex: none;
@@ -34,8 +34,15 @@ input {
   transition-property: background-color, border-color;
 }
 
-input.md {
-  --height: 1.75rem;
+input.sm {
+  --height: 1.25rem;
+}
+
+/* sm は見た目が 20px なので、枠の外の 2px も押せるようにして 24px にする */
+input.sm::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
 }
 
 input.lg {
