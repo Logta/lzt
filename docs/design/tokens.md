@@ -256,6 +256,7 @@ light と dark で同じ値を使う。アプリが値を変えても、部品�
 | `--lzt-radius-ui` | 0.375rem (6px) | ボタン、入力欄、Select の一覧 |
 | `--lzt-radius-panel` | 0.5rem (8px) | カード、モーダル、ペイン |
 | `--lzt-radius-full` | 9999px | 丸い形 |
+| `--lzt-control-xs` | 1.5rem (24px) | 詰めて並べる Button の高さの最小値 |
 | `--lzt-control-sm` | 2rem (32px) | 小さい部品の高さの最小値 |
 | `--lzt-control-md` | 2.5rem (40px) | 標準の部品の高さの最小値 |
 | `--lzt-control-lg` | 3rem (48px) | 大きい部品の高さの最小値 |

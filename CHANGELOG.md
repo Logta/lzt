@@ -2,6 +2,16 @@
 
 `@logta/lzt` の、使う側に影響する変更を書く。版の付け方は [ADR 0002](docs/adr/0002-distribution.md#版の付け方) にある。0.x の間は、壊れる変更で真ん中の数字を上げる。
 
+## 未公開
+
+### 見た目が変わるもの
+
+- Button の `size` の既定が `md` から `sm` になった([#168](https://github.com/Logta/lzt/issues/168))。指定の無いボタンは、高さが 40px から 32px、文字が 16px から 14px になる。今の大きさのままにするには、`size="md"` を付ける。入力欄の既定は `md` のままなので、横に並べたボタンも `size="md"` にする
+
+### 加えたもの
+
+- Button の `size="xs"`(高さ 24px、文字 12px)と、トークン `--lzt-control-xs`([#168](https://github.com/Logta/lzt/issues/168))
+
 ## 0.1.0-beta.5 (2027-01-01)
 
 ### 加えたもの

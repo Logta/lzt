@@ -65,6 +65,7 @@ const preset = {
         },
         sizes: {
           lzt: {
+            'control-xs': { value: { base: 'var(--lzt-control-xs)' } },
             'control-sm': { value: { base: 'var(--lzt-control-sm)' } },
             'control-md': { value: { base: 'var(--lzt-control-md)' } },
             'control-lg': { value: { base: 'var(--lzt-control-lg)' } },

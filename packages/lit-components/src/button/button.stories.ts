@@ -11,7 +11,7 @@ const meta: Meta = {
     text: { control: 'text', description: '文言(中身に書く)' },
     variant: { control: 'select', options: ['solid', 'outline', 'ghost'], description: '形' },
     tone: { control: 'select', options: ['neutral', 'accent', 'danger', 'success'], description: '意味' },
-    size: { control: 'select', options: ['sm', 'md', 'lg'], description: '大きさ' },
+    size: { control: 'select', options: ['xs', 'sm', 'md', 'lg'], description: '大きさ' },
     disabled: { control: 'boolean', description: '操作できない' },
     loading: { control: 'boolean', description: '処理中。押しても何も起きないが、フォーカスは失わない' },
     type: { control: 'select', options: ['button', 'submit', 'reset'], description: 'フォームでの役割' }
@@ -20,7 +20,7 @@ const meta: Meta = {
     text: '編集',
     variant: 'outline',
     tone: 'neutral',
-    size: 'md',
+    size: 'sm',
     disabled: false,
     loading: false,
     type: 'button'
@@ -73,7 +73,7 @@ export const AllVariants: Story = {
 export const Sizes: Story = {
   render: () => html`
     <div style=${row}>
-      ${(['sm', 'md', 'lg'] as const).map(size => html`<lzt-button size=${size}>${size}</lzt-button>`)}
+      ${(['xs', 'sm', 'md', 'lg'] as const).map(size => html`<lzt-button size=${size}>${size}</lzt-button>`)}
     </div>
   `
 }
@@ -85,7 +85,7 @@ export const WithIcons: Story = {
       <lzt-button><lzt-icon slot="prefix" name="plus"></lzt-icon>追加</lzt-button>
       <lzt-button>並べ替え<lzt-icon slot="suffix" name="chevron-down"></lzt-icon></lzt-button>
       <lzt-button variant="ghost"><lzt-icon slot="prefix" name="plus"></lzt-icon>条件を追加</lzt-button>
-      ${(['sm', 'md', 'lg'] as const).map(
+      ${(['xs', 'sm', 'md', 'lg'] as const).map(
         size => html`
           <lzt-button variant="ghost" size=${size} aria-label="閉じる"
             ><lzt-icon slot="prefix" name="x"></lzt-icon

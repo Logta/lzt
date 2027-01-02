@@ -45,6 +45,7 @@ export const tokens = {
     full: { name: '--lzt-radius-full', value: '9999px' }
   },
   control: {
+    xs: { name: '--lzt-control-xs', value: '1.5rem' },
     sm: { name: '--lzt-control-sm', value: '2rem' },
     md: { name: '--lzt-control-md', value: '2.5rem' },
     lg: { name: '--lzt-control-lg', value: '3rem' }

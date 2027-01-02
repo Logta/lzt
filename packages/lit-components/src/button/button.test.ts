@@ -29,8 +29,8 @@ describe('lzt-button', () => {
     expect(new Set(looks).size).toBe(combinations.length)
   })
 
-  it('is outline, neutral and md unless told otherwise', async () => {
-    const standard = await lookOf('variant="outline" tone="neutral" size="md"')
+  it('is outline, neutral and sm unless told otherwise', async () => {
+    const standard = await lookOf('variant="outline" tone="neutral" size="sm"')
     expect(await lookOf('')).toEqual(standard)
     expect(await lookOf('variant="nope" tone="nope" size="nope"')).toEqual(standard)
     // Not a name of ours, but every object has it
@@ -43,6 +43,7 @@ describe('lzt-button', () => {
   })
 
   it.each([
+    ['xs', 24, '12px'],
     ['sm', 32, '14px'],
     ['md', 40, '16px'],
     ['lg', 48, '18px']
@@ -52,6 +53,14 @@ describe('lzt-button', () => {
       expect(inner(button).getBoundingClientRect().height).toBe(height)
       expect(look(button).fontSize).toBe(text)
     }
+  })
+
+  it('is square with only an icon, also at xs', async () => {
+    const button = await mount<Button>(
+      '<lzt-button size="xs" aria-label="Close"><svg slot="prefix" aria-hidden="true"></svg></lzt-button>'
+    )
+    const { width, height } = inner(button).getBoundingClientRect()
+    expect([width, height]).toEqual([24, 24])
   })
 
   // The click target and the focus ring are those of the inner button
@@ -92,7 +101,7 @@ describe('lzt-button', () => {
     )
     const box = inner(button).getBoundingClientRect()
     const icon = button.querySelector('svg')!.getBoundingClientRect()
-    expect([box.width, box.height]).toEqual([40, 40])
+    expect([box.width, box.height]).toEqual([32, 32])
     expect(icon.left - box.left).toBeCloseTo(box.right - icon.right, 1)
   })
 

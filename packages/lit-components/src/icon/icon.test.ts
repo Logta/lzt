@@ -87,7 +87,7 @@ describe('lzt-icon', () => {
   })
 
   it.each([
-    ...['sm', 'md', 'lg'].flatMap(size => [
+    ...['xs', 'sm', 'md', 'lg'].flatMap(size => [
       `<lzt-button size="${size}">ICON追加</lzt-button>`,
       `<lzt-button size="${size}" aria-label="追加">ICON</lzt-button>`
     ]),
