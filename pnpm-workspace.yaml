@@ -10,7 +10,6 @@ catalog:
   vitest: 5.1.2
 
 overrides:
-  vite@>=7.0.0 <7.3.7: 7.3.7
   # parse5 7 系には DoS の脆弱性があるが、babel-plugin-jsx-dom-expressions が ^7 を指定している。
   # tests/test-solid-1 のビルドにだけ使う。上流が 8.1.1 以上を指定したら消す。
   babel-plugin-jsx-dom-expressions>parse5: 8.1.1
@@ -19,16 +18,6 @@ overrides:
 # 日数は mise.toml の minimum_release_age と、Dependabot の cooldown にもそろえる。
 # この値を書くと、条件に合う版が無いときは install が失敗する。
 minimumReleaseAge: 10080
-# 例外は版まで書く。名前だけにすると、以降の版もすべて通る。
-# この6件は、設定を入れる前から lockfile にあった版。
-# 2027-01-02 01:36 UTC にはすべて7日を超えるので、そのあとはこの節を消してよい。
-minimumReleaseAgeExclude:
-  - electron-to-chromium@1.5.515
-  - lru-cache@11.6.8
-  - node-releases@2.0.71
-  - seroval@1.9.9
-  - seroval-plugins@1.9.2
-  - vite@8.4.6
 
 # pnpm 12 は未承認のビルドスクリプトがあると install を失敗させる。
 # pnpm 10 と同じく esbuild のインストールスクリプトは実行しない（vite はプラットフォーム別のバイナリを使う）。

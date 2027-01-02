@@ -1,6 +1,6 @@
 # ADR 0001: 部品の振る舞いは、ネイティブの要素を基本にし、Combobox には Zag.js を使う
 
-- 状態: 提案([#51](https://github.com/Logta/lzt/issues/51))。PR のマージで採用とする
+- 状態: 採用([#51](https://github.com/Logta/lzt/issues/51))
 - 日付: 2026-12-27
 - 対象: M4 の部品と Combobox
 
