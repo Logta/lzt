@@ -28,6 +28,7 @@ export default defineConfig({
         }
       }
     },
+    // TypeScript 7 には JavaScript の API が無いので、dts は @typescript/typescript6 を読み込んで型を作る
     dts({
       insertTypesEntry: true,
       rollupTypes: true,

@@ -1,6 +1,6 @@
 # ADR 0004: Solid には型だけを、React にはラッパーを配る
 
-- 状態: 提案([#69](https://github.com/Logta/lzt/issues/69))。PR のマージで採用とする
+- 状態: 採用([#69](https://github.com/Logta/lzt/issues/69))
 - 日付: 2026-12-27
 - 対象: React と Solid のアプリでの、部品の型と書き方
 

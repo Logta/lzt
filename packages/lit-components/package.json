@@ -206,7 +206,6 @@
     "@lit/react": "^1.0.8",
     "@storybook/addon-docs": "^11.1.0",
     "@storybook/addon-links": "^11.1.0",
-    "@storybook/addon-themes": "^11.1.0",
     "@storybook/web-components": "^11.1.0",
     "@storybook/web-components-vite": "^11.1.0",
     "@types/react": "^19.3.4",
