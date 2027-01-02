@@ -40,6 +40,15 @@ button {
   padding: calc(var(--block) - var(--thicker)) calc(var(--inline) - var(--thicker));
 }
 
+/* 押せる範囲の下限の 24px。枠線と1行の文字で 20px になるので、上下は 2px */
+button.xs {
+  min-height: var(--_control-xs);
+  gap: var(--_space-xxs);
+  --block: calc(var(--_space-xxs) / 2);
+  --inline: var(--_space-sm);
+  font-size: var(--_text-xs);
+}
+
 button.sm {
   min-height: var(--_control-sm);
   --block: var(--_space-xxs);
@@ -64,6 +73,10 @@ button.lg {
 button.icon-only {
   gap: 0;
   padding: 0;
+}
+
+button.icon-only.xs {
+  min-width: var(--_control-xs);
 }
 
 button.icon-only.sm {

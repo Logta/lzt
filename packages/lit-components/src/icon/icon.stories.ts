@@ -44,7 +44,7 @@ export const All: Story = {
 export const InComponents: Story = {
   render: () => html`
     <div style="display: flex; flex-wrap: wrap; align-items: end; gap: 0.75rem">
-      ${(['sm', 'md', 'lg'] as const).map(size => html`<lzt-button size=${size}><lzt-icon slot="prefix" name="plus"></lzt-icon>追加</lzt-button>`)}
+      ${(['xs', 'sm', 'md', 'lg'] as const).map(size => html`<lzt-button size=${size}><lzt-icon slot="prefix" name="plus"></lzt-icon>追加</lzt-button>`)}
       <lzt-button variant="ghost" aria-label="閉じる"><lzt-icon slot="prefix" name="x"></lzt-icon></lzt-button>
       <lzt-text-field label="検索"><lzt-icon slot="prefix" name="search"></lzt-icon></lzt-text-field>
       <lzt-badge tone="success"><lzt-icon slot="prefix" name="check"></lzt-icon>支払い済み</lzt-badge>

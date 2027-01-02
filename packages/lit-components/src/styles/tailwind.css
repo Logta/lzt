@@ -39,6 +39,7 @@
   --radius-lzt-ui: var(--lzt-radius-ui);
   --radius-lzt-panel: var(--lzt-radius-panel);
   --radius-lzt-full: var(--lzt-radius-full);
+  --spacing-lzt-control-xs: var(--lzt-control-xs);
   --spacing-lzt-control-sm: var(--lzt-control-sm);
   --spacing-lzt-control-md: var(--lzt-control-md);
   --spacing-lzt-control-lg: var(--lzt-control-lg);

@@ -5,11 +5,11 @@ import buttonStyles from './button.css?inline'
 
 export type ButtonVariant = 'solid' | 'outline' | 'ghost'
 export type ButtonTone = 'neutral' | 'accent' | 'danger' | 'success'
-export type ButtonSize = 'sm' | 'md' | 'lg'
+export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg'
 
 const variants: readonly unknown[] = ['solid', 'outline', 'ghost'] satisfies ButtonVariant[]
 const tones: readonly unknown[] = ['neutral', 'accent', 'danger', 'success'] satisfies ButtonTone[]
-const sizes: readonly unknown[] = ['sm', 'md', 'lg'] satisfies ButtonSize[]
+const sizes: readonly unknown[] = ['xs', 'sm', 'md', 'lg'] satisfies ButtonSize[]
 
 @customElement('lzt-button')
 export class Button extends BaseElement {
@@ -43,7 +43,7 @@ export class Button extends BaseElement {
 
   /** 大きさ */
   @property({ type: String })
-  size: ButtonSize = 'md'
+  size: ButtonSize = 'sm'
 
   @property({ type: Boolean })
   disabled = false
@@ -139,7 +139,7 @@ export class Button extends BaseElement {
   private get classes() {
     const variant = variants.includes(this.variant) ? this.variant : 'outline'
     const tone = tones.includes(this.tone) ? this.tone : 'neutral'
-    const size = sizes.includes(this.size) ? this.size : 'md'
+    const size = sizes.includes(this.size) ? this.size : 'sm'
     return [variant, tone, size, this.loading && 'loading', this.iconOnly && 'icon-only'].filter(Boolean).join(' ')
   }
 

@@ -511,7 +511,7 @@ import '@logta/lzt/wc/text-field'
 
 - `variant`: `'solid' | 'outline' | 'ghost'` - 形 (デフォルト: `'outline'`)
 - `tone`: `'neutral' | 'accent' | 'danger' | 'success'` - 意味 (指定が無ければ `neutral`)
-- `size`: `'sm' | 'md' | 'lg'` (デフォルト: `'md'`)
+- `size`: `'xs' | 'sm' | 'md' | 'lg'` (デフォルト: `'sm'`) - 高さは 24 / 32 / 40 / 48px。入力欄の既定は `md` なので、横に並べるときは `size="md"` を付ける
 - `disabled`: `boolean` (デフォルト: `false`)
 - `loading`: `boolean` - 処理中。押しても何も起きないが、フォーカスは失わない (デフォルト: `false`)
 - `type`: `'button' | 'submit' | 'reset'` (デフォルト: `'button'`)

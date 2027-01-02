@@ -29,7 +29,7 @@ select.addEventListener('change', event => { console.log(event.currentTarget.val
 | --- | --- | --- | --- |
 | `variant` | 形 | `solid` / `outline` / `ghost` | 部品ごとに決める |
 | `tone` | 意味 | `neutral` / `accent` / `danger` / `success`。Badge だけ `warning` もある | `neutral` |
-| `size` | 大きさ | `sm` / `md` / `lg` | `md` |
+| `size` | 大きさ | `sm` / `md` / `lg`。Button だけ `xs` もある | `md`。Button だけ `sm` |
 | `padding` | 中身の余白(Card) | `none` / `sm` / `md` / `lg` | `md` |
 | `disabled` | 操作できない | 真偽値 | `false` |
 | `loading` | 処理中 | 真偽値 | `false` |
