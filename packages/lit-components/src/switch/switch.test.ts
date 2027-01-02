@@ -108,3 +108,21 @@ describe('lzt-switch', () => {
     expect(new FormData(form).get('x')).toBe('yes')
   })
 })
+
+describe('lzt-switch size', () => {
+  it('is as high as a line of its label unless told otherwise', async () => {
+    const host = await mount<Switch>('<lzt-switch label="通知" style="font-size: 16px; line-height: 1.5"></lzt-switch>')
+    const label = host.shadowRoot!.querySelector('label')!
+    expect(label.getBoundingClientRect().height).toBe(24)
+    expect(inner(host).getBoundingClientRect().height).toBe(24)
+  })
+
+  it('can be pressed on 24px around its center, also in size sm', async () => {
+    for (const size of ['sm', 'md', 'lg']) {
+      const host = await mount<Switch>(`<lzt-switch size="${size}" aria-label="x" style="margin: 50px"></lzt-switch>`)
+      const { left, top, width, height } = inner(host).getBoundingClientRect()
+      const [x, y] = [left + width / 2, top + height / 2]
+      for (const dy of [-11.5, 11.5]) expect(host.shadowRoot!.elementFromPoint(x, y + dy)).toBe(inner(host))
+    }
+  })
+})
